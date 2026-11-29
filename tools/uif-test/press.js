@@ -1,9 +1,12 @@
-// চেপে ধরার আচরণ: কোথায় ব্রাউজারের মেনু/লেখা বাছাই বন্ধ, কোথায় চালু থাকা উচিত
+// চেপে ধরার আচরণ (v240):
+// - contextmenu কোথাও আটকানো হয় না (আটকালে ব্রাউজার চাপকে "কাজে লেগেছে" ধরে ফোন কাঁপায়)
+// - ছবি আঙুলের চাপ নেয় না (চাপ নিচের অংশে যায়), তাই ব্রাউজারের ছবি-মেনু আসে না
+// - লেখা বাছাই শুধু নোটিশ, নিয়ম ও ইনপুটে
 const open=require('./app.js');
 (async()=>{const {b,p,errs}=await open('admin');await p.evaluate(()=>{try{tourEnd();vpClose()}catch(e){}});
-const test=async(tab,sel,label)=>{await p.evaluate(x=>{try{vpClose()}catch(e){};go(x)},tab);await p.waitForTimeout(1000);
- const r=await p.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const ev=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});e.dispatchEvent(ev);return {menuBlocked:ev.defaultPrevented,select:getComputedStyle(e).userSelect||getComputedStyle(e).webkitUserSelect}},sel);
- console.log(label.padEnd(22),JSON.stringify(r))};
+const test=async(tab,sel,label)=>{await p.evaluate(x=>{try{vpClose()}catch(e){};mn(0);go(x)},tab);await p.waitForTimeout(1000);
+ const r=await p.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;e.scrollIntoView({block:'center'});const rc=e.getBoundingClientRect();const hit=document.elementFromPoint(rc.left+rc.width/2,rc.top+rc.height/2);const ev=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});(hit||e).dispatchEvent(ev);return {চাপ_পায়:hit?hit.tagName.toLowerCase()+(hit.className&&typeof hit.className=='string'?'.'+hit.className.split(' ')[0]:''):'-',মেনু_আটকানো:ev.defaultPrevented,বাছাই:getComputedStyle(e).userSelect}},sel);
+ console.log(label.padEnd(20),JSON.stringify(r))};
 await test('home','.top .av','উপরের লোগো');
 await test('me','.mhc .av','আমার ছবি');
 await test('home','main h1','হোম শিরোনাম');
@@ -11,4 +14,7 @@ await test('home','.k','স্ট্যাট কার্ড');
 await test('not','.nt p','নোটিশের লেখা');
 await test('rules','.rule p','নিয়মের লেখা');
 await test('pay','input','ইনপুট ঘর');
+// লোগোতে চাপলে হোমে ফেরে কিনা
+await p.evaluate(()=>go('me'));await p.waitForTimeout(800);await p.click('.top .avw');await p.waitForTimeout(800);
+console.log('লোগো চাপলে পেজ:',await p.evaluate(()=>tab));
 console.log('errs',errs);await b.close()})();
