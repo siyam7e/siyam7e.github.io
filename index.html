@@ -2248,7 +2248,7 @@ const exY={};const exOf=Y=>{if(Y in exY)return exY[Y];let e=null;if(Y==curY()){c
 for(let Y=BG_Y0;Y<=Yn;Y++)for(let i=(Y==BG_Y0?BG_M0:0);i<=(Y==Yn?Mn:11);i++){const E=exOf(Y);if(!E){mo.push({Y,i,s:"u"});continue}const e=E[i];if(!(e>0)){mo.push({Y,i,s:"n"});continue}
 const fr=Date.UTC(Y,i-2,1),pd=P.filter(q=>(q.type=="চাঁদা"||isSpc(q))&&fm(q.mon)==i).filter(q=>{const v=bgTm(q.at||q.byat);return v&&v<=pDl(q,Y,i)&&v>=fr}).reduce((a,q)=>a+q.amt,0);
 const nf=(D.fw||[]).some(w=>sn.has(String(w[0]).trim())&&+w[1]==Y&&+w[2]==i);/* জরিমানা "সদস্যের দোষ ছিল না" বলে বাতিল → সময়মতো */
-mo.push({Y,i,s:pd>=e||nf&&now>dl?"ok":now<=dl?"w":"late"})}
+const dl=myDl(Y,i);mo.push({Y,i,s:pd>=e||nf&&now>dl?"ok":now<=dl?"w":"late"})}
 let cur=0,best=0;mo.forEach(m=>{if(m.s=="ok"){cur++;best=Math.max(best,cur)}else if(m.s=="late")cur=0});
 const yrs=[];for(let Y=Math.max(BG_Y0+(BG_M0>0?1:0),2027);Y<Yn||(Y==Yn&&false);Y++){const ms=mo.filter(m=>m.Y==Y);if(ms.length==12&&ms.every(m=>m.s=="ok"||m.s=="n")&&ms.some(m=>m.s=="ok"))yrs.push(Y)}
 const f0=P.map(q=>bgTm(q.byat||q.at)).filter(Boolean).sort((a,b)=>a-b)[0]||0,E={};if(P.length)E.first=1;BG_ST.forEach(n=>{if(best>=n)E["s"+n]=1});yrs.forEach(Y=>E["y"+Y]=1);
