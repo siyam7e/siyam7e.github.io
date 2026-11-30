@@ -1207,7 +1207,7 @@ act("poll_edit",{id:ev.id,question:q,desc:fv("v_d"),options:opts,rule:+fv("v_r")
 function pollAdd(){const q=fv("v_q");if(!q)return toast(t("vq")+"?",1);const opts=VK=="yn"?[t("vyes"),t("vno")]:fv("v_o").split("\n").map(x=>x.trim()).filter(Boolean);if(opts.length<2)return toast(t("vopts")+"?",1);act("poll_add",{question:q,desc:fv("v_d"),options:opts,rule:+fv("v_r"),end:dmy(fv("v_e"))})}
 function pollClose(id,open){act("poll_close",{id,open})}
 async function pollDel(id){if(await ask(t("vq2"),1))act("poll_del",{id},t("delm"))}
-let APPV="245";/* v235: ফোনে চালু থাকা sw.js-এর সংস্করণ (C="uif-vNNN") থেকে নিজে পড়ে নেয় — হাতে বাড়াতে ভুলে গেলেও মেনুতে সঠিক সংখ্যা দেখায় */try{caches.keys().then(k=>{const v=k.map(x=>(String(x).match(/^uif-v(\d+)$/)||[])[1]).filter(Boolean).sort((a,b)=>b-a)[0];if(v&&v!=APPV){APPV=v;document.querySelectorAll(".vern").forEach(e=>e.textContent=verTxt())}}).catch(()=>{})}catch(e){}const verTxt=()=>t("ver")+" · v"+(L=="bn"?bnD(APPV):APPV);
+let APPV="246";/* v235: ফোনে চালু থাকা sw.js-এর সংস্করণ (C="uif-vNNN") থেকে নিজে পড়ে নেয় — হাতে বাড়াতে ভুলে গেলেও মেনুতে সঠিক সংখ্যা দেখায় */try{caches.keys().then(k=>{const v=k.map(x=>(String(x).match(/^uif-v(\d+)$/)||[])[1]).filter(Boolean).sort((a,b)=>b-a)[0];if(v&&v!=APPV){APPV=v;document.querySelectorAll(".vern").forEach(e=>e.textContent=verTxt())}}).catch(()=>{})}catch(e){}const verTxt=()=>t("ver")+" · v"+(L=="bn"?bnD(APPV):APPV);
 (function(){try{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;if(!ios||sa)return;const f=()=>{const e=document.getElementById("ioshint");if(!e)return;e.innerHTML=L=="en"?"📱 To install on iPhone: click <b>Share ⬆️</b> below → <b>Add to Home Screen</b>":"📱 আইফোনে অ্যাপ বসাতে নিচের <b>Share ⬆️</b> → <b>Add to Home Screen</b> ক্লিক করুন";e.classList.add("on")};document.readyState=="loading"?document.addEventListener("DOMContentLoaded",f):f()}catch(e){}})();let LGB=0;
 async function logoHome(src){if(TOUR)tourEnd();hsClose();vpClose();const pv=document.getElementById("pv");if(pv&&pv.classList.contains("on"))closePV();
 if(tab!="home"){go("home");return}if(src=="side"){mn(0);return}
@@ -2344,28 +2344,4 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
 setTimeout(iosChk,2500);
 
 
-/* v241: চেপে ধরার কম্পন পরীক্ষা — শুধু index.html?press=test লিংকে খোলে, সাধারণ ব্যবহারে কিছুই করে না।
-   ৪টি ঘর আলাদা নিয়মে; কোনটায় ফোন কাঁপে আর কোন ইভেন্ট ঘটে তা নিচে লেখা হয় */
-if(new URLSearchParams(location.search).get("press")=="test"){(function(){
-const d=document.createElement("div");d.id="prt";
-d.innerHTML=`<style>#prt{position:fixed;inset:0;z-index:100000;background:#0A1430;color:#E8EDF8;overflow:auto;padding:16px;font:15px/1.5 system-ui,"Noto Sans Bengali",sans-serif}
-#prt h3{margin:0 0 4px;font-size:18px}#prt .z{margin:12px 0;border-radius:14px;padding:18px 14px;min-height:96px;border:2px dashed #3B6FD1}
-#prt .z b{display:block;color:#F0CD6E;margin-bottom:4px}#prt #prl{white-space:pre-wrap;font:13px/1.5 monospace;background:#000a;border-radius:10px;padding:10px;min-height:120px}
-#prt .za{-webkit-user-select:text;user-select:text}#prt .zb,#prt .zc,#prt .zd{-webkit-user-select:none;user-select:none}#prt button{font:inherit;padding:10px 14px;border-radius:10px;border:0;background:#3B6FD1;color:#fff;margin:4px 0;min-height:44px}</style>
-<h3>চেপে ধরার পরীক্ষা</h3><div>প্রতিটি ঘরে ২ সেকেন্ড চেপে ধরে রাখুন। কোন ঘরে ফোন কাঁপে, তা মনে রাখুন। নিচের লেখাটির স্ক্রিনশট পাঠালেই হবে।</div>
-<div class="z za" data-z="ক"><b>ঘর ক — সাধারণ ওয়েবপেজের মতো</b>এখানে লেখা বাছাই করা যায়, কোনো বিশেষ নিয়ম নেই।</div>
-<div class="z zb" data-z="খ"><b>ঘর খ — এখনকার অ্যাপের মতো</b>লেখা বাছাই বন্ধ (user-select:none)।</div>
-<div class="z zc" data-z="গ"><b>ঘর গ — একদম খালি</b></div>
-<div class="z zd" data-z="ঘ"><b>ঘর ঘ — v239-এর মতো</b>লেখা বাছাই বন্ধ + মেনু আটকানো (contextmenu preventDefault)।</div>
-<div id="prl">এখনো কিছু চাপা হয়নি</div><button onclick="location.href=location.pathname">পরীক্ষা শেষ — অ্যাপে ফিরুন</button>`;
-document.body.appendChild(d);const L=d.querySelector("#prl"),lines=[];let cur=null,t0=0;
-const zf=e=>{const z=e.target&&e.target.closest&&e.target.closest(".z");return z?z.dataset.z:"বাইরে"};
-const log=s=>{lines.push(s);L.textContent=lines.slice(-14).join("\n")};
-d.addEventListener("touchstart",e=>{cur=zf(e);t0=Date.now();log("ঘর "+cur+": চাপ শুরু")},{passive:true});
-d.addEventListener("touchend",()=>{if(cur)log("ঘর "+cur+": ছাড়লেন ("+((Date.now()-t0)/1000).toFixed(1)+" সেকেন্ড)");cur=null},{passive:true});
-d.addEventListener("contextmenu",e=>{const z=zf(e);if(z=="ঘ")e.preventDefault();log("ঘর "+z+": contextmenu"+(e.defaultPrevented?" (আটকানো)":""))});
-["selectstart","dragstart"].forEach(n=>d.addEventListener(n,e=>log("ঘর "+zf(e)+": "+n)));
-document.addEventListener("selectionchange",()=>{const s=String(getSelection()||"").trim();if(s)log("লেখা বাছাই হলো: “"+s.slice(0,20)+"”")});
-log("প্রস্তুত · "+navigator.userAgent.replace(/.*(Chrome\/[\d.]+).*/,"$1"));
-})()}
 </script></body></html>
