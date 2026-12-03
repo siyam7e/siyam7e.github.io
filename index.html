@@ -837,25 +837,6 @@ input,textarea,[contenteditable],.nt p,.rule p{-webkit-user-select:text;user-sel
 /* "এখন অনলাইন" ডটের স্পন্দন আলাদা GPU স্তর ছাড়া — আগে পুরো সদস্য-কার্ড আলাদা স্তর হয়ে যেত */
 .od.on::before{content:none}.od.on:not(.il){animation:odp2 2.6s ease-out infinite}
 @keyframes odp2{0%{box-shadow:0 0 0 0 rgba(43,214,123,.55)}70%,100%{box-shadow:0 0 0 7px rgba(43,214,123,0)}}
-/* v243: সদস্য × মাস ছক */
-.mx2{padding:4px 10px 12px}.mx2 table{width:100%;border-collapse:collapse;table-layout:fixed}
-.mx2 th{background:none!important;padding:4px 0 6px!important;font-size:12px!important;font-weight:600;color:var(--m)!important;text-align:center!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;overflow:visible}
-.mx2 th.cur{color:#F0CD6E!important}.mx2 col.mxc{width:86px}
-/* v245: মাসের নম্বর এক সারিতে (১–১২) — সব সমান মাপের, চওড়া ফন্টেও গায়ে লাগে না */
-.mx2 thead th>div{display:flex;justify-content:center;white-space:nowrap;line-height:1.3}.mx2 th:first-child{text-align:left!important}
-.mx2 td{padding:11px 1px!important;border:0!important;border-top:1px solid var(--l)!important;text-align:center!important;white-space:nowrap;line-height:0}
-.mxr td:first-child{text-align:left!important;line-height:1.3;font-size:14px;font-weight:600;color:var(--t);overflow:hidden;text-overflow:ellipsis;padding-right:4px!important}
-.mxr td:first-child s{text-decoration:none;color:var(--m);font-weight:400;margin-left:4px;display:inline-block;transition:transform .2s}
-.mx2 tr.op td:first-child s{transform:rotate(90deg)}.mxr td{height:46px}.mxn{display:inline-block;max-width:62px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.mxr{cursor:pointer}
-.mx2 i{display:inline-grid;place-items:center;width:100%;max-width:22px;aspect-ratio:1;border-radius:8px;font-style:normal;font-size:12px;font-weight:600;line-height:1}
-.mx2 i.ok{background:rgba(74,222,155,.16);color:#5BE3A6}.mx2 i.pt{background:rgba(245,184,74,.18);color:#F7C766}
-.mx2 i.no{background:rgba(255,128,118,.18);color:#FF9A90}.mx2 i.fu{background:#1A2A55}
-.mx2 .mxd td{border-top:0!important;padding:0 0 12px!important;line-height:1.4;white-space:normal;text-align:left!important}.mxh{font-size:13px;color:var(--m);margin:0 2px 8px}.mxh b{color:var(--t)}
-.mx2 .mxd .g12{padding:0}
-.mxl{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:var(--m);padding-top:10px}
-.mxl i{width:16px;height:16px;max-width:none;font-size:11px;border-radius:6px;margin-right:5px;vertical-align:-3px}
-html:not(.dark) .mx2 i.ok{background:#E3F5EC;color:#0D7349}html:not(.dark) .mx2 i.pt{background:#fdf0dc;color:#8F5500}html:not(.dark) .mx2 i.no{background:#fde8e5;color:#c0392b}html:not(.dark) .mx2 i.fu{background:#EEF1F6}
-
 /* ===== unslop ধাপ ১ (uif-v247): ইমোজির বদলে এক সেটের লাইন-আইকন (Lucide), গ্রেডিয়েন্ট লেখা ও রঙিন glow বাদ =====
    আইকন একই মাপ ও রেখার, রং লেখার মতো শান্ত; বেছে নেওয়া জিনিস সোনালি। নোটিশ/বার্তার লেখার ইমোজি অপরিবর্তিত */
 .ico{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none;display:inline-block}
@@ -1415,14 +1396,9 @@ if(!f){f=document.createElement("div");f.id="fab";f.innerHTML=`<span class="fbt"
 f.querySelector(".fbt").textContent=t("hl_need");f.classList.toggle("off",hide);if(!hide&&!FABTIP){FABTIP=1;const nT=+lsg("uif_fabn")||0;if(nT<3){lss("uif_fabn",String(nT+1));f.classList.add("tip");setTimeout(()=>f.classList.remove("tip"),4500)}};fabCv();setTimeout(fabCv,700)}
 /* v234: তারিখ (যেমন 10-12-2026 বা ১০-১২-২০২৬) লাইনের মাঝে ভেঙে দুই লাইনে যায় না; v237: "WhatsApp-এ", "PDF-এর"-এর মতো শব্দও হাইফেনে ভাঙে না */
 function nwDates(root){const re=/[0-9০-৯]{1,2}-[0-9০-৯]{1,2}-[0-9০-৯]{2,4}|[A-Za-z0-9]+-[\u0980-\u09FF]+/g,w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/[0-9০-৯]{1,2}-[0-9০-৯]{1,2}-[0-9০-৯]{2,4}|[A-Za-z0-9]+-[\u0980-\u09FF]+/.test(n.nodeValue)&&!(n.parentElement&&n.parentElement.closest(".nw,script,style,svg,textarea"))?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(n=>{const fr=document.createDocumentFragment(),t=n.nodeValue;let i=0,m;re.lastIndex=0;while(m=re.exec(t)){if(m.index>i)fr.appendChild(document.createTextNode(t.slice(i,m.index)));const sp=document.createElement("span");sp.className="nw";sp.textContent=m[0];fr.appendChild(sp);i=m.index+m[0].length}if(i<t.length)fr.appendChild(document.createTextNode(t.slice(i)));n.parentNode.replaceChild(fr,n)})}
-/* v243: "সদস্য × মাস" এক নজরের ছক — প্রতি সারিতে একজন সদস্য, ১২ মাস রঙিন চিহ্নে (✓ পূর্ণ, ½ আংশিক, ✗ বাকি);
-   সারিতে চাপ দিলে পুরো নাম ও মাসওয়ারি টাকা খোলে (পেজ নতুন করে না এঁকে, স্ক্রল নড়ে না) */
-function mxGrid(){const mo=new Date().getMonth(),bn=L=="bn",SH=MN.map((_,i)=>bnD(i+1)),IC={ok:"✓",pt:"½",no:"✗",fu:""};
-const st=(x,i)=>{const v=tpd(x,i);return v>=tex(x,i)&&v?"ok":v?"pt":i<=mo?"no":"fu"};
-const rows=D.members.map((x,k)=>{const nm=String(x[0]).trim(),first=nm.split(/\s+/)[0];
- return`<tr class="mxr" onclick="mxTog(this)" role="button" aria-expanded="false" aria-label="${esc(nm)}"><td><span class="mxn">${esc(first)}</span><s>›</s></td>${MN.map((_,i)=>{const c=st(x,i);return`<td><i class="${c}">${IC[c]}</i></td>`}).join("")}</tr><tr class="mxd" hidden><td colspan="13"><div class="mxh">${esc(nm)} · ${bn?"মোট":"Total"} <b>${f(x[2].reduce((a,_,i)=>a+tpd(x,i),0))}</b></div><div class="g12">${MN.map((_,i)=>{const v=tpd(x,i),c=st(x,i);return`<span class="${c=="fu"?"":c}"><s>${mS(i)}</s>${v?v.toLocaleString("en-IN"):"—"}</span>`}).join("")}</div></td></tr>`}).join("");
-return`<div class="mx2"><table><colgroup><col class="mxc">${MN.map(()=>"<col>").join("")}</colgroup><thead><tr><th>${bn?"সদস্য":"Member"}</th>${SH.map((m,i)=>`<th${i==mo?' class="cur"':""}><div>${m}</div></th>`).join("")}</tr></thead><tbody>${rows}</tbody></table><div class="mxl"><span><i class="ok">✓</i>${bn?"পূর্ণ":"Full"}</span><span><i class="pt">½</i>${bn?"আংশিক":"Partial"}</span><span><i class="no">✗</i>${bn?"বাকি":"Due"}</span><span><i class="fu"></i>${bn?"সামনের মাস":"Upcoming"}</span></div><p class="hint">${bn?"১ = জানুয়ারি … ১২ = ডিসেম্বর · নামে চাপ দিলে মাসওয়ারি টাকা খুলবে":"1 = January … 12 = December · Tap a name to see monthly amounts"}</p></div>`}
-function mxTog(r){const d=r.nextElementSibling;if(!d)return;const o=d.hidden;d.hidden=!o;r.classList.toggle("op",o);r.setAttribute("aria-expanded",String(o))}
+function mxGrid(){const mo=new Date().getMonth();/* v300: পুরোনো বছরের "সদস্য × মাস"-এর মতো — পুরো নাম ও মোট, নিচে ১২ মাসের ঘরে টাকা (সামনের মাস রঙহীন) */
+const st=(x,i)=>{const v=tpd(x,i);return v>=tex(x,i)&&v?"ok":v?"pt":i<=mo?"no":""};
+return D.members.map(x=>{const V=MN.map((_,i)=>tpd(x,i));return`<div class="mrow"><b>${esc(String(x[0]).trim())} <small style="color:var(--m);font-weight:400">· ${f(V.reduce((p,q)=>p+q,0))}</small></b><div class="g12">${V.map((v,i)=>`<span class="${st(x,i)}"><s>${mS(i)}</s>${v?v.toLocaleString("en-IN"):"—"}</span>`).join("")}</div></div>`}).join("")}
 /* v247 (unslop): অ্যাপের লেখায় ইমোজির বদলে Lucide লাইন-আইকন; রঙিন বৃত্ত (🟢🟡🔴) → ছোট রঙিন ডট।
    বাদ: নোটিশ, নিয়ম, ভোটের বিবরণ, ইনপুট ঘর, সাহায্যের নমুনা ছবি ও উদযাপনের পপআপ। ✓ ✗ টাইপের চিহ্ন, তাই অপরিবর্তিত।
    নতুন অংশ যোগ হলেই (পপআপ, টোস্টসহ) পর্দায় আঁকার আগে বদলায় */
