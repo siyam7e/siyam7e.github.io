@@ -983,7 +983,7 @@ if(j.auth===false){logout(1);if(j.kicked){const e=document.getElementById("le2")
 const INF={},RDA=new Set(["ping","data","sess_list","log_get","archive_get","push_reg"]);let LBT=null,LBTT=0;
 document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("button");if(b){LBT=b;LBTT=Date.now()}},true);
 /* v283: অ্যাডমিনের "ক্যাশিয়ার/সদস্যের চোখে দেখা" — শুধু দেখা, কোনো কিছু সংরক্ষণ হয় না */var VAS="";const VSAFE={data:1,ping:1,rc_get:1,archive_get:1,log_get:1};
-function vasGo(r){if(!USER)return;if(!r){if(USER._r){USER.role=USER._r;delete USER._r}VAS="";tab="cash";CTAB="pay";render();scrollTo(0,0);return}if(!USER._r)USER._r=USER.role;VAS=r;USER.role=r;tab=r=="cashier"?"cash":"home";if(r=="cashier")CTAB="pay";render();scrollTo(0,0)}
+function vasGo(r){if(!USER)return;if(!r){if(USER._r){USER.role=USER._r;delete USER._r}VAS="";tab=USER.role=="cashier"?"cash":"home";render();scrollTo(0,0);return}if(!USER._r)USER._r=USER.role;VAS=r;USER.role=r;tab=r=="cashier"?"cash":"home";if(r=="cashier")CTAB="pay";render();scrollTo(0,0)}
 async function vasPick(){mn(0);const v=await askPick(t("vas_q"),[{l:"👁️ "+t("vas_bc"),v:"cashier"},{l:"👁️ "+t("vas_bm"),v:"member"}]);if(v)vasGo(v)}
 const vasBar=()=>VAS?`<div class="vasb"><span>👁️ ${t(VAS=="cashier"?"vas_c":"vas_m")} · ${t("vas_ro2")}</span><button type="button" onclick="vasGo('')">${t("vas_x")}</button></div>`:"";
 function api(action,p){if(VAS&&!VSAFE[action])return Promise.reject(new Error(t("vas_ro")));const k=action+"|"+JSON.stringify(p||{});if(INF[k])return INF[k];
