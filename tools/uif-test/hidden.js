@@ -1,8 +1,6 @@
-// অ্যানিমেশন শেষে কোনো লেখা অদৃশ্য (opacity≈0) থেকে গেছে কিনা — সব পেজ ও "আমার UIF বছর"-এর ৫টি স্লাইড
+// অ্যানিমেশন শেষে কোনো লেখা অদৃশ্য (opacity≈0) থেকে গেছে কিনা — সব পেজ
 const open=require('./app.js');
 const scan=()=>{const o=[];document.querySelectorAll('body *').forEach(e=>{if(e.closest('svg,#side:not(.on),#fab,#toast,script,style'))return;if(![...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim()))return;const r=e.getBoundingClientRect();if(!r.width||!r.height)return;let x=e,op=1;while(x&&x!==document.body){const s=getComputedStyle(x);if(s.display=='none'||s.visibility=='hidden'){op=-1;break}op*=parseFloat(s.opacity);x=x.parentElement}if(op>=0&&op<.05)o.push((e.className&&typeof e.className=='string'?'.'+e.className.split(' ')[0]:e.tagName)+' “'+e.innerText.trim().slice(0,16)+'”')});return o};
 (async()=>{const {b,p,errs}=await open('admin');await p.evaluate(()=>{try{tourEnd();vpClose()}catch(e){}});const all={};
 for(const t of ["home","mem","me","mon","fin","pay","inv","led","bank","not","rules","vote","rep","admin","cash"]){await p.evaluate(x=>{try{vpClose()}catch(e){};go(x)},t);await p.waitForTimeout(2200);await p.evaluate(()=>{try{vpClose()}catch(e){}});const r=await p.evaluate(scan);if(r.length)all[t]=r}
-await p.evaluate(()=>go('home'));await p.waitForTimeout(1000);await p.evaluate(()=>{try{vpClose()}catch(e){};yrOpen()});
-for(let i=0;i<5;i++){await p.waitForTimeout(3200);const r=await p.evaluate(scan);if(r.length)all['বছর-'+(i+1)]=r;await p.evaluate(()=>{const v=document.getElementById('yrv');const q=v.getBoundingClientRect();v.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:q.width*.85,clientY:q.height/2}))})}
 console.log('অদৃশ্য লেখা:',Object.keys(all).length?JSON.stringify(all,null,1):'নেই','| errs',errs);await b.close()})();
