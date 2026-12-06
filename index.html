@@ -1671,11 +1671,12 @@ const stPill=s=>pl(s=="a"?"pg":s=="r"?"pr":s=="c"?"pz":"po",t("st_"+s));
 function payExp(x){if(isSpc(x))return 0;if(x.type=="জরিমানা"){const q=D.fines.find(f=>f[0]==x.m&&String(f[3]).trim()==x.mon);return q?q[1]:0}const m=D.members.find(q=>q[0]==x.m),mi=fm(x.mon);return m?(mi>=0?tex(m,mi):m[1]*1000):0}
 const fineDueC=(name,mon)=>{const q=D.fines.find(f=>f[0]==name&&String(f[3]).trim()==String(mon).trim()&&f[2]!="paid");return q?q[1]:-1};
 /* v303 (০৫-১২-২০২৬): শেষ সময়ের পরে কোনো মাসের চাঁদা পাঠাতে গেলে ফর্মেই সতর্কতা — টাকা জমা হবে, কিন্তু জরিমানা মাফ হবে না।
-   সদস্যের শেষ সময় = ফোনের দেশের ৫ তারিখ রাত ১২টা (সর্বোচ্চ সৌদি); ক্যাশিয়ারের ক্যাশ জমায় সৌদি রাত ১২টা — সার্ভারের হিসাবের মতো। */
-function dlLab(dl,k){const bn=L=="bn",o=k?180:-new Date().getTimezoneOffset(),d=new Date(dl+o*6e4),h=d.getUTCHours(),mi=d.getUTCMinutes(),sa="",mf=i=>bn?MFB[i]:new Date(2000,i,1).toLocaleString("en-GB",{month:"long"});
+   সদস্যের শেষ সময় = ফোনের দেশের ৫ তারিখ রাত ১২টা (সর্বোচ্চ সৌদি); ক্যাশিয়ারের ক্যাশ জমায় সৌদি রাত ১২টা — সার্ভারের হিসাবের মতো।
+   v306 (০৬-১২-২০২৬, সার্ভার 9.4): ক্যাশিয়ারের ক্যাশ জমার শেষ সময় বাংলাদেশ সময় ৫ তারিখ রাত ১২টা (সিয়ামের সিদ্ধান্ত) — তার পরে জমা নিতে গেলে ফর্মে ও পপআপে আগেই সতর্কতা। */
+function dlLab(dl,k){const bn=L=="bn",o=k?360:-new Date().getTimezoneOffset(),d=new Date(dl+o*6e4),h=d.getUTCHours(),mi=d.getUTCMinutes(),sa="",mf=i=>bn?MFB[i]:new Date(2000,i,1).toLocaleString("en-GB",{month:"long"});
 if(!h&&!mi){const p=new Date(dl+o*6e4-6e4);return(bn?bnD(p.getUTCDate())+" "+mf(p.getUTCMonth())+" রাত ১২টা":p.getUTCDate()+" "+mf(p.getUTCMonth())+", midnight")+sa}
 const hh=h%12||12,mm=String(mi).padStart(2,"0");return(bn?bnD(d.getUTCDate())+" "+mf(d.getUTCMonth())+" "+(h<4?"রাত":h<6?"ভোর":h<12?"সকাল":h<15?"দুপুর":h<18?"বিকেল":h<20?"সন্ধ্যা":"রাত")+" "+bnD(hh+":"+mm):d.getUTCDate()+" "+mf(d.getUTCMonth())+" "+hh+":"+mm+(h<12?" am":" pm"))+sa}
-function lateWarn(pre,name){const v=fv(pre+"_m");if(!v.startsWith("m:")||!name)return null;const mi=+v.slice(2),Y=curY(),k=pre=="k",dl=ownDlC(Y,mi,k?"":-new Date().getTimezoneOffset());if(!(mi>=0&&mi<12)||Date.now()<=dl)return null;
+function lateWarn(pre,name){const v=fv(pre+"_m");if(!v.startsWith("m:")||!name)return null;const mi=+v.slice(2),Y=curY(),k=pre=="k",dl=ownDlC(Y,mi,k?360:-new Date().getTimezoneOffset());if(!(mi>=0&&mi<12)||Date.now()<=dl)return null;
 const fr=D.fines.find(q=>q[0]==name&&String(q[3]).trim()==MN[mi]);let fa=fr?fr[1]:0;
 if(!fr){if((D.fwa||[]).some(w=>String(w[0]).trim()==name&&+w[1]==mi)||(D.fw||[]).some(w=>String(w[0]).trim()==name&&+w[1]==Y&&+w[2]==mi)||(USER&&name==USER.name&&(D.fvm||[]).some(w=>String(w[0]).trim()==MN[mi])))return null;/* বাতিল করা জরিমানা আর বসে না */
 const x=D.members.find(q=>q[0]==name);fa=x?fineAmt(x,mi):0}
