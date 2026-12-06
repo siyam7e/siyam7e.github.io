@@ -26,7 +26,7 @@
     ["^(.+) নাম্বার (.+) করতে চান — অনুমতি দিন$", "$1 wants to change the number to $2 — please approve"],
     ["^নাম্বার এখন (.+) — অনুমতি দিয়েছেন ", "The number is now $1 — approved by "], [" অনুমোদন হয়নি — আগের নাম্বারই থাকছে$", " was not approved — the previous number stays"],
     [" — যাচাই করেছেন ", " — verified by "], [" — ক্যাশিয়ার মেলাতে পারেননি। তথ্য দেখে ক্যাশিয়ারের সাথে যোগাযোগ করুন।$", " — the cashier could not match it. Please check the details and contact the cashier."],
-    ["^সবচেয়ে পুরোনোটি (.+) ধরে পেন্ডিং। যাচাই করে \"জমা হয়েছে\" বা \"হয়নি\" দিন।$", "The oldest has been pending for $1. Please verify and mark \"Received\" or \"Not received\"."],
+    ["^সবচেয়ে পুরোনোটি (.+) ধরে পেন্ডিং। যাচাই করে \"জমা হয়েছে\" বা \"হয়নি\" দিন।(?= |$)", "The oldest has been pending for $1. Please verify and mark \"Received\" or \"Not received\"."],
     ["^" + N + "-এর লক্ষ্য " + A + " পূরণ হয়েছে — সবাইকে অভিনন্দন! ঐক্য • বিনিয়োগ • উন্নয়ন$", "The $1 goal of $2 has been reached — congratulations everyone! Unity • Investment • Development"],
     ["^" + N + "-এর লক্ষ্য " + A + "-এর " + N + "% জমা হয়েছে — আর " + A + " বাকি। চলুন এগিয়ে যাই!$", "$3% of the $1 goal of $2 collected — $4 to go. Let's keep going!"],
     [" জমা হয়েছে — ", " received — "],
@@ -36,6 +36,11 @@
     ["^(.+) ব্যাংকে " + A + " জমা দিয়েছেন — রশিদ দেখুন$", "$1 deposited $2 in the bank — see the receipt"],
     ["^নতুন নাম্বার: (.+) — পাঠানোর আগে দেখে নিন$", "New number: $1 — please check before sending"],
     ["^চমৎকার! (.+), এই ফোনে নোটিফিকেশন ঠিকমতো আসছে ✅$", "Great, $1! Notifications are working on this phone ✅"],
+    // 9.2: দেরিতে পাঠানো টাকার জরিমানার কারণ ও পেন্ডিং রিমাইন্ডারে আটকে থাকা জরিমানা
+    [" এর মধ্যে " + N + "টির যাচাইয়ের অপেক্ষায় জরিমানা আটকে আছে।$", " $1 of them are holding up a fine."],
+    ["রিকোয়েস্ট পাঠানো হয়েছে (.+)-এ, শেষ সময় ছিল ", "request sent $1, deadline was "], ["ক্যাশ জমা হয়েছে (.+)-এ, শেষ সময় ছিল ", "cash received $1, deadline was "],
+    [" \\(সৌদি সময়\\)$", " (Saudi time)"], [M + " রাত ১২টা", "$1, midnight"],
+    ["রাত (৮|৯|১০|১১):([০-৯]{2})", "$1:$2 pm"], ["(?:রাত|ভোর|সকাল) ([০-৯]+):([০-৯]{2})", "$1:$2 am"], ["(?:দুপুর|বিকেল|সন্ধ্যা) ([০-৯]+):([০-৯]{2})", "$1:$2 pm"],
     // রিমাইন্ডার
     [" — অনুগ্রহ করে ৫ তারিখের মধ্যে পাঠান।", " — please send it by the 5th."], ["। দেরি না করে পাঠিয়ে দিন।", ". Please send it without delay."],
     ["। যত তাড়াতাড়ি সম্ভব পাঠান।", ". Please send it as soon as possible."], ["। শেষ সময় ৫ তারিখ রাত ১২টা \\(আপনার দেশের সময়\\)।", ". Deadline: midnight of the 5th (your local time)."],
