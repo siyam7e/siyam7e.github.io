@@ -1,4 +1,4 @@
-/* UIF সার্ভার — 9.7 (০৬-১২-২০২৬): একসাথে কয়েক মাসের জরিমানা — সদস্য একবার টাকা পাঠিয়ে কয়েকটি জরিমানার একটি রিকোয়েস্ট দেন, ক্যাশিয়ার একসাথে ক্যাশ জমা নেন; শিটে প্রতিটি জরিমানা আগের মতো আলাদা সারি (ঘর P = দলের আইডি), যাচাই/হয়নি/বাতিল/মোছা দলের সব সারিতে একসাথে — সিয়ামের নির্দেশ */
+/* UIF সার্ভার — 9.8 (০৬-১২-২০২৬): বকেয়া একসাথে — কারো বাকি জরিমানা বা শেষ সময় পেরোনো মাসের চাঁদা থাকলে সব জরিমানা + পেরোনো সব মাস + চলতি মাসের চাঁদা একসাথে, ঠিক মোট টাকা (ভেঙে নয়), সদস্যের রিকোয়েস্ট ও ক্যাশিয়ারের ক্যাশ জমা দুটোতেই; কোন টাকা কোন মাসের চাঁদা/জরিমানা সার্ভার নিজে ভাগ করে; শিটে প্রতিটি ভাগ আলাদা সারি (ঘর P = দলের আইডি), যাচাই/হয়নি/বাতিল/মোছা দলের সবগুলোতে একসাথে — সিয়ামের সিদ্ধান্ত */
 /* UIF সার্ভার — 9.6 (০৬-১২-২০২৬): অ্যাডমিন জরিমানা বাতিল করলে সব সদস্যকে বার্তা — কার, কোন মাসের, কত টাকা ও কারণ (যাতে জরিমানা হারিয়ে গেছে মনে না হয়) — সিয়ামের সিদ্ধান্ত */
 /* UIF সার্ভার — 9.5 (০৬-১২-২০২৬): মাসের স্বয়ংক্রিয় জরিমানা বসে যাওয়ার পর কোনো চাঁদার রিকোয়েস্ট "জমা হয়েছে" থেকে "হয়নি"/পেন্ডিং/বাতিল হলে আবার হিসাব — দরকার হলে জরিমানা বসে (সময়মতো পাঠানো আর পেন্ডিং হলে অপেক্ষার তালিকায়) — সিয়ামের সিদ্ধান্ত */
 /* UIF সার্ভার — 9.4 (০৬-১২-২০২৬): (১) সময়মতো পাঠানো রিকোয়েস্ট পরে "জমা হয়েছে" হলে সেই মাসের স্বয়ংক্রিয় জরিমানা নিজে থেকে বাতিল (সদস্যের দোষ ছিল না); (২) বছর বন্ধের আগে যাচাইয়ের অপেক্ষার জরিমানা হিসাব — আর হারায় না; (৩) "হয়নি"/বাতিলের পরের জরিমানায় স্পষ্ট কারণ; (৪) ক্যাশিয়ারের ক্যাশ জমার শেষ সময় বাংলাদেশ সময় ৫ তারিখ রাত ১২টা — সিয়ামের সিদ্ধান্ত */
@@ -36,7 +36,7 @@
  * 3A: হিসাব খাতা (Double-Entry Journal), বিশেষ চাঁদা আলাদা, মোছার বদলে বাতিল
  * Apps Script-এর লোডার এই ফাইলের SHA-256 মিলিয়ে তবেই চালায়। এক অক্ষর বদলালেও লোডারের UIF_SHA বদলাতে হবে।
  */
-const UIF_VER = "9.7";
+const UIF_VER = "9.8";
 const __T0 = Date.now();   // 7.1: সময় মাপা — সার্ভার কোড চালু হওয়ার মুহূর্ত
 const SS = SpreadsheetApp.getActive();
 const MONTHS = ["\u099c\u09be\u09a8\u09c1","\u09ab\u09c7\u09ac\u09cd\u09b0\u09c1","\u09ae\u09be\u09b0\u09cd\u099a","\u098f\u09aa\u09cd\u09b0\u09bf","\u09ae\u09c7","\u099c\u09c1\u09a8","\u099c\u09c1\u09b2\u09be","\u0986\u0997","\u09b8\u09c7\u09aa\u09cd\u099f\u09c7","\u0985\u0995\u09cd\u099f\u09cb","\u09a8\u09ad\u09c7","\u09a1\u09bf\u09b8\u09c7"];
@@ -1489,41 +1489,53 @@ function payTarget(q) {
   const m = Number(q.month); if (!(m >= 0 && m < 12)) throw new Error("\u09ae\u09be\u09b8 \u09b8\u09a0\u09bf\u0995 \u09a8\u09af\u09bc");
   return { type: "\u099a\u09be\u0981\u09a6\u09be", mon: MONTHS[m] };
 }
-/* 9.7 (০৬-১২-২০২৬): একসাথে কয়েক মাসের জরিমানা। একবার পাঠানো টাকায় কয়েকটি জরিমানা — শিটে প্রতিটি জরিমানা আগের মতোই আলাদা সারি,
- * তাই হিসাব খাতা, জরিমানা "paid" হওয়া, বছর বন্ধ সব আগের নিয়মে চলে। শুধু Payments-এর ঘর P-তে দলের আইডি (প্রথম সারির আইডি)।
- * যাচাই, "হয়নি", বাতিল ও মোছা দলের সব সারিতে একসাথে; রশিদের ছবি থাকে প্রথম সারিতে। এক মাসের জরিমানা আগের মতোই (ঘর P খালি)। */
+/* 9.8 (০৬-১২-২০২৬, সিয়ামের সিদ্ধান্ত): বকেয়া একসাথে।
+ * বকেয়া = কোনো বাকি জরিমানা, অথবা শেষ সময় (৫ তারিখ সৌদি রাত ১২টা) পেরোনো কোনো মাসের চাঁদা বাকি। বকেয়া থাকলে দিতে হবে: সব বাকি জরিমানা + পেরোনো সব
+ * মাসের বাকি চাঁদা + চলতি মাসের বাকি চাঁদা — ঠিক মোট টাকা, ভেঙে নয়; সদস্যের রিকোয়েস্ট ও ক্যাশিয়ারের ক্যাশ জমা দুটোতেই। যাচাইয়ের অপেক্ষায় থাকা টাকা বাদ দিয়ে হিসাব।
+ * কোন টাকা কোন মাসের চাঁদা/জরিমানা সার্ভার নিজে ভাগ করে; শিটে প্রতিটি ভাগ আগের মতো আলাদা সারি — হিসাব খাতা, জরিমানা "paid", শেষ সময়ের হিসাব (9.4/9.5)
+ * সব আগের নিয়মে। Payments ঘর P = দলের আইডি (প্রথম সারির আইডি); যাচাই, "হয়নি", বাতিল ও মোছা দলের সবগুলোতে একসাথে; রশিদের ছবি প্রথম সারিতে।
+ * বকেয়া না থাকলে আগের মতো এক মাস করে। অ্যাডমিনের হাতের এন্ট্রি (চাঁদা এন্ট্রি, জরিমানা) এই নিয়মের বাইরে। */
 const PG_COL = 16;
-function pgMonths(q) {   // একসাথের জরিমানার মাস (একই মাস দুবার নয়); একটি হলে আগের সাধারণ পথ
-  if (String(q.type || "") !== "fine" || !Array.isArray(q.fineMonths)) return [];
-  const o = []; q.fineMonths.slice(0, 40).forEach(function (m) { m = String(m == null ? "" : m).trim(); if (m && o.indexOf(m) < 0) o.push(m); });
-  if (o.length > 12) throw new Error("একসাথে সর্বোচ্চ ১২টি জরিমানা দেওয়া যায়");
-  return o;
-}
-function pgDues(name, mons) {   // প্রতিটি জরিমানার ঠিক টাকা; বাকি না থাকলে বা আগের রিকোয়েস্ট অপেক্ষায় থাকলে থামে
-  const nm = String(name).trim(), pv = rows("Payments");
-  return mons.map(function (m) {
-    const w = payWhat({ type: "জরিমানা", mon: m }), d = fineDue(nm, m);
-    if (d <= 0) throw new Error(w + " বাকি পাওয়া যায়নি");
-    if (pv.some(function (r) { return String(r[2]).trim() === nm && String(r[6]) === "জরিমানা" && String(r[7]).trim() === m && String(r[9]) === ST.p; }))
-      throw new Error(w + "র একটি রিকোয়েস্ট আগেই অপেক্ষায় — সেটি বাদ দিয়ে পাঠান");
-    return d;
+function pkNow() { const d = new Date(Date.now() + 3 * 36e5); return { y: d.getUTCFullYear(), m: d.getUTCMonth() }; }   // সৌদি সময়ের বছর ও মাস
+function pkCalc(name) {   // বকেয়া থাকলে [{type, mon, amt}] (চাঁদা মাসের ক্রমে, তারপর জরিমানা), না থাকলে null
+  const nm = String(name).trim(), Y = curYear(), n = pkNow(), last = n.y > Y ? 11 : n.y < Y ? -1 : n.m;
+  const crow = rows("Contributions").filter(function (r) { return String(r[0]).trim() === nm; })[0], pc = {}, pf = {};
+  rows("Payments").forEach(function (r) {
+    if (String(r[2]).trim() !== nm || String(r[9]) !== ST.p) return;
+    const ty = String(r[6]), mo = String(r[7]).trim();
+    if (ty === "চাঁদা") pc[mo] = (pc[mo] || 0) + nnum(r[4]); else if (ty === "জরিমানা") pf[mo] = 1;
   });
+  const it = []; let trig = false;
+  if (crow) for (let m = 0; m <= last; m++) {
+    const d = monDue(nm, m, crow); if (!d) continue;
+    const left = Math.max(0, Math.round(d.exp - d.paid - (pc[MONTHS[m]] || 0))); if (left <= 0) continue;
+    it.push({ type: "চাঁদা", mon: MONTHS[m], amt: left });
+    if (m < last || n.y > Y || Date.now() > fnDl(Y, m)) trig = true;
+  }
+  rows("Fines").forEach(function (r) {
+    if (String(r[0]).trim() !== nm || String(r[2]).trim() === "paid") return;
+    const mo = String(r[3]).trim(), a = nnum(r[1]); if (a <= 0 || pf[mo]) return;
+    it.push({ type: "জরিমানা", mon: mo, amt: a }); trig = true;
+  });
+  return trig ? it : null;
 }
-function pgWhat(mons) {   // "অক্টোবর, নভেম্বর ও ডিসেম্বর মাসের জরিমানা"
-  const n = mons.map(function (m) { const i = MONTHS.indexOf(String(m).trim()); return i >= 0 ? MONTHS_F[i] : String(m).trim(); });
-  return (n.length > 1 ? n.slice(0, -1).join(", ") + " ও " + n[n.length - 1] : n[0]) + " মাসের জরিমানা";
+function pkSum(its) { return its.reduce(function (a, x) { return a + x.amt; }, 0); }
+function pkWhat(its) {   // "অক্টোবর ও নভেম্বর মাসের চাঁদা + অক্টোবর মাসের জরিমানা"
+  const nm = function (m) { const i = MONTHS.indexOf(String(m).trim()); return i >= 0 ? MONTHS_F[i] : String(m).trim(); };
+  const j = function (a) { return a.length > 1 ? a.slice(0, -1).join(", ") + " ও " + a[a.length - 1] : a[0]; };
+  const c = its.filter(function (x) { return x.type === "চাঁদা"; }).map(function (x) { return nm(x.mon); }), f = its.filter(function (x) { return x.type === "জরিমানা"; }).map(function (x) { return nm(x.mon); });
+  return [c.length ? j(c) + " মাসের চাঁদা" : "", f.length ? j(f) + " মাসের জরিমানা" : ""].filter(Boolean).join(" + ");
 }
-function pgRows(sh, name, mons, dues, last4, date, meth, st, by, tzo) {   // দলের সারি; প্রথম সারির আইডিই দলের আইডি
-  const ids = [];
-  mons.forEach(function () { let id; do { id = newPayId(sh); } while (ids.indexOf(id) >= 0); ids.push(id); });
-  return mons.map(function (m, i) {
-    const row = payRow(ids[i], name, last4, dues[i], date, "জরিমানা", m, meth, st, by);
+function pgRows(sh, name, its, last4, date, meth, st, by, tzo) {   // প্রতিটি ভাগ একটি সারি; একাধিক হলে ঘর P = প্রথম সারির আইডি
+  const ids = []; its.forEach(function () { let id; do { id = newPayId(sh); } while (ids.indexOf(id) >= 0); ids.push(id); });
+  return its.map(function (x, i) {
+    const row = payRow(ids[i], name, last4, x.amt, date, x.type, x.mon, meth, st, by);
     while (row.length < PG_COL) row.push("");
-    row[14] = tzo; row[15] = ids[0]; return row;
+    row[14] = tzo; row[15] = its.length > 1 ? ids[0] : ""; return row;
   });
 }
-function pgWrite(sh, rws) {   // দলের সারিগুলো একবারে লেখা (ঘর ১–১৬)
-  if (!String(sh.getRange(1, PG_COL).getDisplayValue()).trim()) sh.getRange(1, PG_COL).setValue("একসাথে");
+function pgWrite(sh, rws) {
+  if (rws.length > 1 && !String(sh.getRange(1, PG_COL).getDisplayValue()).trim()) sh.getRange(1, PG_COL).setValue("একসাথে");
   if (!props().getProperty("pay_o")) { sh.getRange(1, 15).setValue("সময় অঞ্চল (মিনিট)"); props().setProperty("pay_o", "1"); }
   const r = sh.getLastRow() + 1;
   sh.getRange(r, 1, rws.length, PG_COL).setNumberFormat("@");
@@ -1536,25 +1548,32 @@ function payGroup(sh, p) {   // একটি রিকোয়েস্টে�
   return o.length ? o : [p];
 }
 function pgSum(G) { return G.reduce(function (a, x) { return a + nnum(x.r[4]); }, 0); }
-function pgMons(G) { return G.map(function (x) { return String(x.r[7]).trim(); }); }
+function pgIts(G) { return G.map(function (x) { return { type: String(x.r[6]), mon: String(x.r[7]).trim(), amt: nnum(x.r[4]) }; }); }
 function pgMark(sh, x, st, u, why) {
   sh.getRange(x.row, 10, 1, 4).setValues([[st, u.name, now(), (x.r[12] ? x.r[12] + "\n" : "") + now() + " " + u.name + ": " + st + (why ? " (কারণ: " + why + ")" : "")]]);
 }
-function pgSet(sh, G, ns, u, q) {   // pay_set — দলের সব সারি একসাথে; কোনো একটি জরিমানা না মিললে কিছুই বদলায় না
-  if (ns === ST.a) G.forEach(function (x) { if (x.r[9] !== ST.a) checkFine(x.r[2], String(x.r[7]).trim(), nnum(x.r[4]), true); });
-  G.forEach(function (x) {
-    if (x.r[9] === ns) return;
-    if (x.r[9] === ST.a) applyPay(x.r, -1);
-    if (ns === ST.a) applyPay(x.r, 1);
-    pgMark(sh, x, ns, u);
+function pgAfter(x, old, ns, u) {   // চাঁদার সারিতে একক রিকোয়েস্টের মতোই জরিমানার হিসাব (9.4 সময়মতো হলে বাতিল, 9.5 উল্টালে আবার হিসাব)
+  const ty = String(x.r[6]); if (ty !== "চাঁদা" && ty !== SPC_T) return;
+  const mi = MONTHS.indexOf(String(x.r[7]).trim());
+  if (old === ST.a && ns !== ST.a) fnRecheck(x.r[2], mi);
+  if (ns === ST.a) { const ts = payTs(x.r[1]); if (mi >= 0 && ts && ts <= ownDl(curYear(), mi, x.r[14])) fnUndo(x.r[2], mi, u); }
+}
+function pgSet(sh, G, ns, u, q) {   // pay_set — দলের সব সারি একসাথে; কোনো একটি না মিললে কিছুই বদলায় না
+  if (ns === ST.a) G.forEach(function (x) {
+    if (x.r[9] === ST.a) return; const ty = String(x.r[6]);
+    if (ty === "জরিমানা") checkFine(x.r[2], String(x.r[7]).trim(), nnum(x.r[4]), true);
+    else if (ty === "চাঁদা") monCap(String(x.r[2]).trim(), String(x.r[7]).trim(), nnum(x.r[4]), false);
   });
-  const mons = pgMons(G), tot = pgSum(G), nm = String(G[0].r[2]).trim();
-  q.member = nm; q.amount = tot; q.fineMonth = mons.join(", ");
-  if (ns === ST.a || ns === ST.r) {
-    const w = pgWhat(mons), a = tk(tot);
-    pushQ(unOf([nm]), ns === ST.a ? { t: "✅ টাকা জমা", b: w + " " + a + " — যাচাই করেছেন " + u.name, u: "pay:r", k: "pay" }
-      : { t: "❌ রিকোয়েস্ট মেলেনি", b: w + " " + a + " — ক্যাশিয়ার মেলাতে পারেননি। তথ্য দেখে ক্যাশিয়ারের সাথে যোগাযোগ করুন।", u: "pay:r", k: "pay" }, u.username);
-  }
+  G.forEach(function (x) {
+    const old = x.r[9]; if (old === ns) return;
+    if (old === ST.a) applyPay(x.r, -1);
+    if (ns === ST.a) applyPay(x.r, 1);
+    pgMark(sh, x, ns, u); pgAfter(x, old, ns, u);
+  });
+  const nm = String(G[0].r[2]).trim(), tot = pgSum(G), w = pkWhat(pgIts(G));
+  q.member = nm; q.amount = tot; q._jd = w;
+  if (ns === ST.a || ns === ST.r) pushQ(unOf([nm]), ns === ST.a ? { t: "✅ টাকা জমা", b: w + " " + tk(tot) + " — যাচাই করেছেন " + u.name, u: "pay:r", k: "pay" }
+    : { t: "❌ রিকোয়েস্ট মেলেনি", b: w + " " + tk(tot) + " — ক্যাশিয়ার মেলাতে পারেননি। তথ্য দেখে ক্যাশিয়ারের সাথে যোগাযোগ করুন।", u: "pay:r", k: "pay" }, u.username);
   return {};
 }
 function payAction(q, u) {
@@ -1570,20 +1589,22 @@ function payAction(q, u) {
       if (!memberExists(u.name)) throw new Error("চাঁদার তালিকায় আপনার নাম নেই — অ্যাডমিনকে জানান");
       let meth = String(q.method || "").trim().slice(0, 30); if (!meth) meth = "MFS";
       if (/[=+@\-]/.test(meth.charAt(0))) meth = "'" + meth;
-      const fms = pgMonths(q);
-      if (fms.length > 1) {   // 9.7: একসাথে কয়েক মাসের জরিমানা — প্রতিটির ঠিক টাকা, মোট = পাঠানো টাকা
-        const dues = pgDues(u.name, fms), tot = dues.reduce(function (a, d) { return a + d; }, 0);
-        if (amt !== tot) throw new Error("মোট জরিমানা ঠিক " + tot + " ৳ — কম বা বেশি দেওয়া যাবে না।");
-        const rc = isBank ? rcCheck(q) : null, tzo = Math.round(Number(q.tzo));
-        const rws = pgRows(sh, u.name, fms, dues, last4, date, meth, ST.p, "", isFinite(tzo) && tzo >= -720 && tzo <= 840 ? String(tzo) : "");
-        const id = rws[0][0], rf = rc ? rcSave(rc, id, u.name) : null;
-        if (rf) { rws[0][13] = "1"; if (!String(sh.getRange(1, 14).getValue())) sh.getRange(1, 14).setValue("রশিদ"); }
-        pgWrite(sh, rws);
-        if (rf) rcRow(rc, rf, id, u.name);
-        q.fineMonth = fms.join(", ");
-        pushQ(staffUsers(), { t: "💸 নতুন রিকোয়েস্ট", b: u.name + " · " + tk(tot) + " · " + pgWhat(fms) + (meth && meth !== "MFS" ? " (" + String(meth).replace(/^'/, "") + ")" : ""), u: "cash", k: "req" }, u.username);
-        return { id: id, n: rws.length };
-      }
+      { const pk = pkCalc(u.name);   // 9.8: বকেয়া থাকলে সব একসাথে, ঠিক মোট টাকা
+        if (pk || String(q.type || "") === "all") {
+          if (!pk) throw new Error("এখন কোনো বকেয়া নেই — মাস বাছাই করে পাঠান। অ্যাপটি আবার খুলে চেষ্টা করুন।");
+          const tot = pkSum(pk);
+          if (String(q.type || "") !== "all") throw new Error("বকেয়া আছে — চাঁদা ও জরিমানা মিলিয়ে পুরো " + tot + " ৳ একসাথে দিতে হবে। অ্যাপটি আবার খুলে চেষ্টা করুন।");
+          if (amt !== tot) throw new Error("মোট বকেয়া ঠিক " + tot + " ৳ — কম বা বেশি দেওয়া যাবে না। অ্যাপটি আবার খুলে চেষ্টা করুন।");
+          const rc = isBank ? rcCheck(q) : null, tzo = Math.round(Number(q.tzo));
+          const rws = pgRows(sh, u.name, pk, last4, date, meth, ST.p, "", isFinite(tzo) && tzo >= -720 && tzo <= 840 ? String(tzo) : "");
+          const id = rws[0][0], rf = rc ? rcSave(rc, id, u.name) : null;
+          if (rf) { rws[0][13] = "1"; if (!String(sh.getRange(1, 14).getValue())) sh.getRange(1, 14).setValue("রশিদ"); }
+          pgWrite(sh, rws);
+          if (rf) rcRow(rc, rf, id, u.name);
+          q.what = pkWhat(pk);
+          pushQ(staffUsers(), { t: "💸 নতুন রিকোয়েস্ট", b: u.name + " · " + tk(tot) + " · " + q.what + (meth && meth !== "MFS" ? " (" + String(meth).replace(/^'/, "") + ")" : ""), u: "cash", k: "req" }, u.username);
+          return { id: id, n: rws.length };
+        } }
       const tg = payTarget(q);
       if (tg.type === SPC_T) throw new Error("অতিরিক্ত চাঁদা অ্যাপ থেকে পাঠানো যায় না — দরকার হলে অ্যাডমিনকে জানান");   // 8.9
       if (tg.type === "\u099c\u09b0\u09bf\u09ae\u09be\u09a8\u09be") checkFine(u.name, tg.mon, amt, true);
@@ -1607,17 +1628,19 @@ function payAction(q, u) {
       const member = String(q.member || "").trim(); if (!memberExists(member)) throw new Error("\u09b8\u09a6\u09b8\u09cd\u09af \u09aa\u09be\u0993\u09af\u09bc\u09be \u09af\u09be\u09af\u09bc\u09a8\u09bf");
       const amt = Math.round(Number(q.amount) || 0); if (amt <= 0) throw new Error("\u099f\u09be\u0995\u09be\u09b0 \u09aa\u09b0\u09bf\u09ae\u09be\u09a3 \u09b2\u09bf\u0996\u09c1\u09a8");
       const date = String(q.date || "").trim() || Utilities.formatDate(new Date(), "Asia/Dhaka", "dd-MM-yyyy");
-      const fms = pgMonths(q);
-      if (fms.length > 1) {   // 9.7: একসাথে কয়েক মাসের জরিমানার ক্যাশ জমা — সরাসরি "জমা হয়েছে"
-        const dues = pgDues(member, fms), tot = dues.reduce(function (a, d) { return a + d; }, 0);
-        if (amt !== tot) throw new Error("মোট জরিমানা ঠিক " + tot + " ৳ — কম বা বেশি দেওয়া যাবে না।");
-        const rws = pgRows(sh, member, fms, dues, "", date, "\u0995\u09cd\u09af\u09be\u09b6", ST.a, u.name, CASH_TZ);
-        pgWrite(sh, rws);
-        rws.forEach(function (r) { applyPay(r, 1); });
-        q.fineMonth = fms.join(", ");
-        pushQ(unOf([member]), { t: "✅ ক্যাশ জমা", b: pgWhat(fms) + " " + tk(tot) + " জমা হয়েছে — " + u.name, u: "pay:r", k: "pay" }, u.username);
-        return { id: rws[0][0], n: rws.length };
-      }
+      { const pk = pkCalc(member);   // 9.8: বকেয়া থাকলে ক্যাশ জমাতেও সব একসাথে
+        if (pk || String(q.type || "") === "all") {
+          if (!pk) throw new Error("এই সদস্যের এখন কোনো বকেয়া নেই — মাস বাছাই করে জমা নিন। অ্যাপটি আবার খুলে চেষ্টা করুন।");
+          const tot = pkSum(pk);
+          if (String(q.type || "") !== "all") throw new Error("এই সদস্যের বকেয়া আছে — চাঁদা ও জরিমানা মিলিয়ে পুরো " + tot + " ৳ একসাথে নিতে হবে। অ্যাপটি আবার খুলে চেষ্টা করুন।");
+          if (amt !== tot) throw new Error("মোট বকেয়া ঠিক " + tot + " ৳ — কম বা বেশি নেওয়া যাবে না। অ্যাপটি আবার খুলে চেষ্টা করুন।");
+          const rws = pgRows(sh, member, pk, "", date, "\u0995\u09cd\u09af\u09be\u09b6", ST.a, u.name, CASH_TZ);
+          pgWrite(sh, rws);
+          rws.forEach(function (r) { applyPay(r, 1); });
+          q.what = pkWhat(pk); q._jd = q.what;
+          pushQ(unOf([member]), { t: "✅ ক্যাশ জমা", b: q.what + " " + tk(tot) + " জমা হয়েছে — " + u.name, u: "pay:r", k: "pay" }, u.username);
+          return { id: rws[0][0], n: rws.length };
+        } }
       const tg = payTarget(q);
       if (tg.type === SPC_T) throw new Error("অতিরিক্ত চাঁদা এখানে নয় — অ্যাডমিন \"বিশেষ চাঁদা\" থেকে লিখবেন");   // 8.9
       if (tg.type === "\u099c\u09b0\u09bf\u09ae\u09be\u09a8\u09be") checkFine(member, tg.mon, amt, true);
@@ -1671,7 +1694,7 @@ function payAction(q, u) {
       const p = findPay(sh, q.id);
       if (String(p.r[2]).trim() !== u.name && u.role !== "admin") throw new Error("\u09b6\u09c1\u09a7\u09c1 \u09a8\u09bf\u099c\u09c7\u09b0 \u09b0\u09bf\u0995\u09cb\u09af\u09bc\u09c7\u09b8\u09cd\u099f \u09ac\u09be\u09a4\u09bf\u09b2 \u0995\u09b0\u09be \u09af\u09be\u09ac\u09c7");
       if (p.r[9] !== ST.p) throw new Error("\u09b6\u09c1\u09a7\u09c1 \u09aa\u09c7\u09a8\u09cd\u09a1\u09bf\u0982 \u09b0\u09bf\u0995\u09cb\u09af\u09bc\u09c7\u09b8\u09cd\u099f \u09ac\u09be\u09a4\u09bf\u09b2 \u0995\u09b0\u09be \u09af\u09be\u09ac\u09c7");
-      const G = payGroup(sh, p);   // 9.7: একসাথের জরিমানা — সবগুলো একসাথে বাতিল
+      const G = payGroup(sh, p);   // 9.8: একসাথের রিকোয়েস্ট — সবগুলো একসাথে বাতিল
       if (G.length > 1) { G.forEach(function (x) { if (x.r[9] === ST.p) pgMark(sh, x, ST.c, u); }); return {}; }
       sh.getRange(p.row, 10, 1, 4).setValues([[ST.c, u.name, now(), (p.r[12] ? p.r[12] + "\n" : "") + now() + " " + u.name + ": " + ST.c]]);
       return {};
@@ -1686,7 +1709,7 @@ function payAction(q, u) {
         if (old !== ST.p) throw new Error("সিদ্ধান্ত আগেই দেওয়া — বদলাতে অ্যাডমিনকে জানান");
       }
       if (old === ns) return {};
-      { const G = payGroup(sh, p); if (G.length > 1) return pgSet(sh, G, ns, u, q); }   // 9.7
+      { const G = payGroup(sh, p); if (G.length > 1) return pgSet(sh, G, ns, u, q); }   // 9.8
       if (ns === ST.a && p.r[6] === "\u099c\u09b0\u09bf\u09ae\u09be\u09a8\u09be") checkFine(p.r[2], String(p.r[7]).trim(), Number(String(p.r[4]).replace(/[^0-9.]/g, "")) || 0, true);   // 9.0: অনুমোদনেও ঠিক টাকা
       if (ns === ST.a && String(p.r[6]) === "চাঁদা") monCap(String(p.r[2]).trim(), String(p.r[7]).trim(), nnum(p.r[4]), false);
       if (old === ST.a) applyPay(p.r, -1);
@@ -1708,17 +1731,17 @@ function payAction(q, u) {
       if (u.role !== "admin") throw new Error("শুধু অ্যাডমিন");
       const p = findPay(sh, q.id);
       if (p.r[9] !== ST.c && p.r[9] !== ST.r) throw new Error("শুধু \"বাতিল\" বা \"হয়নি\" রিকোয়েস্ট মোছা যায়");
-      const G = payGroup(sh, p);
-      if (G.length > 1) {   // 9.7: একসাথের জরিমানা — দলের সব সারি ও রশিদের ছবি একসাথে মোছা
-        if (G.some(function (x) { return x.r[9] !== ST.c && x.r[9] !== ST.r; })) throw new Error("শুধু \"বাতিল\" বা \"হয়নি\" রিকোয়েস্ট মোছা যায়");
-        const ids = {}; G.forEach(function (x) { ids[String(x.r[0])] = 1; });
-        q.member = p.r[2]; q.amount = pgSum(G);
-        const rs = SS.getSheetByName("Receipts");
-        if (rs && rs.getLastRow() > 1) { const v = rs.getRange(2, 1, rs.getLastRow() - 1, 3).getDisplayValues();
-          for (let i = v.length - 1; i >= 0; i--) if (ids[String(v[i][0])]) { try { DriveApp.getFileById(String(v[i][2])).setTrashed(true); } catch (e) {} rs.deleteRow(i + 2); } }
-        G.map(function (x) { return x.row; }).sort(function (a, b) { return b - a; }).forEach(function (r) { sh.deleteRow(r); });
-        return {};
-      }
+      { const G = payGroup(sh, p);
+        if (G.length > 1) {   // 9.8: দলের সব সারি ও রশিদের ছবি একসাথে মোছা
+          if (G.some(function (x) { return x.r[9] !== ST.c && x.r[9] !== ST.r; })) throw new Error("শুধু \"বাতিল\" বা \"হয়নি\" রিকোয়েস্ট মোছা যায়");
+          const ids = {}; G.forEach(function (x) { ids[String(x.r[0])] = 1; });
+          q.member = p.r[2]; q.amount = pgSum(G);
+          const rs = SS.getSheetByName("Receipts");
+          if (rs && rs.getLastRow() > 1) { const v = rs.getRange(2, 1, rs.getLastRow() - 1, 3).getDisplayValues();
+            for (let i = v.length - 1; i >= 0; i--) if (ids[String(v[i][0])]) { try { DriveApp.getFileById(String(v[i][2])).setTrashed(true); } catch (e) {} rs.deleteRow(i + 2); } }
+          G.map(function (x) { return x.row; }).sort(function (a, b) { return b - a; }).forEach(function (r) { sh.deleteRow(r); });
+          return {};
+        } }
       q.member = p.r[2]; q.amount = p.r[4];
       const rs = SS.getSheetByName("Receipts");
       if (rs && rs.getLastRow() > 1) { const v = rs.getRange(2, 1, rs.getLastRow() - 1, 3).getDisplayValues();
@@ -1730,10 +1753,10 @@ function payAction(q, u) {
       if (u.role !== "admin") throw new Error("শুধু অ্যাডমিন");
       const why = needReason(q), p = findPay(sh, q.id);
       if (p.r[9] === ST.c) throw new Error("আগেই বাতিল করা হয়েছে");
-      { const G = payGroup(sh, p);   // 9.7: একসাথের জরিমানা — দলের সব সারি একসাথে বাতিল (জমা হয়ে থাকলে জরিমানা আবার বাকি)
+      { const G = payGroup(sh, p);   // 9.8: দলের সব সারি একসাথে বাতিল (জমা হয়ে থাকলে হিসাব থেকে উল্টো, জরিমানা আবার হিসাব)
         if (G.length > 1) {
-          G.forEach(function (x) { if (x.r[9] === ST.c) return; if (x.r[9] === ST.a) applyPay(x.r, -1); pgMark(sh, x, ST.c, u, why); });
-          q.member = p.r[2]; q.amount = pgSum(G); q.fineMonth = pgMons(G).join(", ");
+          G.forEach(function (x) { const old = x.r[9]; if (old === ST.c) return; if (old === ST.a) applyPay(x.r, -1); pgMark(sh, x, ST.c, u, why); pgAfter(x, old, ST.c, u); });
+          q.member = p.r[2]; q.amount = pgSum(G); q._jd = pkWhat(pgIts(G));
           return {};
         } }
       if (p.r[9] === ST.a) applyPay(p.r, -1);
