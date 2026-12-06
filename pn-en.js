@@ -52,7 +52,7 @@
     ["। যত তাড়াতাড়ি সম্ভব পাঠান।", ". Please send it as soon as possible."], ["। শেষ সময় ৫ তারিখ রাত ১২টা \\(আপনার দেশের সময়\\)।", ". Deadline: midnight of the 5th (your local time)."],
     [" সময়মতো না দিলে জরিমানা " + A + "।", " Fine of $1 if not paid on time."], ["আরও " + A + " বাকি", "$1 more due"],
     // টুকরো (payWhat ইত্যাদি)
-    [M + " মাসের বিশেষ চাঁদা", "$1 special contribution"], ["অতিরিক্ত চাঁদা", "extra contribution"], [M + " মাসের জরিমানা", "$1 fine"],
+    [M + " মাসের বিশেষ চাঁদা", "$1 special contribution"], ["অতিরিক্ত চাঁদা", "extra contribution"], [" ও " + M + " মাসের জরিমানা", " and $1 fines"], [M + " মাসের জরিমানা", "$1 fine"],
     [M + " মাসের চাঁদা", "$1 contribution"], 0, [M + " মাসের ", "$1 "], ["^জরিমানা ", "Fine "], ["(^| )জরিমানা ", "$1fine "],
     [N + " ঘণ্টা", "$1 hours"], [N + " দিন", "$1 days"], ["।$", "."], ["।", "."]
   ];
@@ -77,6 +77,11 @@
     ["^গ্রহীতার কাছে এখন ([০-৯0-9.]+)টি নাম — বাতিল করা যাচ্ছে না$", "The receiver now has $1 share(s) — cannot cancel"],
     ["^দাতার ([০-৯0-9.]+)টির বেশি নাম নেই \\(সেই মাস থেকে\\)$", "The giver does not have more than $1 share(s) (from that month)"],
     ["^জরিমানার পুরো টাকা \\((.+) ৳\\) না পাঠালে জরিমানা জমা হবে না$", "The fine is not recorded unless the full amount (৳ $1) is sent"],
+    // 9.7: একসাথে কয়েক মাসের জরিমানা
+    ["^মোট জরিমানা ঠিক (.+) ৳ — কম বা বেশি দেওয়া যাবে না।$", "The total fine is exactly ৳ $1 — no more, no less."],
+    ["^(\\S+) মাসের জরিমানা বাকি পাওয়া যায়নি$", "No unpaid fine found for $1"],
+    ["^(\\S+) মাসের জরিমানার একটি রিকোয়েস্ট আগেই অপেক্ষায় — সেটি বাদ দিয়ে পাঠান$", "A request for the $1 fine is already pending — leave it out and send again"],
+    ["^একসাথে সর্বোচ্চ ১২টি জরিমানা দেওয়া যায়$", "At most 12 fines can be paid together"],
     ["^হাতের নগদ (.+) — এর বেশি জমা দেওয়া যায় না$", "Cash in hand is $1 — cannot deposit more than that"],
     ["^শুধু নতুন সংস্করণে যাওয়া যায় \\(এখন (.+), এটি (.+)\\)। আগেরটায় ফিরতে \"↩️ আগের সংস্করণে ফিরুন\" চাপুন।$", "You can only move to a newer version (now $1, this is $2). To go back, tap \"↩️ Roll back\"."],
     ["^(\\S+) মাসের নির্ধারিত ([০-৯0-9.,]+) ৳, জমা ([০-৯0-9.,]+) ৳(?:, যাচাইয়ের অপেক্ষায় ([০-৯0-9.,]+) ৳)? — এ মাসে সর্বোচ্চ ([০-৯0-9.,]+) ৳ দেওয়া যাবে। বাড়তি টাকা দিতে \"➕ অতিরিক্ত চাঁদা\" বেছে নিন।$", function (_, m, a, b, c, d) { return m + ": due ৳ " + a + ", paid ৳ " + b + (c ? ", awaiting check ৳ " + c : "") + " — at most ৳ " + d + " can be paid this month. To pay extra, choose \"➕ Extra contribution\"."; }]
