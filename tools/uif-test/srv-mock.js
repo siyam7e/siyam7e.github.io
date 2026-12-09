@@ -26,6 +26,8 @@ function mkSheetObj(name, data) {
   sh.getName = () => name;
   return sh;
 }
+const sb = (buf) => Array.from(buf).map((b) => (b > 127 ? b - 256 : b));
+const ub = (a) => (typeof a === "string" ? Buffer.from(a, "utf8") : Buffer.from(a.map((b) => (b < 0 ? b + 256 : b))));
 function load(sheets, propsInit) {
   const SH = {};
   Object.keys(sheets).forEach((k) => (SH[k] = mkSheetObj(k, sheets[k])));
@@ -37,16 +39,30 @@ function load(sheets, propsInit) {
     CacheService: { getScriptCache: () => ({ get: () => null, put: () => {}, remove: () => {}, removeAll: () => {} }) },
     LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
     Utilities: {
-      formatDate: (d, tz, f) => f === "yyyy" ? "2026" : f === "M" ? "12" : "08-12-2026 10:00",
+      // "এখন" = ৮ ডিসেম্বর ২০২৬ সকাল ১০টা (আগের পরীক্ষার মতো); অন্য তারিখ দিলে আসল হিসাব (সৌদি +৩, বাকি +৬)
+      formatDate: (d, tz, f) => {
+        const t = d instanceof Date ? d.getTime() : Number(d);
+        if (Math.abs(t - Date.now()) < 60000) return f === "yyyy" ? "2026" : f === "M" ? "12" : f === "d" ? "8" : f === "H" ? "10" : "08-12-2026 10:00";
+        const x = new Date(t + (tz === "Asia/Riyadh" ? 3 : 6) * 3600e3), p2 = (n) => String(n).padStart(2, "0");
+        return f === "yyyy" ? String(x.getUTCFullYear()) : f === "M" ? String(x.getUTCMonth() + 1) : f === "d" ? String(x.getUTCDate()) : f === "H" ? String(x.getUTCHours())
+          : p2(x.getUTCDate()) + "-" + p2(x.getUTCMonth() + 1) + "-" + x.getUTCFullYear() + " " + p2(x.getUTCHours()) + ":" + p2(x.getUTCMinutes());
+      },
       getUuid: () => Math.random().toString(16).slice(2) + "abcdabcdabcd",
-      computeDigest: () => [], Charset: {}, DigestAlgorithm: {},
+      // আসল SHA-256 / HMAC (পাসওয়ার্ডের পরীক্ষার জন্য) — Apps Script-এর মতো signed byte তালিকা
+      computeDigest: (a, v) => sb(require("crypto").createHash("sha256").update(Buffer.from(String(v), "utf8")).digest()),
+      computeHmacSha256Signature: (v, k) => sb(require("crypto").createHmac("sha256", ub(k)).update(ub(v)).digest()),
+      newBlob: (x) => ({ getBytes: () => sb(Buffer.from(String(x), "utf8")) }),
+      Charset: {}, DigestAlgorithm: {},
     },
     ScriptApp: { getProjectTriggers: () => [] }, UrlFetchApp: {}, Session: {}, DriveApp: {}, Logger: { log: () => {} },
     ContentService: { createTextOutput: (x) => ({ setMimeType: () => x }), MimeType: {} },
   };
-  const code = fs.readFileSync(process.env.SRV || require("path").resolve(__dirname, "../../a-731ee2fc.js"), "utf8");
+  const code = fs.readFileSync(process.env.SRV || require("path").resolve(__dirname, "../../a-5e398867.js"), "utf8");
   const names = Object.keys(env);
-  const fn = new Function(...names, code + "\n;return {payAction,trAdd,trVoid,trPrev,fineCalc,pkCalc,monDue,shAt,arrPay,props,propsFresh,fvList,PQ:typeof PQ!=='undefined'?PQ:null};");
+  const fn = new Function(...names, code + `\n;return {payAction,trAdd,trVoid,trPrev,fineCalc,pkCalc,monDue,shAt,arrPay,props,propsFresh,fvList,PQ:typeof PQ!=='undefined'?PQ:null,
+    renameEverywhere:typeof renameEverywhere!=='undefined'?renameEverywhere:null,glCalc:typeof glCalc!=='undefined'?glCalc:null,fnDl:typeof fnDl!=='undefined'?fnDl:null,ownDl:typeof ownDl!=='undefined'?ownDl:null,
+    pwWeak:typeof pwWeak!=='undefined'?pwWeak:null,pwCheck:typeof pwCheck!=='undefined'?pwCheck:null,pwMake:typeof pwMake!=='undefined'?pwMake:null,hash,login,passChange,
+    getPQ:()=>PQ,fineAutoRun,dailyRun,settings,adminAction:typeof adminAction!=='undefined'?adminAction:null};`);
   const api = fn(...names.map((k) => env[k]));
   api.SH = SH; api.P = P;
   return api;
