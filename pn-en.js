@@ -35,6 +35,8 @@
     [" আপনার বাকি জরিমানা " + A + " → " + A + " \\(মাফ " + A + "\\)।$", " Your unpaid fines: $1 → $2 (waived $3)."],
     [" হস্তান্তর করা নামের আগের বাকি চাঁদা " + A + " আপনার দায়ে এসেছে — এর জন্য জরিমানা হবে না।$", " Earlier unpaid contributions of the transferred shares, $1, are now yours — no fine on this."],
     [" জরিমানা ও বকেয়া আগের মতো।$", " Fines and dues are back as before."],
+    // 9.13: দাতার আগে দেওয়া মাসের চাঁদা গ্রহীতার জমায়
+    [" ((?:" + MB.join("|") + ")(?:, (?:" + MB.join("|") + "))*) মাসের চাঁদা দাতা আগেই দিয়েছেন — এই নামের সেই টাকা আপনার জমায় গণ্য, আবার দিতে হবে না।", " The giver already paid $1 — for these shares that money counts as yours; you do not pay it again."],
     ["^শেয়ার হস্তান্তরে মাফ \\((T-[0-9]+)\\)$", "Waived on share transfer ($1)"], [" ?(?:· )?হস্তান্তরে কমেছে " + A + " → " + A + " \\((T-[0-9]+)\\)", " · reduced on share transfer $1 → $2 ($3)"],
     [": " + N + "টি নাম \\(" + M + " থেকে\\)। জমা " + A + " নতুন মালিকের হিসাবে।", ": $1 share(s) (from $2). Deposit of $3 moves to the new owner."],
     [": " + N + "টি নাম — বাতিল হয়েছে।", ": $1 share(s) — cancelled."],

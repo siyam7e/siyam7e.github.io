@@ -76,12 +76,13 @@ console.log("২. সব নাম হস্তান্তর + আগের �
   ok(!A.SH.Contributions.d.some((x) => x[0] === "নতুন"), "নতুন সদস্যের সারি সরেছে");
 }
 
-console.log("৩. আংশিক: সালাম ২টির ১টি করিমকে — বকেয়া ভাগ, পরিশোধে আগের বছরের ছকে সালামের সারি");
+console.log("৩. আংশিক: সালাম ২টির ১টি করিমকে — বকেয়া ভাগ, পরিশোধ যিনি দিলেন তাঁর (করিমের) জমা (9.13)");
 { const A = base(); A.trAdd({ from: "সালাম", to: "করিম", shares: 1, month: 11, reason: "বিক্রি" }, U);
   eq(A.SH.Arrears.d.slice(1).map((x) => [x[0], String(x[1])]), [["সালাম", "2000"], ["করিম", "2000"]], "বকেয়া ২০০০ + ২০০০");
   eq(fines(A, "সালাম").map((x) => x[1]), [200], "জরিমানা ৪০০→২০০");
   A.arrPay([0, 0, "করিম", 0, 2000, 0, "বকেয়া চাঁদা", "নভে ২০২৫"], 1);
-  eq(Number(A.SH["Contributions_2025"].d[1][12]), 2000, "করিমের বকেয়া পরিশোধ সালামের ২০২৫ সারিতে লেখা হলো");
+  { const c25 = A.SH["Contributions_2025"].d, kr = c25.find((x) => x[0] === "করিম");
+    eq([Number(c25[1][12]) || 0, kr ? Number(kr[1]) : -1, kr ? Number(kr[12]) : -1], [0, 0, 2000], "9.13: করিমের বকেয়া পরিশোধ করিমের নামে (২০২৫ ছকে নতুন সারি, নাম ০), সালামের ঘর অপরিবর্তিত"); }
   A.propsFresh(); let err = ""; try { A.trVoid({ id: "T-001", reason: "ভুল" }, U); } catch (e) { err = e.message; }
   ok(/পরিশোধ বা বদল/.test(err), "পরিশোধের পর বাতিল আটকায়: " + err);
 }
@@ -103,4 +104,34 @@ console.log("৫. পুরোনো হস্তান্তর (নতুন �
   A.trVoid({ id: "T-001", reason: "ভুল" }, U);
   eq([shares(A, "রহিম"), shares(A, "করিম")], [2, 1], "পুরোনো হস্তান্তর বাতিল হলো");
   eq(fines(A, "রহিম").map((x) => x[1]), [400, 400, 400, 400], "পুরোনো হস্তান্তর বাতিলে জরিমানায় হাত পড়েনি"); }
+console.log("৬. 9.13: দাতা হস্তান্তরের মাসের চাঁদা আগেই দিলে — গ্রহীতার জমায় গণ্য, আবার চাওয়া হয় না");
+{ const A = base((d) => { d.Contributions[1][13] = 2000; d.Special.push(["SDEC", "", "রহিম", 8000, "ডিসে"]); });
+  const q = { from: "রহিম", to: "করিম", shares: 1, month: 11, reason: "বিক্রি" };
+  const pv = A.trPrev(q); eq([pv.pre, pv.preT], [[11], 5000], "আগে দেখুন: ডিসেম্বরে করিমের অংশ ৫০০০ রহিম আগেই দিয়েছেন");
+  A.trAdd(q, U);
+  eq(A.SH.Transfers.d[1][16], "11", "ঘর Q = ১১");
+  eq([A.monDue("রহিম", 11).exp, A.monDue("রহিম", 11).paid], [10000, 10000], "রহিমের ডিসে: নির্ধারিত = জমা (বাড়তি টাকা পড়ে নেই)");
+  eq(A.monDue("করিম", 11).exp, 5000, "করিমের ডিসেম্বর শুধু নিজের ১ নাম");
+  eq((A.pkCalc("করিম") || []).filter((x) => x.mon === "ডিসে").map((x) => x.amt), [5000], "করিমের কাছে ডিসেম্বরে শুধু নিজের নামের ৫০০০ (হস্তান্তর করা নামের টাকা আবার চাওয়া হয় না; আগে ১০০০০)");
+  A.propsFresh(); A.trVoid({ id: "T-001", reason: "ভুল" }, U);
+  eq([A.monDue("রহিম", 11).s, A.monDue("করিম", 11).s], [2, 1], "বাতিলে সব আগের মতো"); }
+{ const A = base((d) => { d.Contributions[1][13] = 2000; d.Special.push(["SDEC", "", "রহিম", 6000, "ডিসে"]); });
+  let e = ""; try { A.trPrev({ from: "রহিম", to: "করিম", shares: 1, month: 11, reason: "বিক্রি" }); } catch (x) { e = x.message; }
+  ok(/আংশিক চাঁদা/.test(e), "হস্তান্তরের মাসে দাতার আংশিক চাঁদা থাকলে আটকায়: " + e); }
+{ const A = base((d) => { d.Contributions[1][13] = 1000; d.Special.push(["SDEC", "", "রহিম", 4000, "ডিসে"]); });
+  const pv = A.trPrev({ from: "রহিম", to: "করিম", shares: 1, month: 11, reason: "বিক্রি" });
+  eq(pv.pre, [], "দাতা শুধু নিজের বাকি নামের অংশ দিলে — গ্রহীতার জমায় কিছু যায় না"); }
+
+console.log("৭. 9.13: একই মাসের দুটি আগের বছরের বকেয়া (নিজের ৩০০০ + হস্তান্তরে আসা ২০০০)");
+{ const A = base((d) => { d.Arrears.push(["করিম", "3000", "due", "নভে ২০২৫", "AK", "2025", "10", "x", ""]); });
+  A.trAdd({ from: "সালাম", to: "করিম", shares: 1, month: 11, reason: "বিক্রি" }, U);
+  const pk = A.pkCalc("করিম"), tot = pk.reduce((a, x) => a + x.amt, 0);
+  eq(pk.filter((x) => x.mon === "নভে ২০২৫").map((x) => x.amt).sort(), [2000, 3000], "দুটি বকেয়াই চাওয়া হলো");
+  A.payAction({ action: "pay_add", type: "all", method: "ক্যাশ", amount: tot, date: "08-12-2026" }, { name: "করিম", username: "karim", role: "member" });
+  const id = A.SH.Payments.d[1][0];
+  A.payAction({ action: "pay_set", id: id, status: "a" }, U);
+  eq(A.SH.Arrears.d.slice(1).filter((x) => x[0] === "করিম").map((x) => x[2]), ["paid", "paid"], "রিকোয়েস্ট যাচাই হলো, দুটোই পরিশোধিত");
+  A.payAction({ action: "pay_set", id: id, status: "r" }, U);
+  eq(A.SH.Arrears.d.slice(1).filter((x) => x[0] === "করিম").map((x) => x[2]), ["due", "due"], "উল্টালে দুটোই আবার বাকি");
+  eq(Number(A.SH.Summary.d.find((x) => x[0] === "prev")[1]), 0, "পূর্ববর্তী তহবিল আগের মতো"); }
 console.log("\nমোট " + pass + "টি পরীক্ষা পাস ✓");

@@ -7,9 +7,9 @@ const RA="রাশেদ আলী",TA="তানভীর ইসলাম",MR=
 function data(role){const o=JSON.parse(JSON.stringify(mock(role)));const D=o.data;
  // আগের একটি হস্তান্তর: রাশেদ (২ নাম) → তানভীর ১ নাম, ডিসেম্বর থেকে; অক্টো-নভে রাশেদের বাকি চাঁদা তানভীরের দায়ে (ঘর O = "9,10")
  const ra=D.Contributions.find(r=>r[0]==RA),ta=D.Contributions.find(r=>r[0]==TA);ra[1]=1;ra[2+9]=0;ta[1]=2;
- D.Transfers=[["T-001","01-12-2026","2026","ডিসে",RA,TA,"1","0","বিক্রি","রহিম উদ্দিন","01-12-2026 10:00","","","","9,10",""]];
+ D.Transfers=[["T-001","01-12-2026","2026","ডিসে",RA,TA,"1","0","বিক্রি","রহিম উদ্দিন","01-12-2026 10:00","","","","9,10","",""]];
  return o}
-const PV={ok:true,S:1,k:1,full:false,dep:9000,fOld:400,fNew:0,nF:2,inh:2000,im:[10,11],imAmt:[1000,1000],aMv:3000,nA:1};
+const PV={ok:true,S:1,k:1,full:false,dep:9000,fOld:400,fNew:0,nF:2,inh:2000,im:[10,11],imAmt:[1000,1000],pre:[11],preAmt:[5000],preT:5000,aMv:3000,nA:1};
 async function open(role){const b=await chromium.launch();const ctx=await b.newContext({...devices['Pixel 7']});const sent=[];
  await ctx.route('**/*',r=>{const u=r.request().url();if(u.startsWith('file://'))return r.continue();
   if(u.includes('script.google.com')){let q={};try{q=JSON.parse(r.request().postData()||'{}')}catch(e){}sent.push(q);
@@ -29,6 +29,12 @@ const ok=(c,m)=>{if(!c){console.log("✗ "+m);process.exitCode=1}else console.lo
  ok(JSON.stringify(c.tS)=="[1,2,2,2]"&&JSON.stringify(c.rS)=="[2,1,1,1]","দায়ের মাসে (অক্টো-নভে) নাম আগেই তানভীরের: তানভীর "+JSON.stringify(c.tS)+", রাশেদ "+JSON.stringify(c.rS));
  ok(c.tF9===200&&c.tF10===200,"দায়ের মাসে তানভীরের জরিমানার হিসাব শুধু নিজের ১ নামে (২০০, ২ নামের ৪০০ নয়)");
  ok(c.rF9===200,"রাশেদের নিজের বাকি নামে জরিমানা ২০০");
+  // 9.13: ঘর Q (দাতার আগে দেওয়া মাস) — "ক" ৩ নাম → "খ" ১ নাম আগস্ট থেকে, আগস্ট-সেপ্টেম্বর "ক" আগেই দিয়েছিলেন
+ const q=await p.evaluate(()=>{const y=curY(),sv=D.tr;D.tr=[{id:"T-9",y,mon:"আগ",from:"ক",to:"খ",k:1,st:"",im:[],pre:[7,8]}];
+  const r={a:[6,7,8,9].map(i=>shM("ক",2,y,i)),b:[6,7,8,9].map(i=>shM("খ",2,y,i))};D.tr=sv;return r});
+ ok(JSON.stringify(q.a)=="[3,3,3,2]"&&JSON.stringify(q.b)=="[1,1,1,2]","9.13: আগে দেওয়া মাসে (আগ-সেপ্টে) নাম দাতার কাছে, অক্টোবর থেকে গ্রহীতার: ক "+JSON.stringify(q.a)+", খ "+JSON.stringify(q.b));
+ const q2=await p.evaluate(()=>{const o=JSON.parse(JSON.stringify(RAW));o.Transfers=[["T-9","x","2026","আগ","ক","খ","1","0","x","x","x","","","","","","7,8"]];const sv=D.tr;parseAll(o);const r=D.tr[0].pre;D.tr=sv;return r});
+ ok(JSON.stringify(q2)=="[7,8]","9.13: Transfers ঘর Q পড়া হলো: "+JSON.stringify(q2));
  // ২. হস্তান্তরের ফর্ম: আগে দেখুন
  await p.evaluate(()=>{ATAB="mem";go("admin")});await p.waitForTimeout(1000);
  await p.evaluate(mr=>{const d=[...document.querySelectorAll('details')].find(e=>e.querySelector('#tr_f'));if(d)d.open=true;
@@ -42,6 +48,8 @@ const ok=(c,m)=>{if(!c){console.log("✗ "+m);process.exitCode=1}else console.lo
  ok(/বাকি জরিমানা 400 ৳ → 0 ৳ \(মাফ 400 ৳\)/.test(msg),"নিশ্চিতকরণে জরিমানার বদল");
  ok(/তানভীর ইসলাম-এর দায়ে আসবে আগের বাকি চাঁদা 2,000 ৳ \(নভে, ডিসে\) — এর জন্য জরিমানা হবে না/.test(msg),"নিশ্চিতকরণে গ্রহীতার দায় ও মাস");
  ok(/আগের বছরের বকেয়া চাঁদা 3,000 ৳ তানভীর ইসলাম-এর নামে যাবে/.test(msg),"নিশ্চিতকরণে আগের বছরের বকেয়া");
+ ok(/দাতা ডিসে মাসের চাঁদা আগেই দিয়েছেন — হস্তান্তর করা নামের সেই 5,000 ৳ তানভীর ইসলাম-এর জমায় গণ্য, তানভীর ইসলাম-কে আবার দিতে হবে না/.test(msg),"9.13: নিশ্চিতকরণে দাতার আগে দেওয়া মাসের টাকা গ্রহীতার জমায়");
+ ok(!/সেই টাকা দাতার নামেই থাকবে/.test(msg),"9.13: পুরোনো \"দাতার নামেই থাকবে\" সতর্কতা আর নেই");
  await p.screenshot({path:'tr-1-confirm.png'});
  await p.click('#uqy');await p.waitForTimeout(900);
  const ta=sent.filter(x=>x.action=="tr_add");
@@ -51,6 +59,6 @@ const ok=(c,m)=>{if(!c){console.log("✗ "+m);process.exitCode=1}else console.lo
  await p.waitForSelector('#uqn',{timeout:4000});await p.click('#uqn');await p.waitForTimeout(500);
  ok(sent.filter(x=>x.action=="tr_add").length==1,"\"না\" দিলে হস্তান্তর যায় না");
  // ৪. ইংরেজি লেখা আছে
- const en=await p.evaluate(()=>["tr_pf","tr_pi","tr_pa","tr_p0","tr_h"].every(k=>(T.en[k]||X.en[k])&&(T.bn[k]||X.bn[k])));ok(en,"বাংলা ও ইংরেজি দুই লেখাই আছে");
+ const en=await p.evaluate(()=>["tr_pf","tr_pi","tr_pa","tr_p0","tr_h","tr_pp"].every(k=>(T.en[k]||X.en[k])&&(T.bn[k]||X.bn[k])));ok(en,"বাংলা ও ইংরেজি দুই লেখাই আছে");
  ok(!errs.length,"JS ত্রুটি নেই "+JSON.stringify(errs));await b.close();
 })();
