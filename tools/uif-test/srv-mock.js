@@ -44,9 +44,9 @@ function load(sheets, propsInit) {
     ScriptApp: { getProjectTriggers: () => [] }, UrlFetchApp: {}, Session: {}, DriveApp: {}, Logger: { log: () => {} },
     ContentService: { createTextOutput: (x) => ({ setMimeType: () => x }), MimeType: {} },
   };
-  const code = fs.readFileSync(process.env.SRV || require("path").resolve(__dirname, "../../a-538cfe24.js"), "utf8");
+  const code = fs.readFileSync(process.env.SRV || require("path").resolve(__dirname, "../../a-731ee2fc.js"), "utf8");
   const names = Object.keys(env);
-  const fn = new Function(...names, code + "\n;return {trAdd,trVoid,trPrev,fineCalc,pkCalc,monDue,shAt,arrPay,props,propsFresh,fvList,PQ:typeof PQ!=='undefined'?PQ:null};");
+  const fn = new Function(...names, code + "\n;return {payAction,trAdd,trVoid,trPrev,fineCalc,pkCalc,monDue,shAt,arrPay,props,propsFresh,fvList,PQ:typeof PQ!=='undefined'?PQ:null};");
   const api = fn(...names.map((k) => env[k]));
   api.SH = SH; api.P = P;
   return api;
