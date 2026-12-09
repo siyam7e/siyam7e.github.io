@@ -1,4 +1,4 @@
-// v312: আগের বছরের বকেয়া চাঁদা — সদস্যের বকেয়ার তালিকায় সবার আগে, নিষ্ক্রিয় সদস্যের কাছে বকেয়া নেই, অ্যাডমিনের "সংশোধন" (কারণসহ) সার্ভারে যায়
+// v312: আগের বছরের বকেয়া চাঁদা — সদস্যের বকেয়ার তালিকায় সবার আগে, নিষ্ক্রিয় সদস্যের কাছে বকেয়া নেই, অ্যাডমিনের "সংশোধন" (কারণসহ) সার্ভারে যায় · v327: অ্যাডমিনের বকেয়া কার্ড মুছে ফেলা
 // চালান: node arrears.js   (তারিখ ৩ ডিসেম্বর ২০২৬; ছবি: arr-*.png)
 const path=require('path');const {chromium,devices}=require('playwright');const mock=require('./mockdata.js');
 const APP=process.env.APP||'file://'+path.resolve(__dirname,'../../index.html');
@@ -34,10 +34,7 @@ const ans=async(p,v)=>{await p.waitForSelector('#uqy',{timeout:3000});if(v!=null
  const k=await p.evaluate(n=>{const s=document.getElementById("k_who");if(!s)return null;s.value=n;s.dispatchEvent(new Event("change"));return 1},NS);await p.waitForTimeout(300);
  if(k){const g=await p.evaluate(()=>({grid:!!document.getElementById('k_mg'),rows:document.querySelectorAll('#k_mw .pkr').length}));ok(g.grid&&!g.rows,"ক্যাশ জমায় নাসির: বকেয়ার তালিকা নয়, আগের মতো মাসের ছক")}else ok(true,"ক্যাশ জমার তালিকায় নিষ্ক্রিয় নাসির নেই");
  await p.evaluate(()=>{ATAB="acc";FIXO=1;go("admin")});await p.waitForTimeout(1000);
- const list=await p.evaluate(()=>{const h=[...document.querySelectorAll('.cd,.card,details,section')].find(e=>/আগের বছরের বকেয়া চাঁদা/.test(e.innerText)&&e.querySelector('.lr'));return h?[...h.querySelectorAll('.lr')].filter(e=>/২০২৫|2025/.test(e.innerText)).map(e=>e.innerText.replace(/\s+/g," ")):null});
- ok(list&&list.length==3&&list.filter(x=>/সংশোধন/.test(x)).length==2&&list.some(x=>/আদায় হয়েছে/.test(x)),"অ্যাডমিনের তালিকা: ৩টি সারি, বাকি দুটিতে 'সংশোধন' বোতাম, আদায় হওয়াটিতে নয়: "+JSON.stringify(list));
- await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/সংশোধন/.test(x.textContent)&&x.getAttribute('onclick')&&/arrEdit/.test(x.getAttribute('onclick')));b.scrollIntoView({block:"center"})});await p.waitForTimeout(300);await p.screenshot({path:'arr-2-admin.png'});
- await p.evaluate(()=>{arrEdit(D.arr[0][4])});await ans(p,"2500");await ans(p,"নভেম্বরে ৫০০ নগদ দেওয়া ছিল");if(await p.$('#uqy'))await ans(p);await p.waitForTimeout(600);
- const ae=sent.find(x=>x.action=="arr_edit");ok(ae&&ae.amount==2500&&ae.key==SK&&/নগদ/.test(ae.reason),"সংশোধন সার্ভারে যায়: "+JSON.stringify(ae&&{row:ae.row,key:ae.key,amount:ae.amount,reason:ae.reason}));
+ const list=await p.evaluate(()=>{const fx=document.querySelector("details.fixw");return {card:fx?/আগের বছরের বকেয়া চাঁদা/.test(fx.innerHTML):null,fn:typeof arrEdit+"/"+typeof arrBox}});
+ ok(list.card===false&&list.fn=="undefined/undefined","v327: অ্যাডমিনের সংশোধন অংশে বকেয়া কার্ড নেই (সিয়ামের সিদ্ধান্ত): "+JSON.stringify(list));
  ok(!errs.length,"অ্যাডমিনের পেজে JS ত্রুটি নেই "+JSON.stringify(errs));await b.close();
 })();
