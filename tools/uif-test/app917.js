@@ -18,7 +18,7 @@ const ok=(c,m)=>{if(!c){console.log("✗ "+m);process.exitCode=1}else console.lo
    const sum=[...d.querySelectorAll(".bkr")].reduce((a,x)=>{const v=+x.querySelector("em").textContent.replace(/[^0-9]/g,"");return a+(x.classList.contains("neg")?-v:v)},0);return {rows,sum,subs,tot:k.tot}});
   ok(r.rows.some(x=>x[0]=="পূর্ববর্তী বছর (২০২৫)"&&x[1].replace(/[^0-9]/g,"")=="320600"),"পূর্ববর্তী বছর (২০২৫) = ৩,২০,৬০০ (জরিমানাসহ পুরো অঙ্ক)");
   ok(!r.rows.some(x=>/^জরিমানা \(/.test(x[0])),"আগের বছরের জরিমানার আলাদা লাইন নেই");
-  ok(r.subs.includes("নিয়মিত + বিশেষ + জরিমানা"),"নিচের ছোট লেখা: নিয়মিত + বিশেষ + জরিমানা");
+  ok(r.subs.includes("নিয়মিত চাঁদা + বিশেষ চাঁদা + জরিমানা"),"নিচের ছোট লেখা: নিয়মিত চাঁদা + বিশেষ চাঁদা + জরিমানা");
   ok(!r.rows.some(x=>/জিসান/.test(x[0])),"জিসানের সঞ্চয় ০ — লাইন নেই");
   ok(r.sum===Math.round(r.tot),"সব লাইনের যোগফল = মোট ফান্ড ("+r.sum+")");
   ok(errs.length===0,"JS ত্রুটি নেই "+JSON.stringify(errs));await b.close()}
