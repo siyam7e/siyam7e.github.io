@@ -1,4 +1,4 @@
-// v331: নোটিফিকেশন সম্পাদনা এক জানালায় — শিরোনাম + বহু-লাইনের বার্তা, অক্ষর গণনা, ফাঁকা হলে আটকায়
+// v331/v332: নোটিফিকেশন সম্পাদনা এক জানালায় (বার্তা ৫০০ অক্ষর) — শিরোনাম + বহু-লাইনের বার্তা, অক্ষর গণনা, ফাঁকা হলে আটকায়
 // চালান: node app931.js
 const path=require('path');const {chromium,devices}=require('playwright');const mock=require('./mockdata.js');
 const APP=process.env.APP||'file://'+path.resolve(__dirname,'../../index.html');
@@ -21,7 +21,7 @@ const ok=(c,m)=>{if(!c){console.log("✗ "+m);process.exitCode=1}else console.lo
    sel:document.activeElement.id+":"+document.activeElement.selectionStart+"-"+document.activeElement.selectionEnd,hd:u.querySelector(".vpt").textContent,y:u.querySelector("#uqy").textContent}});
  ok(d.n==2&&d.ta,"এক জানালায় শিরোনাম ও বার্তা (বার্তা বহু-লাইনের ঘর)");
  ok(d.t=="জিসান খাঁনের সঞ্চয় ফেরত"&&/\n\n• এখনকার/.test(d.b),"আগের লেখা ভরা থাকে, 🔔 ছাড়া, লাইন ভাঙা ঠিক থাকে");
- ok(/\/৮০$/.test(d.c0)&&/\/৩০০$/.test(d.c1),"অক্ষর গণনা দেখায় ("+d.c0+", "+d.c1+")");
+ ok(/\/৮০$/.test(d.c0)&&/\/৫০০$/.test(d.c1),"অক্ষর গণনা দেখায় ("+d.c0+", "+d.c1+")");
  ok(/^uqf0:(\d+)-\1$/.test(d.sel),"পুরো লেখা নির্বাচিত হয় না, কার্সর শেষে ("+d.sel+")");
  ok(/নোটিফিকেশন সম্পাদনা/.test(d.hd)&&/সংরক্ষণ/.test(d.y),"শিরোনাম 'নোটিফিকেশন সম্পাদনা', বোতাম 'সংরক্ষণ করুন'");
  await p.screenshot({path:(process.env.SHOTD||".")+"/nf-edit.png"});
@@ -42,5 +42,8 @@ const ok=(c,m)=>{if(!c){console.log("✗ "+m);process.exitCode=1}else console.lo
  // পুরনো এক-ঘরের জানালা আগের মতো
  const r=await p.evaluate(async()=>{const pr=askTxt("পরীক্ষা","ক");await new Promise(r=>setTimeout(r,150));const i=document.getElementById("uqi");const ok=!!i&&!document.getElementById("uqf0");document.getElementById("uqy").click();return [ok,await pr]});
  ok(r[0]&&r[1]=="ক","অন্য জায়গার এক-ঘরের জানালা আগের মতো কাজ করে");
+ await p.evaluate(()=>{nfEdit("N1abc")});await p.waitForTimeout(400);
+ const mx=await p.evaluate(()=>{const e=document.getElementById("uqf1");return e.maxLength});await p.click("#uqn");
+ ok(mx===500,"সম্পাদনায় বার্তার সীমা ৫০০ অক্ষর (v332)");
  ok(errs.length===0,"JS ত্রুটি নেই "+JSON.stringify(errs));await b.close();
 })();
