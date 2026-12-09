@@ -24,8 +24,8 @@ const ok=(c,m)=>{if(!c){console.log("✗ "+m);process.exitCode=1}else console.lo
   ok(r.n===0,"※ নোট সারি সদস্য তালিকায় নেই (মোট হিসাবে আসে না)");
   ok(!r.bar,"বছর চলাকালে বছর-বন্ধের সতর্কতা নেই");
   ok(r.d0&&r.my,"জানুয়ারির শেষ সময় স্বাভাবিক (SET.jdl নেই)");
-  const k=await p.evaluate(()=>{const c=calc(),m=D.members.find(x=>!x[3]),o=own(m[0]);return {pf:c.pf,TS:o.TS,share:o.sh,opf:o.pf}});
-  ok(Math.abs(k.opf-k.pf*k.share/k.TS)<0.01,"মালিকানা কার্ডের লাভ = মোট লাভ × অংশ ("+Math.round(k.opf)+")");
+  // v320 (সার্ভার 9.16): মালিকানা কার্ড এখন জমার অনুপাতে (সার্ভারের Own) — পরীক্ষা app916.js-এ
+  ok(await p.evaluate(()=>own(D.members.find(x=>!x[3])[0])===null),"সার্ভারের Own তথ্য না থাকলে মালিকানা কার্ড দেখায় না");
   const g=await p.evaluate(()=>{const a=gqData();const x=D.members.find(m=>!m[3]);x[3]=true;const b2=gqData();x[3]=false;return [a&&a.goal,b2&&b2.goal]});
   ok(g[0]&&g[1]&&g[1]<g[0],"লক্ষ্য: কেউ নিষ্ক্রিয় হলে লক্ষ্য কমে ("+g[0]+" → "+g[1]+")");
   // হাতে চাঁদা এন্ট্রি: ডিসেম্বর (বিশেষ মাস) — মোট নির্ধারিত দেখায়
