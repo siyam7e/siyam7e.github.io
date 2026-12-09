@@ -1,4 +1,4 @@
-// v328: জরিমানা তালিকার নিচে মোটের সঙ্গে পরিশোধিত ও বাকি জরিমানা; মোট ফান্ডে চলতি বছরের জরিমানা "চলতি বছর"-এর ভেতরে (app917-এ)
+// v328: মোট ফান্ডের ছোট লেখা এক লাইনে (জায়গা না থাকলে কমার পরে ২ লাইনে); জরিমানা তালিকার নিচে মোটের সঙ্গে পরিশোধিত ও বাকি জরিমানা; মোট ফান্ডে চলতি বছরের জরিমানা "চলতি বছর"-এর ভেতরে (app917-এ)
 // চালান: node app928.js
 const path=require('path');const {chromium,devices}=require('playwright');const mock=require('./mockdata.js');
 const APP=process.env.APP||'file://'+path.resolve(__dirname,'../../index.html');
@@ -22,5 +22,14 @@ const ok=(c,m)=>{if(!c){console.log("✗ "+m);process.exitCode=1}else console.lo
  ok(r.U&&/বাকি জরিমানা/.test(r.U[0])&&r.U[1]==r.du&&r.du>0,"বাকি জরিমানা "+r.du);
  await p.evaluate(()=>document.getElementById("f_du").scrollIntoView({block:"center"}));await p.waitForTimeout(400);
  await p.screenshot({path:process.env.SHOT||"fine-total.png"});
+ await p.evaluate(()=>go("led"));await p.waitForTimeout(1500);
+ const L=async big=>p.evaluate(big=>{let st=document.getElementById("zzf");if(!st){st=document.createElement("style");st.id="zzf";document.head.appendChild(st)}
+   st.textContent=big?".bkt2 small{font-size:17px!important}.bkt2 strong{font-size:26px!important}.bkt2 b{font-size:20px!important}":"";
+   const t=document.querySelector(".bkt2"),sm=t.querySelector("small"),sp=[...sm.querySelectorAll("span")],st2=t.querySelector("strong").getBoundingClientRect(),m=t.querySelector(".bkm").getBoundingClientRect();
+   return {txt:sm.textContent,n:sp.length,lines:new Set(sp.map(x=>Math.round(x.getBoundingClientRect().top))).size,over:Math.max(...sp.map(x=>x.getBoundingClientRect().right))>st2.left-2||m.right>st2.left}},big);
+ const a=await L(false);ok(a.txt=="সব আয় যোগ করে, খরচ বাদ দিয়ে"&&a.n==2&&a.lines==1&&!a.over,"মোট ফান্ডের লেখা জায়গা থাকলে এক লাইনে "+JSON.stringify(a));
+ await p.locator(".bkt2").screenshot({path:(process.env.SHOTD||".")+"/tot-1.png"});
+ const c=await L(true);ok(c.n==2&&c.lines==2&&!c.over,"বড় ফন্টে কমার পরে সুন্দরভাবে ২ লাইনে, টাকার অঙ্কে লাগে না "+JSON.stringify(c));
+ await p.locator(".bkt2").screenshot({path:(process.env.SHOTD||".")+"/tot-2.png"});
  ok(errs.length===0,"JS ত্রুটি নেই "+JSON.stringify(errs));await b.close();
 })();
