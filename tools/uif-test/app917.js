@@ -24,7 +24,8 @@ const ok=(c,m)=>{if(!c){console.log("✗ "+m);process.exitCode=1}else console.lo
   ok(r.cur===Math.round(r.exp),"চলতি বছরের অঙ্ক = চাঁদা + বিশেষ + জরিমানা ("+r.cur+")");
   ok(!r.rows.some(x=>x[0]=="মাসিক চাঁদা"),"পুরনো শিরোনাম 'মাসিক চাঁদা' নেই");
   ok(!r.rows.some(x=>/জিসান/.test(x[0])),"জিসানের সঞ্চয় ০ — লাইন নেই");
-  ok(r.sum===Math.round(r.tot),"সব লাইনের যোগফল = মোট ফান্ড ("+r.sum+")");
+  const ir=r.rows.findIndex(x=>x[0]=="সেচের জন্য প্রদান");ok(ir>=0&&r.subs[ir]=="সেচ ও চাষের খরচ","সেচের লাইনে শিরোনাম ও ছোট লেখা আলাদা — একই কথা দুবার নয় (v333)");
+ ok(r.sum===Math.round(r.tot),"সব লাইনের যোগফল = মোট ফান্ড ("+r.sum+")");
   ok(errs.length===0,"JS ত্রুটি নেই "+JSON.stringify(errs));await b.close()}
  {const {b,p}=await open(D=>{D.Summary[1][1]=26000;});
   const r=await p.evaluate(()=>{const h=brk(calc());return {j:/জিসান/.test(h),f:/জরিমানা \(|জরিমানা জমা/.test(h)}});
