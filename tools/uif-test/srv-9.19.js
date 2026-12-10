@@ -1,5 +1,6 @@
 // সার্ভার 9.19: ২০২৭ সালের জরিমানার নিয়ম ২০২৬-এর মতো — নাম প্রতি ২০০ ৳ (আগে ঠিক ছিল বাকি টাকার ১০%)
 // চালান: node srv-9.19.js   (অন্য সংস্করণ: SRV=<ফাইল> node srv-9.19.js)
+process.env.SRV = process.env.SRV || require("path").resolve(__dirname, "../../a-e5744a4b.js");   // এই পরীক্ষা 9.19-এর জন্য
 const { load } = require("./srv-mock");
 const assert = require("assert"), fs = require("fs"), path = require("path");
 let pass = 0; const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m + " — got " + JSON.stringify(a)); pass++; console.log("  ✓ " + m); };
