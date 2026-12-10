@@ -62,7 +62,7 @@ function load(sheets, propsInit, clock) {   // clock = {t: মিলিসেক
     ScriptApp: { getProjectTriggers: () => [] }, UrlFetchApp: {}, Session: {}, DriveApp: {}, Logger: { log: () => {} },
     ContentService: { createTextOutput: (x) => ({ setMimeType: () => x }), MimeType: {} },
   };
-  const code = fs.readFileSync(process.env.SRV || require("path").resolve(__dirname, "../../a-32b4c4ab.js"), "utf8");
+  const code = fs.readFileSync(process.env.SRV || require("path").resolve(__dirname, "../../a-e5744a4b.js"), "utf8");
   const names = Object.keys(env);
   const fn = new Function(...names, code + `\n;return {payAction,trAdd,trVoid,trPrev,fineCalc,pkCalc,monDue,shAt,arrPay,props,propsFresh,fvList,PQ:typeof PQ!=='undefined'?PQ:null,
     renameEverywhere:typeof renameEverywhere!=='undefined'?renameEverywhere:null,glCalc:typeof glCalc!=='undefined'?glCalc:null,fnDl:typeof fnDl!=='undefined'?fnDl:null,ownDl:typeof ownDl!=='undefined'?ownDl:null,
