@@ -39,6 +39,14 @@ const OWN=D=>{const n=D.Contributions.filter(r=>!r[14]).map(r=>r[0]);const dep={
  ok(/১ ফেব্রুয়ারি ২০২৭/.test(r.fs[2]),"ধাপ ৬: এখন শুধু জমা — ১ ফেব্রুয়ারি ২০২৭-এর নিয়ম");
  await p.evaluate(n=>{const mn=document.querySelector("main")||document.getElementById("app")||document.body;mn.innerHTML=ownCard(n);const h=document.querySelector("details.ohw");h.open=true;scrollTo(0,0)},r.n);await p.waitForTimeout(500);
  await p.screenshot({path:process.env.SHOT||"own-how.png",fullPage:true});
+ await p.evaluate(n=>{const tv=document.getElementById("tov");if(tv)tv.remove();lockSync();const mn=document.querySelector("main")||document.body;mn.innerHTML=ownCard(n);const h=document.querySelector("details.ohw");if(h)h.open=false;scrollTo(0,0)},r.n);await p.waitForTimeout(300);
+ const L=async big=>p.evaluate(big=>{let st=document.getElementById("zzf");if(!st){st=document.createElement("style");st.id="zzf";document.head.appendChild(st)}st.textContent=big?".ownw{font-size:13px!important}.m4>div{max-width:120px}":"";
+   const w=document.querySelector(".ownw"),sp=[...w.querySelectorAll("span")],box=w.parentElement.getBoundingClientRect();
+   return {txt:w.textContent,lines:new Set(sp.map(x=>Math.round(x.getBoundingClientRect().top))).size,over:sp.some(x=>x.getBoundingClientRect().right>box.right+1)}},big);
+ const a=await L(false);ok(a.txt=="০১-০২-২০২৭ থেকে যোগ হবে"&&a.lines==1&&!a.over,"লাভের নোট ছোট করে এক লাইনে: "+JSON.stringify(a));
+ await p.screenshot({path:(process.env.SHOTD||".")+"/own-note1.png",clip:{x:0,y:0,width:412,height:420}});
+ const c=await L(true);ok(c.lines==2&&!c.over,"সরু ঘরে (বড় ফন্টের মতো) 'থেকে'-র পরে গুছিয়ে ২ লাইনে, ঘরের বাইরে যায় না: "+JSON.stringify(c));
+ await p.screenshot({path:(process.env.SHOTD||".")+"/own-note2.png",clip:{x:0,y:0,width:412,height:420}});
  ok(errs.length===0,"JS ত্রুটি নেই "+JSON.stringify(errs));await b.close();
  {const {b,p}=await open(new Date(Date.UTC(2027,1,3,6)),OWN);
   const t=await p.evaluate(()=>{const n=D.members.find(x=>!x[3])[0],d=document.createElement("div");d.innerHTML=ownCard(n);return [...d.querySelectorAll(".ohf")].pop().textContent});
