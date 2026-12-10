@@ -40,16 +40,17 @@ const OWN=D=>{const n=D.Contributions.filter(r=>!r[14]).map(r=>r[0]);const dep={
  await p.evaluate(n=>{const mn=document.querySelector("main")||document.getElementById("app")||document.body;mn.innerHTML=ownCard(n);const h=document.querySelector("details.ohw");h.open=true;scrollTo(0,0)},r.n);await p.waitForTimeout(500);
  await p.screenshot({path:process.env.SHOT||"own-how.png",fullPage:true});
  await p.evaluate(n=>{const tv=document.getElementById("tov");if(tv)tv.remove();lockSync();const mn=document.querySelector("main")||document.body;mn.innerHTML=ownCard(n);const h=document.querySelector("details.ohw");if(h)h.open=false;scrollTo(0,0)},r.n);await p.waitForTimeout(300);
- const L=async big=>p.evaluate(big=>{let st=document.getElementById("zzf");if(!st){st=document.createElement("style");st.id="zzf";document.head.appendChild(st)}st.textContent=big?".ownw{font-size:13px!important}.m4>div{max-width:120px}":"";
-   const w=document.querySelector(".ownw"),sp=[...w.querySelectorAll("span")],box=w.parentElement.getBoundingClientRect();
-   return {txt:w.textContent,lines:new Set(sp.map(x=>Math.round(x.getBoundingClientRect().top))).size,over:sp.some(x=>x.getBoundingClientRect().right>box.right+1)}},big);
- const a=await L(false);ok(a.txt=="০১-০২-২০২৭ থেকে যোগ হবে"&&a.lines==1&&!a.over,"লাভের নোট ছোট করে এক লাইনে: "+JSON.stringify(a));
- await p.screenshot({path:(process.env.SHOTD||".")+"/own-note1.png",clip:{x:0,y:0,width:412,height:420}});
- const c=await L(true);ok(c.lines==2&&!c.over,"সরু ঘরে (বড় ফন্টের মতো) 'থেকে'-র পরে গুছিয়ে ২ লাইনে, ঘরের বাইরে যায় না: "+JSON.stringify(c));
- await p.screenshot({path:(process.env.SHOTD||".")+"/own-note2.png",clip:{x:0,y:0,width:412,height:420}});
+ const L=async big=>p.evaluate(big=>{let st=document.getElementById("zzf");if(!st){st=document.createElement("style");st.id="zzf";document.head.appendChild(st)}st.textContent=big?".ownb{font-size:17px!important}":"";
+   const c=document.querySelector("section.card.gl"),g=c.querySelector(".m4"),b=c.querySelector(".ownb"),tiles=[...g.children].map(x=>Math.round(x.getBoundingClientRect().height)),br=b.getBoundingClientRect(),gr=g.getBoundingClientRect(),cr=c.getBoundingClientRect(),sp=b.querySelector("span");
+   return {txt:b.textContent.trim(),below:br.top>=gr.bottom-1,full:br.width>cr.width*0.8,inside:br.right<=cr.right&&br.left>=cr.left,eq:tiles[2]==tiles[3]&&tiles[0]==tiles[1],noteInTile:!!g.querySelector(".ownw"),lines:Math.round(sp.getBoundingClientRect().height/parseFloat(getComputedStyle(sp).lineHeight))}},big);
+ const a=await L(false);ok(a.txt=="লাভের অংশ মোট হিসাবে যোগ হবে ০১-০২-২০২৭ থেকে"&&a.below&&a.full&&a.inside&&!a.noteInTile,"নোট এখন চার ঘরের নিচে পুরো চওড়া ফিতায়, ঘরের ভেতরে নয়: "+JSON.stringify(a));
+ ok(a.eq&&a.lines==1,"চার ঘর সমান উচ্চতার; নোট এক লাইনে");
+ await p.screenshot({path:(process.env.SHOTD||".")+"/own-note1.png",clip:{x:0,y:0,width:412,height:460}});
+ const c2=await L(true);ok(c2.inside&&c2.below&&c2.eq&&c2.lines<=2,"বড় ফন্টেও ফিতার ভেতরে গুছিয়ে থাকে (সর্বোচ্চ ২ লাইন): "+JSON.stringify(c2));
+ await p.screenshot({path:(process.env.SHOTD||".")+"/own-note2.png",clip:{x:0,y:0,width:412,height:460}});
  ok(errs.length===0,"JS ত্রুটি নেই "+JSON.stringify(errs));await b.close();
  {const {b,p}=await open(new Date(Date.UTC(2027,1,3,6)),OWN);
-  const t=await p.evaluate(()=>{const n=D.members.find(x=>!x[3])[0],d=document.createElement("div");d.innerHTML=ownCard(n);return [...d.querySelectorAll(".ohf")].pop().textContent});
+  const t=await p.evaluate(()=>{const n=D.members.find(x=>!x[3])[0],d=document.createElement("div");d.innerHTML=ownCard(n);return [...d.querySelectorAll(".ohf")].pop().textContent+(d.querySelector(".ownb")?"|BANNER":"")});ok(!/BANNER/.test(t),"১ ফেব্রুয়ারি ২০২৭-এর পর নোটের ফিতা থাকে না");
   ok(/জমা .* \+ লাভ .* = /.test(t),"১ ফেব্রুয়ারি ২০২৭-এর পর ধাপ ৬: জমা + লাভ = মোট ("+t+")");await b.close()}
  {const {b,p}=await open(new Date(Date.UTC(2026,11,9,6)),OWN);
   ok(await p.evaluate(()=>["oh_t","oh1","oh4","oh6off","oh_note"].every(k=>X.en[k]&&X.bn[k])),"বাংলা ও ইংরেজি দুই লেখাই আছে");await b.close()}

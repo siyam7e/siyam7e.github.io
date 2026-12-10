@@ -21,12 +21,12 @@ const OWN=D=>{const n=D.Contributions.filter(r=>!r[14]).map(r=>r[0]);const dep={
   ok(Math.abs(o.o.pc-60000/o.O.tot*100)<0.01,"অংশ = নিজের জমা ÷ সক্রিয় সবার মোট জমা ("+o.o.pc+"%)");
   ok(o.o.pf===Math.round(12000*60000/o.O.tot),"নিট লাভে অংশ জমার অনুপাতে: "+o.o.pf);
   ok(!o.o.on&&o.o.sum===60000,"২০২৭-এর ফেব্রুয়ারির আগে মোট হিসাবে লাভ যোগ হয় না");
-  ok(/০১-০২-২০২৭ থেকে<\/span> <span>যোগ হবে/.test(o.card)&&/আমার মোট জমা/.test(o.card)&&/মোট হিসাব \(জমা \+ লাভ\)/.test(o.card),"কার্ডে নতুন চারটি ঘর ও নোট");
+  ok(/লাভের অংশ মোট হিসাবে যোগ হবে ০১-০২-২০২৭ থেকে/.test(o.card)&&/আমার মোট জমা/.test(o.card)&&/মোট হিসাব \(জমা \+ লাভ\)/.test(o.card),"কার্ডে নতুন চারটি ঘর ও নোট");
   ok(!/ফেরত পাবেন|চলে গেলে/.test(o.card),"\"চলে গেলে ফেরত পাবেন\" লেখা নেই");
   ok(errs.length===0,"JS ত্রুটি নেই "+JSON.stringify(errs));await b.close()}
  {const {b,p}=await open(new Date(Date.UTC(2027,1,3,6)),OWN);
   const o=await p.evaluate(()=>{const n=D.members.find(x=>!x[3])[0];return own(n)});
   ok(o.on&&o.sum===o.dep+o.pf,"১ ফেব্রুয়ারি ২০২৭-এর পর মোট হিসাব = জমা + লাভ ("+o.sum+")");await b.close()}
  {const {b,p}=await open(new Date(Date.UTC(2026,11,9,6)),OWN);
-  ok(await p.evaluate(()=>["owndp","ownsum","ownpf0"].every(k=>X.en[k]&&X.bn[k])||["owndp","ownsum","ownpf0"].every(k=>T.en[k]&&T.bn[k])),"বাংলা ও ইংরেজি দুই লেখাই আছে");await b.close()}
+  ok(await p.evaluate(()=>["owndp","ownsum","ownpf1"].every(k=>X.en[k]&&X.bn[k])||["owndp","ownsum","ownpf1"].every(k=>T.en[k]&&T.bn[k])),"বাংলা ও ইংরেজি দুই লেখাই আছে");await b.close()}
 })();
