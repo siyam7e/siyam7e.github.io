@@ -1,6 +1,6 @@
 ---
 name: premium-motion
-description: Eighteen interaction-motion rules that make an app or website feel premium instead of cheap - button press (sink then spring), pull to refresh (resist the pull), changing numbers (roll, don't jump), drag to reorder (lift, then make room), card expand (fast then slow), success state (draw the win), add to cart (show where it went), submit button (morph, don't swap), list load (cascade, don't dump), swipe away (follow, then fling), card flip (flip with depth), notification bell (swing, then settle), toggle switch (spring and stretch), like button (pop and burst), menus (grow from the button), wrong password (shake means no), tab bar (the pill slides), deleting a row (the gap closes smoothly). Each rule has exact numbers and ready code for CSS/JS, React/Framer Motion, SwiftUI and Android Compose. Use when building or polishing buttons, submit/loading states, lists, list loading, counters, cards, flip cards, swipeable cards, pull-to-refresh, reorderable lists, add-to-cart, notification badges, toggles, like buttons, menus and popovers, form errors, tab bars, deletable rows or success/confirmation states, or when the user says the UI feels stiff, cheap, janky, flat or "not smooth".
+description: Forty-two interaction-motion rules, each with exact numbers and ready code (CSS/JS, React/Framer Motion, SwiftUI, Jetpack Compose), that make an app or website feel premium instead of cheap. Covers button press, toggles, sliders, like and reaction buttons, star ratings, copy buttons, submit/loading states, success checks, text fields and OTP codes, password strength, form errors, menus, speed dials, side menus, tab bars, page dots, large titles, accordions, cards (expand, flip, swipe), lists (load, reorder, delete, to-do), pull to refresh, counters, add to cart, notifications, map pins, photo viewers, checkout steps and animated icons (play/pause, download, dark mode, search/close, send, unlock). Use when building or polishing any of these, or when the user says the UI feels stiff, cheap, janky, flat or "not smooth".
 ---
 
 # Premium motion
@@ -9,17 +9,25 @@ Premium apps aren't faster. They move better. The gap between a cheap
 interface and a premium one is mostly in the motion of small moments: most
 apps get the big screens right, then the small moments feel cheap.
 Each moment below has one rule, the exact numbers, and why it works.
-Rules 01-06 are part 1, 07-12 part 2, 13-18 part 3 ("which feels better?").
+Rules 01-06 are part 1, 07-12 part 2, 13-18 "which feels better?", 19-24 icons,
+25-30 part 3, 31-36 part 4 and 37-42 part 5 of the source series.
 
-Code for each platform is in `references/`:
+Code is in `references/`:
 
-- `references/web.md` - plain CSS + JavaScript (no libraries)
-- `references/react.md` - React with Framer Motion (`motion`)
-- `references/native.md` - SwiftUI and Android Jetpack Compose
+| Rules | File | Platforms |
+|---|---|---|
+| 01-18 | `references/web.md` | plain CSS + JavaScript (no libraries) |
+| 01-18 | `references/react.md` | React with Framer Motion (`motion`) |
+| 01-18 | `references/native.md` | SwiftUI and Android Jetpack Compose |
+| 19-24 | `references/rules-19-24-icons.md` | all four, in one file |
+| 25-30 | `references/rules-25-30.md` | all four, in one file |
+| 31-36 | `references/rules-31-36.md` | all four, in one file |
+| 37-42 | `references/rules-37-42.md` | all four, in one file |
 
-Read only the file for the platform you are working on.
+Read only the files (and, inside the 19-42 files, only the platform section)
+you need.
 
-## The eighteen rules
+## The forty-two rules
 
 | # | Moment | Rule | Numbers |
 |---|---|---|---|
@@ -41,6 +49,30 @@ Read only the file for the platform you are working on.
 | 16 | Wrong password | **Shake means no.** | The field shakes side to side, plus red border and message |
 | 17 | Tab bar | **The pill slides.** | One active pill slides from the old tab to the new one |
 | 18 | Delete a row | **Close the gap smoothly.** | Row leaves, then the rows below slide up; nothing jumps |
+| 19 | Play / pause icon | **Morph, don't swap.** | Triangle → 2 bars, 300 ms |
+| 20 | Download icon | **Tell the whole story.** | Arrow → progress ring → tick, 1.2 s |
+| 21 | Dark-mode icon | **Sun into moon.** | 8 rays retract, sun becomes a crescent, 600 ms |
+| 22 | Search / close icon | **Turn into the exit.** | Circle undraws, handle becomes the ×, 400 ms |
+| 23 | Send icon | **Let it fly.** | Plane flies out 400 ms, then springs back in |
+| 24 | Unlock icon | **Spring it open.** | Shackle lifts 18 px with 34% overshoot |
+| 25 | Speed dial | **Fan out, don't pop.** | + turns 45°, actions spring out 100 ms apart |
+| 26 | Slider | **Grow when grabbed.** | Thumb scales to 140%, the value bubble trails behind |
+| 27 | Large title | **Shrink, don't vanish.** | 34 → 18 px, tied to scroll position |
+| 28 | Long press | **Sink, then lift.** | Sinks during a 400 ms hold, then lifts 5% and opens the menu |
+| 29 | Page dots | **Stretch, then snap.** | Leading and trailing edges move 130 ms apart |
+| 30 | Side menu | **Push, don't cover.** | Page scales to 86% and slides 150 px aside |
+| 31 | Star rating | **Fill them in turn.** | Stars fill and pop 100 ms apart |
+| 32 | One-time code | **Drop in, then glow.** | 6 digits drop in 70 ms apart, then the boxes glow, "Verified" |
+| 33 | Accordion | **Grow, make room.** | Arrow turns 180°, panel opens (62 px), rows below slide down |
+| 34 | Password strength | **Grade as you type.** | 4 segments fill, red → orange → yellow → blue |
+| 35 | To-do | **Draw, strike, sink.** | Check draws + text strikes through (470 ms), row sinks to the bottom |
+| 36 | Reactions | **Pop, grow, fly.** | Emojis pop in 70 ms apart, hovered one grows 1.6×, picked one flies to the message |
+| 37 | Copy button | **Morph, don't swap.** | Copy icon morphs into a check, button widens 36 px for "Copied" |
+| 38 | Text field label | **Float, don't vanish.** | Placeholder becomes the label, 20 → 14 px; focus line grows from the centre |
+| 39 | Checkout steps | **Draw, fill, wake.** | Line fills to the next step in 400 ms, then that step wakes up |
+| 40 | Map pin | **Drop, then bounce.** | Lands in 200 ms, 2 small bounces, ripple on the ground |
+| 41 | Delete a file | **Fly into the bin.** | Item flies into the bin in 400 ms, the gap closes |
+| 42 | Photo viewer | **Follow, then return.** | Drag-to-dismiss follows 1:1, the photo springs home into its thumbnail |
 
 Part 3 shows the right and wrong version side by side but gives no exact
 timings; the numbers in rules 13-18 below are recommended values.
@@ -256,7 +288,147 @@ timings; the numbers in rules 13-18 below are recommended values.
 - Offer Undo (a snackbar for a few seconds) and, if used, reverse the same
   animation: open the gap, then bring the row back.
 
-## General principles behind all eighteen
+### 19-24 Animated icons: no swaps
+
+Icons should change shape, not be replaced by a different icon. Each change
+tells the user what happened.
+
+- **19 Play / pause - morph, don't swap.** The triangle splits into the two
+  pause bars (and back) in 300 ms, ease-in-out. Draw both shapes with the
+  same number of points so the path can interpolate.
+- **20 Download - tell the whole story.** Tap: the arrow drops into the tray
+  and becomes a progress ring with a percentage (0% → 100%), then the ring
+  fills into a solid circle with a tick. About 1.2 s for the shape changes,
+  plus the real download time.
+- **21 Dark mode - sun into moon.** The 8 rays retract into the sun (staggered),
+  then a circle slides over the sun to cut it into a crescent; a few small
+  stars twinkle in. 600 ms. Reverse for moon into sun.
+- **22 Search / close - turn into the exit.** The lens circle undraws (stroke
+  shrinks to nothing) while the handle rotates into one stroke of the × and
+  the second stroke draws in. 400 ms.
+- **23 Send - let it fly.** On send the plane flies up and out to the
+  top-right (400 ms, ease-in, with a short trail), then a new plane springs
+  back into place from the bottom-left.
+- **24 Unlock - spring it open.** The shackle lifts 18 px (and swings open)
+  with a spring that overshoots about 34% before settling; the keyhole can
+  light up.
+
+### 25 Speed dial: fan out, don't pop
+
+- The main button's + turns 45° into ×. The actions come out of the button,
+  one by one, 100 ms apart, each with a spring (slight overshoot), along a
+  line or an arc. They return in reverse order, faster.
+
+### 26 Slider: grow when grabbed
+
+- When the thumb is pressed it grows to 140% (spring), so the finger doesn't
+  hide it and it feels held. A value bubble appears above it and **trails**
+  slightly behind the thumb while dragging (a soft spring), then catches up.
+- On release the thumb shrinks back and the bubble fades.
+
+### 27 Large title: shrink, don't vanish
+
+- A large page title (34 px) shrinks smoothly into the compact navigation bar
+  title (18 px) and moves into place as the page scrolls. The progress is
+  **tied to the scroll position** (not a timed animation), so scrolling back
+  grows it again. Never just hide one title and show another.
+
+### 28 Long press: sink, then lift
+
+- While the finger holds, the item slowly sinks (scale down to ~0.95) for the
+  400 ms hold time, which shows "keep holding". When the hold completes, it
+  **lifts** to 105% with a spring, the rest of the screen dims, and the
+  context menu opens next to it. Releasing early springs it back.
+
+### 29 Page dots: stretch, then snap
+
+- The active dot doesn't jump. Its leading edge moves to the next dot first
+  and the trailing edge follows 130 ms later, so the dot stretches into a
+  pill, then snaps into the new circle.
+
+### 30 Side menu: push, don't cover
+
+- Opening the side menu pushes the page aside instead of sliding a panel over
+  it: the page scales to 86%, slides 150 px to the side, gets rounded corners
+  and a shadow, and the menu is revealed underneath. Spring or ease-out,
+  ~400-500 ms. Tap the page to close.
+
+### 31 Star rating: fill them in turn
+
+- Tapping the 4th star fills stars 1 to 4 one after another, 100 ms apart;
+  each one pops (scale ~1.3, then settles with a spring) and the tapped star
+  sends out a few sparkles. Then a short message fades in ("Great, thanks!").
+
+### 32 One-time code: drop in, then glow
+
+- When the code arrives (autofill or paste), the digits drop into their boxes
+  one by one, 70 ms apart, each falling a little and settling with a spring.
+  When all 6 are in and the code is correct, the boxes glow and "Verified"
+  appears.
+
+### 33 Accordion: grow, make room
+
+- The arrow turns 180°. The panel's height grows (the example opens 62 px)
+  with an ease-out/spring and the rows below **slide down** to make room; the
+  content fades in. Closing reverses it. Nothing jumps.
+
+### 34 Password strength: grade as you type
+
+- A 4-segment meter under the field fills as the password gets stronger:
+  Too short (0) → Weak (1, red/orange) → Fair (2-3, yellow) → Strong (4,
+  blue). Segments fill with a short ease-out and the colour changes smoothly;
+  the label and character count update next to it.
+
+### 35 To-do: draw, strike, sink
+
+- Checking an item: the checkbox fills and the tick draws, the text gets a
+  line drawn through it from left to right (together ~470 ms), then the row
+  sinks to the bottom of the list while the others move up.
+
+### 36 Reactions: pop, grow, fly
+
+- Long-pressing a message opens the reaction bar; the emojis pop in one by one,
+  70 ms apart. The emoji under the finger grows to 1.6× (others stay 1×).
+  Releasing on one: it **flies** from the bar to the corner of the message
+  and lands there; the bar closes.
+
+### 37 Copy button: morph, don't swap
+
+- On copy, the copy icon morphs into a check and the label changes to
+  "Copied"; the button widens (36 px in the example) with a spring to fit it,
+  then returns after ~1.5-2 s.
+
+### 38 Text field: float, don't vanish
+
+- On focus, the placeholder doesn't disappear: it floats up and shrinks into
+  the label (20 → 14 px) and stays there. The focus underline grows out from
+  the centre to both sides. ~200-250 ms ease-out.
+
+### 39 Checkout steps: draw, fill, wake
+
+- On Continue, the current step's circle fills with a tick, the line to the
+  next step fills from left to right in 400 ms (S-curve), and then the next
+  step "wakes": its ring lights up and grows slightly.
+
+### 40 Map pin: drop, then bounce
+
+- A new pin drops from above and lands in 200 ms (ease-in, accelerating),
+  bounces twice, each smaller, and a ripple spreads on the ground where it
+  landed; its label ("Pickup here") appears after it settles.
+
+### 41 Delete a file: fly into the bin
+
+- The deleted item shrinks and flies along an arc into the bin icon in 400 ms;
+  the bin lid opens as it arrives and closes; the list gap closes (rule 18).
+
+### 42 Photo viewer: follow, then return
+
+- A full-screen photo can be dragged down to close. It follows the finger
+  1:1 and shrinks as it moves away; the background fades. On release past a
+  threshold it **springs home** into its thumbnail in the grid (shared element);
+  otherwise it springs back to full screen.
+
+## General principles behind all forty-two
 
 1. **Physics over timers.** Real objects overshoot and settle. Use springs for
    anything the user directly touches (press, release, drop, pull-back).
@@ -276,7 +448,7 @@ timings; the numbers in rules 13-18 below are recommended values.
 
 ## How to apply this skill
 
-1. Find which of the eighteen moments exist in the screen you are working on
+1. Find which of the forty-two moments exist in the screen you are working on
    (buttons, lists, counters, cards, pull to refresh, success states).
 2. Open the reference file for the project's platform and apply the matching
    snippets. Reuse the project's existing animation library if it has one;
@@ -309,12 +481,22 @@ timings; the numbers in rules 13-18 below are recommended values.
 - [ ] Failed submits shake the field, with colour and an announced message too
 - [ ] Tab bars have one sliding pill/indicator, not separate on/off states
 - [ ] Deleted rows leave first, then the gap closes smoothly; Undo is offered
+- [ ] Icons morph between states (play/pause, download, theme, search/close, send, lock)
+- [ ] Speed dials fan out 100 ms apart; sliders grow to 140% with a trailing value bubble
+- [ ] Large titles shrink with scroll; long press sinks then lifts 5%; page dots stretch
+- [ ] Side menus push the page (86%, 150 px) instead of covering it
+- [ ] Ratings, OTP digits and reactions stagger (100 / 70 / 70 ms); OTP glows when complete
+- [ ] Accordions grow and push content; password meters fill 4 segments as you type
+- [ ] To-dos draw, strike and sink; copy buttons morph and widen; labels float
+- [ ] Checkout lines fill in 400 ms; map pins drop and bounce; deleted files fly to the bin
+- [ ] Photo viewers follow the finger 1:1 and spring home into the thumbnail
 - [ ] Only `transform`/`opacity` animated
 - [ ] `prefers-reduced-motion` handled
 
-Source: three short videos by @motion_ui_interface: "Why premium apps feel
+Source: short videos by @motion_ui_interface: "Why premium apps feel
 smooth - 6 details in slow-mo" (rules 01-06) and "More smooth details, in
 slow-mo - part 2" (rules 07-12), plus "One feels right. Can you tell? -
-which feels better" (rules 13-18). The rules and their numbers come from the
+which feels better" (rules 13-18), "Icons that feel alive" (rules 19-24) and
+"More smooth details" parts 3, 4 and 5 (rules 25-42). The rules and their numbers come from the
 videos; the code, curves, thresholds and formulas are implementation guidance
 added for this skill.
