@@ -248,6 +248,7 @@ function todoList(list) {
 .message { position: relative; }
 .message-reaction { position: absolute; right: -6px; bottom: -10px; font-size: 16px; }
 .react-bar { display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: #1e293b; }
+.react-bar[hidden] { display: none; }
 .react-bar button { font-size: 24px; border: 0; background: none; transition: scale 200ms var(--spring), translate 200ms var(--spring); }
 .react-bar button.is-hover { scale: 1.6; translate: 0 -8px; }                     /* hovered one grows 1.6x */
 ```
