@@ -1,12 +1,16 @@
 {
   "mcpServers": {
-    "playwright": {
-      "type": "stdio",
-      "command": "npx",
+    "serena": {
+      "command": "uvx",
       "args": [
-        "@playwright/mcp@latest"
-      ],
-      "env": {}
+        "--from",
+        "git+https://github.com/oraios/serena",
+        "serena",
+        "start-mcp-server",
+        "--context",
+        "claude-code",
+        "--project-from-cwd"
+      ]
     }
   }
 }
