@@ -238,6 +238,224 @@ export function SuccessCheck({ color = '#38bdf8' }) {
 
 Circle first (250 ms), tick right after (220 ms): ~470 ms total.
 
+## 07 Add to cart: show where it went
+
+```jsx
+import { animate } from 'motion/react';
+
+// Call from the "Add to cart" handler. Uses plain DOM for the flying copy so it
+// can cross any layout boundary; the badge itself is normal React state.
+export async function flyToCart(fromEl, cartEl) {
+  const a = fromEl.getBoundingClientRect();
+  const b = cartEl.getBoundingClientRect();
+  const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2;
+  const dx = b.left + b.width / 2 - x0, dy = b.top + b.height / 2 - y0;
+  const peak = Math.max(Math.min(0, dy) - 80, 12 - y0); // arc, never off screen
+
+  const dot = fromEl.cloneNode(true);
+  Object.assign(dot.style, {
+    position: 'fixed', left: `${x0 - 20}px`, top: `${y0 - 20}px`,
+    width: '40px', height: '40px', borderRadius: '50%', overflow: 'hidden',
+    pointerEvents: 'none', zIndex: 1000,
+  });
+  document.body.append(dot);
+
+  await animate(dot, {
+    x: [0, dx],                         // steady sideways
+    y: [0, peak, dy],                   // up, then down: the arc
+    scale: [1, 0.8, 0.3],
+    opacity: [1, 1, 0.6],
+  }, {
+    duration: 0.5,                      // 500 ms
+    x: { duration: 0.5, ease: [0.65, 0, 0.35, 1] },
+    y: { duration: 0.5, times: [0, 0.4, 1], ease: ['easeOut', 'easeIn'] }, // rise, then fall
+  });
+  dot.remove();
+  animate(cartEl, { scale: [1, 1.15, 1] }, { duration: 0.3 });
+}
+
+// const [count, setCount] = useState(0);
+// onClick={async () => { await flyToCart(imgRef.current, cartRef.current); setCount(c => c + 1); }}
+// Badge: <motion.span key={count} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring}>{count}</motion.span>
+```
+
+## 08 Submit: morph, don't swap
+
+```jsx
+import { motion, AnimatePresence } from 'motion/react';
+import { useState } from 'react';
+import { easeInOut, spring } from './motion-tokens';
+
+export function SubmitButton({ onSubmit, label = 'Send' }) {
+  const [state, setState] = useState('idle'); // idle | loading | done
+  const click = async () => {
+    setState('loading');
+    try { await onSubmit(); setState('done'); }
+    catch { setState('idle'); }               // morph back on error
+  };
+  return (
+    <div style={{ width: 260, display: 'flex', justifyContent: 'center' }}>{/* fixed slot */}
+      <motion.button
+        onClick={click}
+        disabled={state !== 'idle'}
+        aria-busy={state === 'loading'}
+        animate={{ width: state === 'idle' ? 260 : 64 }}       // 260 -> 64 px
+        transition={{ duration: 0.27, ease: easeInOut }}       // 270 ms
+        style={{ height: 64, borderRadius: 32, overflow: 'hidden', position: 'relative' }}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          {state === 'idle' && (
+            <motion.span key="label" exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
+              {label}
+            </motion.span>
+          )}
+          {state === 'loading' && (
+            <motion.span key="spin" className="spinner"
+              initial={{ opacity: 0 }} animate={{ opacity: 1, rotate: 360 }}
+              transition={{ opacity: { delay: 0.2 }, rotate: { repeat: Infinity, duration: 0.8, ease: 'linear' } }} />
+          )}
+          {state === 'done' && (
+            <motion.span key="done" aria-label="Sent"
+              initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring}>✓</motion.span>
+          )}
+        </AnimatePresence>
+      </motion.button>
+    </div>
+  );
+}
+```
+
+For a drawn check instead of a glyph, render `<SuccessCheck />` from rule 06.
+
+## 09 List load: cascade, don't dump
+
+```jsx
+import { motion } from 'motion/react';
+import { easeOut } from './motion-tokens';
+
+const list = { show: { transition: { staggerChildren: 0.07 } } };   // 70 ms apart
+const row = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.26, ease: easeOut } },
+};
+
+export function CascadeList({ items }) {
+  return (
+    <motion.ul variants={list} initial="hidden" animate="show">
+      {items.map((item, i) => (
+        <motion.li key={item.id} variants={i < 8 ? row : undefined}>{item.title}</motion.li>
+      ))}
+    </motion.ul>
+  );
+}
+```
+
+Only the first 8 rows take part in the cascade; later rows appear at once.
+
+## 10 Swipe away: follow, then fling
+
+```jsx
+import { motion, useMotionValue, useTransform, animate } from 'motion/react';
+import { spring } from './motion-tokens';
+
+export function SwipeCard({ children, onDismiss, width = 300 }) {
+  const x = useMotionValue(0);
+  const rotate = useTransform(x, [-width, 0, width], [-12, 0, 12]); // tilt up to 12°
+
+  const end = (_, info) => {
+    const fling = Math.abs(info.offset.x) > width * 0.38 || Math.abs(info.velocity.x) > 500; // px/s
+    if (!fling) { animate(x, 0, spring); return; }       // spring back
+    const dir = Math.sign(info.offset.x || info.velocity.x);
+    const distance = window.innerWidth + width;
+    const speed = Math.max(Math.abs(info.velocity.x), 1200);           // px/s, keep the flick's speed
+    const duration = Math.min(0.4, Math.max(0.25, distance / speed));
+    animate(x, dir * distance, { duration, ease: [0.5, 0, 0.75, 0] })  // accelerate out
+      .then(() => onDismiss(dir));
+  };
+
+  return (
+    <motion.div
+      drag="x"
+      dragMomentum={false}               // follow the finger 1:1, we handle the release
+      onDragEnd={end}
+      style={{ x, rotate, transformOrigin: '50% 120%', touchAction: 'pan-y' }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+Render the next card underneath with `initial={{ scale: 0.95 }}` and animate
+it to `scale: 1` when the top card is dismissed.
+
+## 11 Card flip: flip with depth
+
+```jsx
+import { motion, useAnimate } from 'motion/react';
+import { useRef } from 'react';
+import { easeInOut } from './motion-tokens';
+
+export function FlipCard({ front, back }) {
+  const [scope, animate] = useAnimate();
+  const flipped = useRef(false);
+  const face = { position: 'absolute', inset: 0, backfaceVisibility: 'hidden' };
+  const flip = () => {
+    flipped.current = !flipped.current;
+    animate(scope.current, {
+      rotateY: flipped.current ? 180 : 0,
+      scale: [1, 1.08, 1],                                   // lifts 8% mid-flip
+    }, {
+      duration: 0.6, ease: easeInOut,
+      scale: { duration: 0.6, times: [0, 0.5, 1], ease: easeInOut },
+    });
+  };
+  return (
+    <div style={{ perspective: 900 }} onClick={flip}>
+      <motion.div
+        ref={scope}
+        style={{ position: 'relative', transformStyle: 'preserve-3d', height: 120 }}
+      >
+        <div style={face}>{front}</div>
+        <div style={{ ...face, transform: 'rotateY(180deg)' }}>{back}</div>
+      </motion.div>
+    </div>
+  );
+}
+```
+
+The flip is started imperatively with `useAnimate`, so the `scale`
+keyframes run again on every tap.
+
+## 12 Notification: swing, then settle
+
+```jsx
+import { motion, useAnimate } from 'motion/react';
+import { useEffect } from 'react';
+import { spring } from './motion-tokens';
+
+export function Bell({ count }) {
+  const [scope, animate] = useAnimate();
+  useEffect(() => {
+    if (!count) return;
+    animate(scope.current,
+      { rotate: [0, 24, -15, 9, -5, 2, 0] },                 // ±24°, damped
+      { duration: 0.76, times: [0, 0.12, 0.32, 0.52, 0.7, 0.86, 1], ease: 'easeInOut' }); // 760 ms
+  }, [count]);
+  return (
+    <span style={{ position: 'relative', display: 'inline-block' }}>
+      <motion.svg ref={scope} style={{ originY: 0.1 }} /* swing from the top */ width={24} height={24}>
+        {/* bell path */}
+      </motion.svg>
+      {count > 0 && (
+        <motion.span key={count} className="badge"
+          initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring}>{count}</motion.span>
+      )}
+    </span>
+  );
+}
+```
+
 ## Reduced motion
 
 `<MotionConfig reducedMotion="user">` covers transforms. Also check
@@ -250,3 +468,7 @@ const reduce = useReducedMotion();
 // transition={{ ...digitSpring, delay: reduce ? 0 : index * DIGIT_STAGGER }}
 // initial={{ pathLength: reduce ? 1 : 0 }}
 ```
+
+With `reduce` true, also: skip `flyToCart` and just update the count; use
+`staggerChildren: 0` in the cascade; cross-fade the flip faces instead of
+rotating; don't swing the bell (the badge still appears).

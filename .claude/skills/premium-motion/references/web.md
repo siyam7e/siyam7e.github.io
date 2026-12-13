@@ -1,6 +1,6 @@
 # Premium motion: plain CSS + JavaScript
 
-No libraries. Works in current Chrome, Safari, Firefox and Edge.
+Rules 01-12, in order. No libraries. Works in current Chrome, Safari, Firefox and Edge.
 Everything moves with `transform` and `opacity` only.
 
 ## Shared tokens
@@ -365,6 +365,252 @@ Give each card a unique `view-transition-name`. Never use `linear` here.
 document.querySelector('.success').classList.add('is-on');
 ```
 
+## 07 Add to cart: show where it went
+
+```css
+.cart.is-hit { animation: cart-hit 300ms var(--spring); }
+@keyframes cart-hit { 40% { transform: scale(1.15); } }
+.fly {
+  position: fixed; z-index: 1000; pointer-events: none;
+  width: 40px; height: 40px; margin: -20px 0 0 -20px;
+  border-radius: 50%; object-fit: cover;
+}
+```
+
+```js
+// fromEl: the product image; cartEl: the cart icon; badgeEl: the count badge
+function flyToCart(fromEl, cartEl, badgeEl) {
+  const a = fromEl.getBoundingClientRect();
+  const b = cartEl.getBoundingClientRect();
+  const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2;
+  const dx = b.left + b.width / 2 - x0, dy = b.top + b.height / 2 - y0;
+  // How high the arc rises: 80 px above the higher end, but never off screen.
+  const peak = Math.max(Math.min(0, dy) - 80, 12 - y0);
+
+  // Two nested elements: the outer moves sideways, the inner moves up then down.
+  const outer = document.createElement('div');
+  outer.style.cssText = `position:fixed;left:${x0}px;top:${y0}px;z-index:1000;pointer-events:none`;
+  const dot = fromEl.tagName === 'IMG' ? fromEl.cloneNode() : document.createElement('div');
+  dot.className = 'fly';
+  if (dot.tagName !== 'IMG') dot.style.background = getComputedStyle(fromEl).backgroundColor;
+  outer.append(dot);
+  document.body.append(outer);
+
+  const D = 500; // 500 ms
+  outer.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx}px)` }],
+    { duration: D, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
+  const fly = dot.animate([
+    { transform: 'translateY(0) scale(1)', easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
+    { transform: `translateY(${peak}px) scale(0.8)`, offset: 0.4, easing: 'cubic-bezier(0.32, 0, 0.67, 0)' },
+    { transform: `translateY(${dy}px) scale(0.3)`, opacity: 0.6 },
+  ], { duration: D, fill: 'forwards' });
+
+  fly.finished.then(() => {
+    outer.remove();
+    cartEl.classList.remove('is-hit'); void cartEl.offsetWidth; // restart the pulse
+    cartEl.classList.add('is-hit');
+    badgeEl.textContent = Number(badgeEl.textContent || 0) + 1; // badge +1
+  });
+}
+```
+
+## 08 Submit: morph, don't swap
+
+```html
+<div class="submit-slot"><!-- keeps the layout from moving -->
+  <button class="submit"><span class="submit-label">Send</span></button>
+</div>
+```
+
+```css
+.submit-slot { width: 260px; display: flex; justify-content: center; }
+.submit {
+  width: 260px; height: 64px; border-radius: 32px; border: 0;
+  position: relative; overflow: hidden;
+  transition: width 270ms var(--ease-in-out), background-color 200ms;
+}
+.submit-label { transition: opacity 120ms; }
+.submit.is-loading { width: 64px; }              /* 260 -> 64 px in 270 ms */
+.submit.is-loading .submit-label { opacity: 0; }
+.submit::after {                                  /* the circle becomes a spinner */
+  content: ''; position: absolute; inset: 18px;
+  border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  opacity: 0; transition: opacity 150ms;
+}
+.submit.is-loading::after {
+  opacity: 1; transition-delay: 200ms;           /* appears as the morph finishes */
+  animation: submit-spin 0.8s linear infinite;
+}
+@keyframes submit-spin { to { rotate: 1turn; } }
+.submit.is-done::after {                          /* then the check (see rule 06) */
+  animation: none; opacity: 1; border: 0; inset: 0;
+  background: center / 28px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E");
+}
+```
+
+```js
+async function submitWithMorph(btn, send) {
+  btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
+  btn.classList.add('is-loading');
+  try {
+    await send();
+    btn.classList.add('is-done');
+    btn.setAttribute('aria-label', 'Sent');
+  } catch (err) {
+    btn.classList.remove('is-loading');            // morph back to full width
+    btn.disabled = false;
+    throw err;
+  } finally {
+    btn.removeAttribute('aria-busy');
+  }
+}
+```
+
+This is the one place where animating `width` is fine: it is a single
+element inside a fixed-size slot, so nothing around it reflows.
+
+## 09 List load: cascade, don't dump
+
+```css
+.cascade > * {
+  animation: rise 260ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);      /* 70 ms apart */
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+```
+
+```js
+function renderCascade(list, rows) {
+  list.classList.add('cascade');
+  list.replaceChildren(...rows.map((row, i) => {
+    row.style.setProperty('--i', Math.min(i, 7)); // only stagger the first 8
+    return row;
+  }));
+}
+```
+
+## 10 Swipe away: follow, then fling
+
+```css
+.swipe-stack { position: relative; }
+.swipe-card { position: absolute; inset: 0; touch-action: pan-y; transform-origin: 50% 120%; }
+.swipe-card.is-back { transform: scale(0.95); transition: transform 300ms var(--ease-out); }
+.swipe-card.is-returning { transition: transform 500ms var(--spring); }
+```
+
+```js
+function swipeable(card, { onDismiss, next } = {}) {
+  const MAX_TILT = 12;          // degrees
+  let x0 = null, last = null, vx = 0, dx = 0;
+
+  card.addEventListener('pointerdown', (e) => {
+    x0 = e.clientX; last = { x: e.clientX, t: e.timeStamp }; vx = 0;
+    card.classList.remove('is-returning');
+    card.setPointerCapture(e.pointerId);
+  });
+
+  card.addEventListener('pointermove', (e) => {
+    if (x0 === null) return;
+    dx = e.clientX - x0;                                    // follow 1:1
+    const dt = e.timeStamp - last.t;
+    if (dt > 0) vx = (e.clientX - last.x) / dt;             // px per ms
+    last = { x: e.clientX, t: e.timeStamp };
+    const w = card.offsetWidth;
+    const tilt = Math.max(-1, Math.min(1, dx / w)) * MAX_TILT;
+    card.style.transform = `translateX(${dx}px) rotate(${tilt}deg)`;
+  });
+
+  const release = () => {
+    if (x0 === null) return;
+    x0 = null;
+    const w = card.offsetWidth;
+    const fling = Math.abs(dx) > w * 0.38 || Math.abs(vx) > 0.5;
+    if (!fling) {                                           // spring back
+      card.classList.add('is-returning');
+      card.style.transform = '';
+      return;
+    }
+    const dir = Math.sign(dx || vx);
+    const speed = Math.max(Math.abs(vx), 1.2);              // keep at least this px/ms
+    const distance = window.innerWidth + w;
+    const duration = Math.min(400, Math.max(250, distance / speed));
+    next?.classList.remove('is-back');                      // the next card grows to 1.0
+    card.animate([
+      { transform: card.style.transform },
+      { transform: `translateX(${dir * distance}px) rotate(${dir * MAX_TILT * 1.5}deg)` },
+    ], { duration, easing: 'cubic-bezier(0.5, 0, 0.75, 0)', fill: 'forwards' })
+      .finished.then(() => { card.remove(); onDismiss?.(dir); });
+  };
+  card.addEventListener('pointerup', release);
+  card.addEventListener('pointercancel', release);
+}
+```
+
+## 11 Card flip: flip with depth
+
+```html
+<div class="flip">
+  <div class="flip-inner">
+    <div class="flip-face">English · Hello</div>
+    <div class="flip-face flip-back">Spanish · Hola</div>
+  </div>
+</div>
+```
+
+```css
+.flip { perspective: 900px; }
+.flip-inner { position: relative; transform-style: preserve-3d; }
+.flip-face { backface-visibility: hidden; }
+.flip-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+```
+
+```js
+function flipCard(flip) {
+  const inner = flip.querySelector('.flip-inner');
+  const from = flip.classList.contains('is-flipped') ? 180 : 0;
+  const to = from + 180;
+  flip.classList.toggle('is-flipped');
+  inner.animate([
+    { transform: `rotateY(${from}deg) scale(1)`, filter: 'drop-shadow(0 4px 8px rgb(0 0 0 / .2))' },
+    { transform: `rotateY(${from + 90}deg) scale(1.08)`, filter: 'drop-shadow(0 18px 24px rgb(0 0 0 / .35))' }, // lifts 8% mid-flip
+    { transform: `rotateY(${to}deg) scale(1)`, filter: 'drop-shadow(0 4px 8px rgb(0 0 0 / .2))' },
+  ], { duration: 600, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
+}
+```
+
+`filter` on the rotating element can flatten 3D in some browsers; if the back
+face shows through, move the shadow to a sibling element under the card.
+
+## 12 Notification: swing, then settle
+
+```css
+.bell { transform-origin: 50% 4px; }              /* swing from the top */
+.bell.is-ringing { animation: bell-swing 760ms linear; } /* settles in 760 ms */
+@keyframes bell-swing {                            /* damped: 24 -> -15 -> 9 -> -5 -> 2 -> 0 */
+  0%   { rotate: 0deg;   animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1); }
+  12%  { rotate: 24deg;  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  32%  { rotate: -15deg; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  52%  { rotate: 9deg;   animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  70%  { rotate: -5deg;  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  86%  { rotate: 2deg;   animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  100% { rotate: 0deg; }
+}
+.bell-badge.is-new { animation: badge-pop 400ms var(--spring); }
+@keyframes badge-pop { from { transform: scale(0); } }
+```
+
+```js
+function ring(bell, badge, count) {
+  badge.textContent = count;
+  for (const [el, cls] of [[bell, 'is-ringing'], [badge, 'is-new']]) {
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); // play once
+  }
+}
+```
+
 ## Reduced motion
 
 ```css
@@ -380,7 +626,14 @@ document.querySelector('.success').classList.add('is-on');
   .success circle, .success path { stroke-dashoffset: 0; animation: none !important; }
   .success.is-on { animation: none; }
   ::view-transition-group(*) { animation-duration: 0ms !important; }
+  .cart.is-hit, .bell.is-ringing, .bell-badge.is-new { animation: none; }
+  .submit { transition-duration: 0ms; }
+  .cascade > * { animation: rise 150ms linear both; animation-delay: 0ms; }
+  @keyframes rise { from { opacity: 0; } }
 }
+/* In JS, skip flyToCart's flight and flipCard's rotation when
+   matchMedia('(prefers-reduced-motion: reduce)').matches: just update the
+   badge, and cross-fade the faces instead. */
 ```
 
 The state change (pressed, new number, new order, expanded card, success)

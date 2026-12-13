@@ -1,13 +1,15 @@
 ---
 name: premium-motion
-description: Six interaction-motion rules that make an app or website feel premium instead of cheap - button press (sink then spring), pull to refresh (resist the pull), changing numbers (roll, don't jump), drag to reorder (lift, then make room), card expand (fast then slow), success state (draw the win). Each rule has exact numbers and ready code for CSS/JS, React/Framer Motion, SwiftUI and Android Compose. Use when building or polishing buttons, lists, counters, cards, pull-to-refresh, reorderable lists or success/confirmation states, or when the user says the UI feels stiff, cheap, janky, flat or "not smooth".
+description: Twelve interaction-motion rules that make an app or website feel premium instead of cheap - button press (sink then spring), pull to refresh (resist the pull), changing numbers (roll, don't jump), drag to reorder (lift, then make room), card expand (fast then slow), success state (draw the win), add to cart (show where it went), submit button (morph, don't swap), list load (cascade, don't dump), swipe away (follow, then fling), card flip (flip with depth), notification bell (swing, then settle). Each rule has exact numbers and ready code for CSS/JS, React/Framer Motion, SwiftUI and Android Compose. Use when building or polishing buttons, submit/loading states, lists, list loading, counters, cards, flip cards, swipeable cards, pull-to-refresh, reorderable lists, add-to-cart, notification badges or success/confirmation states, or when the user says the UI feels stiff, cheap, janky, flat or "not smooth".
 ---
 
 # Premium motion
 
 Premium apps aren't faster. They move better. The gap between a cheap
-interface and a premium one is mostly in the motion of six small moments.
+interface and a premium one is mostly in the motion of small moments: most
+apps get the big screens right, then the small moments feel cheap.
 Each moment below has one rule, the exact numbers, and why it works.
+Rules 01-06 are part 1, rules 07-12 are part 2.
 
 Code for each platform is in `references/`:
 
@@ -17,7 +19,7 @@ Code for each platform is in `references/`:
 
 Read only the file for the platform you are working on.
 
-## The six rules
+## The twelve rules
 
 | # | Moment | Rule | Numbers |
 |---|---|---|---|
@@ -27,6 +29,12 @@ Read only the file for the platform you are working on.
 | 04 | Drag to reorder | **Lift, then make room.** | Picked item scales to 105% and lifts (shadow); other items slide out of the way in 200 ms |
 | 05 | Card expand | **Fast, then slow.** | Ease-out, 350 ms. Never linear |
 | 06 | Success | **Draw the win.** | Draw the circle first, then the tick; whole sequence ~470 ms |
+| 07 | Add to cart | **Show where it went.** | Item flies to the cart in an arc, 500 ms; cart reacts, badge +1 |
+| 08 | Submit | **Morph, don't swap.** | Button shrinks 260 → 64 px into a spinner circle in 270 ms, then becomes the check |
+| 09 | List load | **Cascade, don't dump.** | Rows appear one after another, 70 ms apart (4 rows shown) |
+| 10 | Swipe away | **Follow, then fling.** | Card tracks the finger, tilts up to 12°, flicks off with the release velocity |
+| 11 | Card flip | **Flip with depth.** | Rotate 180°, card lifts (scales up) 8% at mid-flip |
+| 12 | Notification | **Swing, then settle.** | Bell swings ±24°, damped, settles in 760 ms |
 
 ### 01 Button press: sink, then spring
 
@@ -101,7 +109,77 @@ Read only the file for the platform you are working on.
 - On the web use SVG `stroke-dasharray` / `stroke-dashoffset`; natively use
   path trimming.
 
-## General principles behind all six
+### 07 Add to cart: show where it went
+
+- Don't just bump a counter. Send a copy of the product image (or a dot of
+  its colour) from the product to the cart icon so the eye follows it.
+- Path is an **arc**, not a straight line: horizontal movement is steady
+  (ease-in-out), vertical movement goes up and then down. Duration 500 ms.
+  The copy shrinks (to ~30%) and fades slightly as it lands.
+- When it lands: the cart icon gets a short pulse (scale 1 → 1.15 → 1 or a
+  ring), and the badge number increases by 1 (roll it, rule 03, or pop it in
+  with a spring).
+- The original product stays where it is; only the flying copy moves.
+
+### 08 Submit: morph, don't swap
+
+- Never replace the button with a separate spinner. The button itself
+  changes shape: the label fades out, the width shrinks from its full width
+  (260 px in the video) to a circle (64 px = its height) in 270 ms with an
+  S-curve (ease-in-out), and the circle becomes the spinner (spinning arc).
+- When the request succeeds, the same circle fills and shows a check
+  (rule 06). On error, it morphs back to full width and shows the message.
+- Keep the element in place (same centre) so nothing else on the page shifts.
+- Disable the button while loading and announce the state to screen readers
+  (`aria-busy`, a live region).
+
+### 09 List load: cascade, don't dump
+
+- When a list arrives, don't show all rows at once. Each row fades in and
+  slides up a little (8-16 px), starting **70 ms** after the previous row.
+- Only stagger the rows that are visible (first ~4-8). Rows further down
+  appear with the last visible one; never make the user wait for row 30.
+- Each row's own animation is short (200-300 ms, ease-out); the whole
+  cascade should be finished in about half a second.
+- Skeleton → content works the same: cascade the swap.
+
+### 10 Swipe away: follow, then fling
+
+- While dragging, the card follows the finger 1:1 horizontally and **tilts**
+  with the distance (rotation up to 12° at the edge; rotate around a point
+  below the card so it feels held at the bottom).
+- On release, look at both distance and **velocity**:
+  - past the threshold (about 35-40% of the card width) or a fast flick
+    (> ~0.5 px/ms): the card keeps its speed and flies off screen in that
+    direction, accelerating out (total ~300-400 ms), then is removed;
+  - otherwise it springs back to centre and 0°.
+- The card underneath (next item) is already there, slightly smaller
+  (scale ~0.95); it grows to 1.0 as the top card leaves.
+- Optional: show the result (a check or label) on the card while it tilts.
+
+### 11 Card flip: flip with depth
+
+- Flip around the Y axis 180° with real 3D perspective
+  (`perspective: 800-1000px`), front and back faces with
+  `backface-visibility: hidden`.
+- Give it depth: the card scales up to **1.08 at the half-way point** (90°)
+  and back to 1.0 at the end, and its shadow grows at the midpoint, as if it
+  were lifted off the table to turn it over.
+- S-curve easing (ease-in-out), about 600 ms.
+- Example from the video: a vocabulary card, "English · Hello" ↔
+  "Spanish · Hola".
+
+### 12 Notification: swing, then settle
+
+- A new notification makes the bell swing like a real bell: rotate around
+  the top (transform-origin at the top centre), first to about **24°**, then
+  back past zero to the other side, each swing smaller, and come to rest
+  in **760 ms** (a damped oscillation, not a constant shake).
+- The badge pops in with a spring at the same time (scale 0 → 1, slight
+  overshoot); optional sound-wave arcs fade out beside the bell.
+- Play it once per new notification, never on a loop.
+
+## General principles behind all twelve
 
 1. **Physics over timers.** Real objects overshoot and settle. Use springs for
    anything the user directly touches (press, release, drop, pull-back).
@@ -121,7 +199,7 @@ Read only the file for the platform you are working on.
 
 ## How to apply this skill
 
-1. Find which of the six moments exist in the screen you are working on
+1. Find which of the twelve moments exist in the screen you are working on
    (buttons, lists, counters, cards, pull to refresh, success states).
 2. Open the reference file for the project's platform and apply the matching
    snippets. Reuse the project's existing animation library if it has one;
@@ -142,9 +220,17 @@ Read only the file for the platform you are working on.
 - [ ] Dragged items lift to 1.05 with a shadow; siblings slide in 200 ms
 - [ ] Expanding cards use ease-out 350 ms, no linear easing
 - [ ] Success states draw circle then tick, ~470 ms total
+- [ ] Add to cart: item flies in an arc to the cart (500 ms), cart pulses, badge +1
+- [ ] Submit buttons morph to a 64 px spinner circle in 270 ms instead of swapping
+- [ ] Lists cascade in, 70 ms between rows, only visible rows staggered
+- [ ] Swipe cards follow the finger, tilt up to 12°, fling with release velocity or spring back
+- [ ] Card flips rotate 180° in 3D and lift 8% at mid-flip
+- [ ] Notification bell swings ±24° and settles in 760 ms, once
 - [ ] Only `transform`/`opacity` animated
 - [ ] `prefers-reduced-motion` handled
 
-Source: short video "Why premium apps feel smooth - 6 details in slow-mo"
-(@motion_ui_interface). The six rules and their numbers come from it; the
-code, curves and formulas are implementation guidance added for this skill.
+Source: two short videos by @motion_ui_interface: "Why premium apps feel
+smooth - 6 details in slow-mo" (rules 01-06) and "More smooth details, in
+slow-mo - part 2" (rules 07-12). The rules and their numbers come from the
+videos; the code, curves, thresholds and formulas are implementation guidance
+added for this skill.
