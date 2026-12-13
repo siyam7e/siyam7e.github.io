@@ -1,6 +1,6 @@
 ---
 name: premium-motion
-description: Forty-two interaction-motion rules, each with exact numbers and ready code (CSS/JS, React/Framer Motion, SwiftUI, Jetpack Compose), that make an app or website feel premium instead of cheap. Covers button press, toggles, sliders, like and reaction buttons, star ratings, copy buttons, submit/loading states, success checks, text fields and OTP codes, password strength, form errors, menus, speed dials, side menus, tab bars, page dots, large titles, accordions, cards (expand, flip, swipe), lists (load, reorder, delete, to-do), pull to refresh, counters, add to cart, notifications, map pins, photo viewers, checkout steps and animated icons (play/pause, download, dark mode, search/close, send, unlock). Use when building or polishing any of these, or when the user says the UI feels stiff, cheap, janky, flat or "not smooth".
+description: Forty-eight interaction-motion rules, each with exact numbers and ready code (CSS/JS, React/Framer Motion, SwiftUI, Jetpack Compose), that make an app or website feel premium instead of cheap. Covers button press, toggles, sliders, like and reaction buttons, star ratings, copy buttons, submit/loading states, success checks, text fields and OTP codes, password strength, form errors, menus, speed dials, side menus, tab bars, page dots, large titles, accordions, cards (expand, flip, swipe), lists (load, reorder, delete, to-do), pull to refresh, counters, add to cart, notifications, map pins, photo viewers, checkout steps, bottom sheets, tooltips, typing indicators, toasts, file drop zones, payment confetti and animated icons (play/pause, download, dark mode, search/close, send, unlock). Use when building or polishing any of these, or when the user says the UI feels stiff, cheap, janky, flat or "not smooth".
 ---
 
 # Premium motion
@@ -10,7 +10,7 @@ interface and a premium one is mostly in the motion of small moments: most
 apps get the big screens right, then the small moments feel cheap.
 Each moment below has one rule, the exact numbers, and why it works.
 Rules 01-06 are part 1, 07-12 part 2, 13-18 "which feels better?", 19-24 icons,
-25-30 part 3, 31-36 part 4 and 37-42 part 5 of the source series.
+25-30 part 3, 31-36 part 4, 37-42 part 5 and 43-48 part 6 of the source series.
 
 Code is in `references/`:
 
@@ -23,11 +23,12 @@ Code is in `references/`:
 | 25-30 | `references/rules-25-30.md` | all four, in one file |
 | 31-36 | `references/rules-31-36.md` | all four, in one file |
 | 37-42 | `references/rules-37-42.md` | all four, in one file |
+| 43-48 | `references/rules-43-48.md` | all four, in one file |
 
-Read only the files (and, inside the 19-42 files, only the platform section)
+Read only the files (and, inside the 19-48 files, only the platform section)
 you need.
 
-## The forty-two rules
+## The forty-eight rules
 
 | # | Moment | Rule | Numbers |
 |---|---|---|---|
@@ -73,6 +74,12 @@ you need.
 | 40 | Map pin | **Drop, then bounce.** | Lands in 200 ms, 2 small bounces, ripple on the ground |
 | 41 | Delete a file | **Fly into the bin.** | Item flies into the bin in 400 ms, the gap closes |
 | 42 | Photo viewer | **Follow, then return.** | Drag-to-dismiss follows 1:1, the photo springs home into its thumbnail |
+| 43 | Bottom sheet | **Follow, then snap.** | Follows the finger, snaps to its stop (146 px) with a 7 px overshoot |
+| 44 | Tooltip | **Grow from the arrow.** | Scales 50% → 100% from the arrow's tip |
+| 45 | Typing dots | **Wave, don't blink.** | 3 dots rise and fall in a wave, 100 ms apart |
+| 46 | Toast | **Slide in, stack up.** | New toast slides up 64 px; the old one shrinks to 92% behind it |
+| 47 | File drop | **Lift, then land.** | Dragged file lifts to 110%, lands in the drop zone at 55%, then "Uploaded" |
+| 48 | Payment | **Burst on the win.** | 18 confetti pieces fly up from the button, peak at 460 ms, fall |
 
 Part 3 shows the right and wrong version side by side but gives no exact
 timings; the numbers in rules 13-18 below are recommended values.
@@ -428,7 +435,46 @@ tells the user what happened.
   threshold it **springs home** into its thumbnail in the grid (shared element);
   otherwise it springs back to full screen.
 
-## General principles behind all forty-two
+### 43 Bottom sheet: follow, then snap
+
+- While dragged, the sheet follows the finger 1:1. On release it snaps to the
+  nearest stop (the example's stop is 146 px tall), choosing by position and
+  release velocity, with a spring that overshoots ~7 px and settles.
+  Beyond the top stop, resist (rubber-band, see rule 02).
+
+### 44 Tooltip: grow from the arrow
+
+- The tooltip scales from 50% to 100% (plus fade) with the transform origin at
+  its arrow's tip, so it grows out of the thing it explains. Spring or
+  ease-out, ~200-250 ms; it closes back into the same point, faster.
+
+### 45 Typing dots: wave, don't blink
+
+- The 3 dots of a typing indicator rise and fall one after another, 100 ms
+  apart, so a wave runs through them. Don't blink or fade them all at once.
+  When the message arrives, the bubble grows into the message.
+
+### 46 Toast: slide in, stack up
+
+- A new toast slides up 64 px into place (spring, slight overshoot). If a
+  toast is already showing, it moves back and shrinks to 92% (and dims)
+  behind the new one, so they stack instead of replacing each other.
+- Toasts must be announced (`role="status"`) and stay long enough to read.
+
+### 47 File drop: lift, then land
+
+- When a file is dragged over the page it lifts (110%, shadow) and the drop
+  zone lights up. On drop, the file shrinks to 55% and lands in the zone with a
+  small settle, then a check and "Uploaded" appear.
+
+### 48 Payment: burst on the win
+
+- When the payment succeeds the button turns into "Paid" with a check, and
+  18 confetti pieces burst up from the button, reach their highest point at
+  460 ms, then fall and fade (gravity arc, random spread and rotation).
+  Reserve this for real wins; never for routine actions.
+
+## General principles behind all forty-eight
 
 1. **Physics over timers.** Real objects overshoot and settle. Use springs for
    anything the user directly touches (press, release, drop, pull-back).
@@ -448,7 +494,7 @@ tells the user what happened.
 
 ## How to apply this skill
 
-1. Find which of the forty-two moments exist in the screen you are working on
+1. Find which of the forty-eight moments exist in the screen you are working on
    (buttons, lists, counters, cards, pull to refresh, success states).
 2. Open the reference file for the project's platform and apply the matching
    snippets. Reuse the project's existing animation library if it has one;
@@ -490,6 +536,10 @@ tells the user what happened.
 - [ ] To-dos draw, strike and sink; copy buttons morph and widen; labels float
 - [ ] Checkout lines fill in 400 ms; map pins drop and bounce; deleted files fly to the bin
 - [ ] Photo viewers follow the finger 1:1 and spring home into the thumbnail
+- [ ] Bottom sheets follow the finger and snap with a small overshoot
+- [ ] Tooltips grow from their arrow; typing dots wave 100 ms apart
+- [ ] Toasts slide in and stack (old one 92% behind); file drops lift and land
+- [ ] Payment success bursts confetti once (18 pieces, peak ~460 ms)
 - [ ] Only `transform`/`opacity` animated
 - [ ] `prefers-reduced-motion` handled
 
@@ -497,6 +547,6 @@ Source: short videos by @motion_ui_interface: "Why premium apps feel
 smooth - 6 details in slow-mo" (rules 01-06) and "More smooth details, in
 slow-mo - part 2" (rules 07-12), plus "One feels right. Can you tell? -
 which feels better" (rules 13-18), "Icons that feel alive" (rules 19-24) and
-"More smooth details" parts 3, 4 and 5 (rules 25-42). The rules and their numbers come from the
+"More smooth details" parts 3 to 6 (rules 25-48). The rules and their numbers come from the
 videos; the code, curves, thresholds and formulas are implementation guidance
 added for this skill.
