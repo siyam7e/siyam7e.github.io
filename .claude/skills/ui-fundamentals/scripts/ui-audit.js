@@ -42,6 +42,7 @@
       const v = parseFloat(cs[p]);
       if (!v || Number.isNaN(v) || v < 4) continue;           // ignore 0, auto, hairlines
       if (p.startsWith('margin') && el.matches('input[type="checkbox"], input[type="radio"]') && v <= 5) continue; // browser default
+      if (p.startsWith('margin') && Math.abs(v - Math.round(v)) > 0.01) continue;   // fractional margins are almost always `auto` (centering, push-apart)
       const px = Math.round(v * 100) / 100;
       used.set(px, (used.get(px) || 0) + 1);
       if (px % SCALE_STEP !== 0 && offScale.length < 40) offScale.push(`${describe(el)} ${p}: ${px}px`);

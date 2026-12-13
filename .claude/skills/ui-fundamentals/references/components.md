@@ -1,7 +1,7 @@
 # Buttons, status badges, selection controls
 
 Uses the tokens from `color-and-tokens.md`. Contents: Buttons · Status
-badges · Selection controls · React · SwiftUI · Compose
+badges · Selection controls · Success states · React · SwiftUI · Compose
 
 ---
 
@@ -23,7 +23,9 @@ badges · Selection controls · React · SwiftUI · Compose
   padding: var(--space-2) var(--space-4);            /* 8 / 16, on the scale */
   border-radius: var(--radius-inner);
   border: 1px solid transparent;                         /* border: the edge */
-  font: inherit; font-weight: 600; font-size: var(--text-md);
+  font: inherit; font-weight: 600; font-size: var(--text-md); line-height: 1.5;
+  text-decoration: none;                                 /* <a class="btn"> looks the same as <button> */
+  box-sizing: border-box;
   cursor: pointer;
 }
 .btn::before {                                           /* 1. 44 px tap area, even when the button looks smaller */
@@ -258,6 +260,106 @@ function triState(group) {
 
 ---
 
+## Success states
+
+### Say what happened + next action + open loop
+
+```html
+<section class="done" role="status" aria-labelledby="done-title">
+  <div class="done-head">
+    <svg class="done-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+    <div>
+      <h2 id="done-title">Invoice sent to Northwind Labs</h2>                    <!-- what + who -->
+      <p class="done-meta">€2,400.00 · INV-2051 · ap@northwind.example · just now</p>   <!-- details + when -->
+    </div>
+  </div>
+  <div class="done-actions">
+    <a class="btn btn-primary" href="/invoices/2051">View invoice</a>       <!-- one primary next step -->
+    <button class="btn btn-secondary">Send another</button>
+    <a class="btn btn-text" href="/invoices">← Back to invoices</a>        <!-- one way back -->
+  </div>
+  <div class="loop">                                                       <!-- one open loop -->
+    <ol class="loop-steps" aria-label="Invoice status">
+      <li class="is-done">Sent</li><li>Opened</li><li>Paid</li>
+    </ol>
+    <label class="row loop-notify"><span>Notify me when paid</span><input type="checkbox" role="switch" class="switch"></label>
+  </div>
+</section>
+```
+
+```css
+.done { display: grid; gap: var(--space-6); padding: var(--space-6); border-radius: var(--radius-outer);
+        background: var(--surface); box-shadow: var(--shadow-sm); }
+.done-head { display: flex; gap: var(--space-4); align-items: flex-start; }
+.done-icon { flex: none; width: 32px; height: 32px; padding: 8px; border-radius: 50%; box-sizing: border-box;
+             background: color-mix(in srgb, var(--success) 15%, transparent); fill: none; stroke: var(--success);
+             stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.done h2 { margin: 0; font-size: var(--text-lg); }
+.done-meta { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-sm); }
+.done-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.done-actions .btn-text { margin-left: auto; }
+.loop { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--border); }
+.loop-steps { display: flex; gap: var(--space-4); list-style: none; padding: 0; margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.loop-steps li::before { content: '○ '; }
+.loop-steps li.is-done { color: var(--text); }
+.loop-steps li.is-done::before { content: '✓ '; color: var(--success); }
+```
+
+### Dismissal follows stakes: toast with Undo for reversible changes
+
+```html
+<div class="toast-region" role="status" aria-live="polite"></div>
+```
+
+```css
+.toast-region { position: fixed; left: 50%; bottom: var(--space-6); translate: -50% 0; display: grid; gap: var(--space-2); }
+.toast { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+         border-radius: var(--radius-inner); background: var(--surface-2); color: var(--text); box-shadow: var(--shadow-lg); }
+.toast .btn { min-height: 2rem; padding: var(--space-1) var(--space-2); }
+```
+
+```js
+// Reversible change: apply it, show a toast with Undo, dismiss after `ms`.
+function toastWithUndo(region, message, undo, { ms = 5000 } = {}) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<span></span><button class="btn btn-text">Undo</button>`;
+  t.firstElementChild.textContent = message;               // e.g. "Notification settings saved"
+  region.append(t);
+  const close = () => { clearTimeout(timer); t.remove(); };
+  const timer = setTimeout(close, ms);
+  t.querySelector('button').addEventListener('click', async () => { close(); await undo(); });
+  t.addEventListener('pointerenter', () => clearTimeout(timer));   // don't vanish while being read
+  return close;
+}
+
+// Stakes decide the pattern.
+function confirmSuccess(kind, ctx) {
+  if (kind === 'money' || kind === 'contract') return location.assign(ctx.receiptUrl);   // full receipt page
+  return toastWithUndo(ctx.region, ctx.message, ctx.undo);                                // reversible: toast
+}
+```
+
+The receipt page for money shows: what was paid, to whom, amount, method
+(Visa •• 4242), date, a reference number, "Download PDF", and "Receipt
+emailed to …". It stays until the user leaves; it never auto-dismisses.
+
+### Celebrate the rare win
+
+```js
+// Confetti only for milestones, and each milestone only once per user.
+const MILESTONES = { firstInvoicePaid: 'First invoice paid' };
+async function maybeCelebrate(key, { alreadyCelebrated, markCelebrated, celebrate }) {
+  if (!(key in MILESTONES)) return false;                 // routine success: stay quiet
+  if (await alreadyCelebrated(key)) return false;         // store this on the server, not only in localStorage
+  await markCelebrated(key);
+  celebrate(MILESTONES[key]);                             // e.g. premium-motion rule 48 confetti, once
+  return true;
+}
+```
+
+---
+
 ## React
 
 ```jsx
@@ -350,4 +452,24 @@ Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
 }
 // Tri-state: TriStateCheckbox(state = ToggleableState.Indeterminate, onClick = ...)
 // Segmented: SingleChoiceSegmentedButtonRow { SegmentedButton(...) } for 2-4 options
+```
+
+### Success states (native)
+
+```swift
+// SwiftUI: specific title + next action + way back
+VStack(alignment: .leading, spacing: 16) {
+    Label("Invoice sent to Northwind Labs", systemImage: "checkmark.circle.fill").font(.title3)
+    Text("€2,400.00 · INV-2051 · just now").foregroundStyle(.secondary)
+    HStack { Button("View invoice") { open() }.buttonStyle(.borderedProminent); Button("Send another") { new() } }
+    Toggle("Notify me when paid", isOn: $notify)
+}
+```
+
+```kotlin
+// Compose: reversible change -> Snackbar with Undo
+scope.launch {
+    val r = snackbarHostState.showSnackbar("Notification settings saved", actionLabel = "Undo", duration = SnackbarDuration.Short)
+    if (r == SnackbarResult.ActionPerformed) undo()
+}
 ```

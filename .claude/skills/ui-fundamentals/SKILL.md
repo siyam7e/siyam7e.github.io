@@ -1,11 +1,11 @@
 ---
 name: ui-fundamentals
-description: The static design rules that separate a professional interface from a cheap or "AI-made" one - color (60-30-10 split, at most three accent uses, tinted grays, blur test), spacing (8-point scale, three values, grouping, padding that follows type), CSS units (rem for text, % for layout, vw for full-screen sections, px for borders), a five-token design system (color roles, spacing, type scale, nested radius, two shadows), buttons (44 px target, say the action, one primary, loading keeps width, visible focus, disabled says why), status badges (four meanings, 12% tint, icon not color alone, label the state, small) and selection controls (switch vs checkbox vs radio vs segmented, tri-state, the row is the target). Includes CSS tokens, component code and a browser audit script. Use when designing, building, restyling or reviewing any screen, form, dashboard, settings page or component, or when the user says a UI looks cheap, cluttered, inconsistent or generic.
+description: The static design rules that separate a professional interface from a cheap or "AI-made" one - color (60-30-10, accent count, tinted grays, blur test), spacing (8-point scale, three values), CSS units (rem, %, vw, px), a five-token design system, buttons (44 px target, action labels, one primary, same-width loading, visible focus, disabled says why), status badges (four meanings, 12% tint, icon not color alone), selection controls (switch, checkbox, radio, segmented, tri-state, row as target) and success states (say what happened, next action, dismissal by stakes, open loop, celebrate only milestones). Includes CSS tokens, component code and a browser audit script. Use when designing, building, restyling or reviewing any screen, form, dashboard, settings page, confirmation or success screen, or when the user says a UI looks cheap, cluttered, inconsistent or generic.
 ---
 
 # UI fundamentals
 
-Seven areas decide whether a screen looks designed or thrown together. Each
+Eight areas decide whether a screen looks designed or thrown together. Each
 has a handful of rules with numbers you can check. Motion is covered by the
 `premium-motion` skill and loading states by `perceived-speed`; this skill is
 about what the screen looks like when it is still.
@@ -16,7 +16,7 @@ Code is in `references/`:
 |---|---|
 | Color, tokens, dark/light | `references/color-and-tokens.md` |
 | Spacing and CSS units | `references/spacing-and-units.md` |
-| Buttons, status badges, selection controls | `references/components.md` |
+| Buttons, status badges, selection controls, success states | `references/components.md` |
 | Automatic check of a page | `scripts/ui-audit.js` (paste into the browser console, or run with Playwright) |
 
 ## 1. Color
@@ -137,6 +137,31 @@ border (the edge), fill (the color), shadow (depth).
   the text toggles it; the row is ≥ 44 px tall. A 16 px box alone gets missed.
 - **Five controls, one question:** "When does it apply, and how many options?"
 
+## 8. Success states: success is a system
+
+Three "done" screens can look alike; only one keeps the user. A success
+screen is not the end of the flow, it is the start of the next step.
+
+1. **Say what happened.** Specific: *what*, *who*, *when*. "Invoice sent to
+   Northwind Labs · €2,400 · INV-2051 · just now", not "Success! Your action
+   was completed."
+2. **Offer the next action.** One primary next step ("View invoice") plus
+   one way back ("Back to invoices"); a secondary option is fine ("Send
+   another"). Never a dead end with only "OK" or "Nothing left to do here".
+3. **Dismissal follows stakes.** Reversible, low-stakes changes (settings,
+   toggles) get a toast with Undo that disappears by itself. Money, contracts
+   and anything the user may need later get a full page: a receipt with the
+   details, "Download PDF", "Receipt emailed to …".
+4. **Leave one open loop.** Give the user one thread to pull: a status that
+   will change (Sent → Opened → Paid) with "Notify me when paid", a report
+   to share, a teammate to invite. One, not five.
+5. **Celebrate the rare win.** Confetti, a badge or a big animation only for
+   real milestones (the first invoice paid, a goal reached), once, never on
+   routine saves. Routine success is quiet: a check and a line of text.
+
+**Five decisions, one screen:** specific · next step · stakes · open loop ·
+rare joy.
+
 ## How to apply this skill
 
 1. Run `scripts/ui-audit.js` on the page (see the file header) to list
@@ -162,9 +187,14 @@ border (the edge), fill (the color), shadow (depth).
 - [ ] Status badges: 4 meanings, 12% tint, icon + text, state labels, 22 px / 12 px
 - [ ] Switch = instant, checkbox = on save, radio ≤ 5, dropdown > 5, segmented 2-4, tri-state parents
 - [ ] Whole rows are clickable labels, ≥ 44 px tall
+- [ ] Success messages say what, who and when; no generic "Success!"
+- [ ] Every success state offers one primary next step and one way back
+- [ ] Reversible changes: toast with Undo; money/contracts: a receipt page
+- [ ] One open loop (status to follow, notify me, share/invite)
+- [ ] Celebration only for milestones, once
 
 Source: short videos by @designmotionhq (color, selection controls, CSS
-units, design system, status badges, buttons, spacing). The rules and numbers
+units, design system, status badges, buttons, spacing, success states). The rules and numbers
 come from the videos; the code, the audit script and the accessibility notes
 are added for this skill. The videos end with an advert for a paid plugin;
 nothing from that product is used here.
