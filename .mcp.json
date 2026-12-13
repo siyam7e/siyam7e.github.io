@@ -11,6 +11,14 @@
         "claude-code",
         "--project-from-cwd"
       ]
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--headless"
+      ]
     }
   }
 }
