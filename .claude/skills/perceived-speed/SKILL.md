@@ -37,7 +37,10 @@ the pieces (how the heart pops, how rows cascade in) see the
 - Update the UI the moment the user acts (heart fills, count goes
   1,204 → 1,205), then send the request in the background.
 - Keep the previous state. If the request fails, roll back to it and tell the
-  user briefly ("Couldn't like. Try again"). Don't fail silently.
+  user briefly ("Couldn't like. Try again"). Don't fail silently: the count
+  visibly goes back (129 → 128) together with the message.
+- While the request is in flight, a quiet "saving" hint is fine (a small
+  dot or "Saving…" in a status line); never block the UI with it.
 - If the user taps again before the server answers, the last tap wins:
   cancel or ignore the older request's result.
 - **Use it only** for actions that almost always succeed and are cheap to
@@ -50,12 +53,20 @@ the pieces (how the heart pops, how rows cascade in) see the
 
 *Why it works: you see the layout, so the wait feels shorter.*
 
-- While data loads, draw the final layout with grey placeholder blocks of the
-  same size and position: avatar circle, name line, image box.
-- Use a gentle shimmer or pulse (1.2-1.6 s loop), low contrast. Never a
-  bright flashing effect.
-- The skeleton must match the real layout so nothing jumps when content
-  arrives (no layout shift). Replace it in place; a short fade or cascade
+- **Stop using spinners; show the shape.** A spinner says "wait, for what?"
+  and gives nothing to hold onto. A skeleton says "here's what's coming".
+  Same wait (1.8 s in the example), but it feels shorter.
+- **Match the real content.** Each placeholder copies the real element:
+  a circle for the avatar, a short bar for the name, long lines for the
+  text, a box with the image's aspect ratio for the photo, small pills for
+  the action row. Generic grey rectangles don't work.
+- **Shimmer reads left to right.** A soft highlight sweeps in reading
+  direction (right to left in RTL languages), ~1.4-1.8 s per pass, low
+  contrast. A reversed sweep feels broken; a bright flashing effect feels
+  like an error. A gentle opacity pulse is the calm alternative.
+- **Same slot, zero jump.** The skeleton occupies exactly the space the
+  content will, so nothing moves when content arrives (layout shift 0 px).
+  The order of feelings goes waiting → previewing → anticipating. Replace it in place; a short fade or cascade
   (70 ms apart, see premium-motion rule 09) makes the swap smooth.
 - Don't show a skeleton for very fast loads: wait ~200-300 ms first, or a
   flash of grey makes it feel slower.
@@ -144,7 +155,7 @@ illusion).*
 - [ ] Long jobs show real, honest progress (counts, sources), not just a spinner
 - [ ] Loading regions use `aria-busy` and announce completion to screen readers
 
-Source: short video "How apps fake being fast - 6 speed tricks"
-(@motion_ui_interface). The six tricks, their rules and numbers come from the
+Sources: short videos "How apps fake being fast - 6 speed tricks"
+(@motion_ui_interface) and "Stop using spinners. Show the shape." (@designmotionhq). The six tricks, their rules and numbers come from the
 video; the "when not to use", accessibility notes and code are guidance added
 for this skill.

@@ -66,6 +66,20 @@ function optimisticLike(btn, countEl, send, toast) {
 .sk-media { aspect-ratio: 16 / 9; }           /* same size as the real image */
 @keyframes sk-pulse { 50% { opacity: 0.5; } }
 
+/* Shimmer instead of pulse: a soft highlight sweeping in reading direction */
+.sk-shimmer .sk {
+  background:
+    linear-gradient(90deg, transparent 0%, color-mix(in srgb, currentColor 8%, transparent) 50%, transparent 100%)
+      -150% 0 / 60% 100% no-repeat,
+    color-mix(in srgb, currentColor 10%, transparent);
+  animation: sk-shimmer 1.6s ease-in-out infinite;
+}
+@keyframes sk-shimmer { to { background-position: 250% 0, 0 0; } }        /* left -> right */
+[dir="rtl"] .sk-shimmer .sk { animation-direction: reverse; }             /* right -> left in RTL */
+
+/* Same slot, zero jump: the skeleton and the real post use the same sizes */
+.sk-avatar, .post .avatar { width: 36px; height: 36px; }
+
 .feed .post:not(.is-skeleton) { animation: sk-in 260ms ease-out both; }
 @keyframes sk-in { from { opacity: 0; } }
 
