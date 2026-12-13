@@ -1,6 +1,6 @@
 # Premium motion: SwiftUI and Android Jetpack Compose
 
-Same twelve rules, same numbers. SwiftUI code targets iOS 17+, Compose code
+Rules 01-18, same numbers as SKILL.md. SwiftUI code targets iOS 17+, Compose code
 targets Compose 1.7+ / Material 3. Prefer the platform's built-in behaviour
 where it already does the right thing (noted below).
 
@@ -283,6 +283,129 @@ Image(systemName: "bell.fill")
         }
     }
 // iOS 17 also has .symbolEffect(.bounce) / iOS 18 .symbolEffect(.wiggle) for SF Symbols.
+```
+
+### 13 Toggle: a spring, not a slide
+
+`Toggle` already uses the system spring. For a custom switch:
+
+```swift
+struct SpringSwitch: View {
+    @Binding var isOn: Bool
+    @State private var stretch: CGFloat = 1
+    var body: some View {
+        Capsule().fill(isOn ? Color.cyan : Color.gray.opacity(0.4))
+            .frame(width: 52, height: 32)
+            .overlay(alignment: isOn ? .trailing : .leading) {
+                Capsule().fill(.white).frame(width: 26 * stretch, height: 26).padding(3)
+            }
+            .onTapGesture {
+                withAnimation(.spring(duration: 0.4, bounce: 0.35)) { isOn.toggle() }
+                withAnimation(.easeOut(duration: 0.14)) { stretch = 1.35 }      // stretch while moving
+                withAnimation(.spring(duration: 0.3, bounce: 0.3).delay(0.14)) { stretch = 1 }
+            }
+            .accessibilityRepresentation { Toggle("", isOn: $isOn) }
+    }
+}
+```
+
+### 14 Like button: pop and burst
+
+```swift
+Image(systemName: liked ? "heart.fill" : "heart")
+    .foregroundStyle(liked ? .pink : .secondary)
+    .symbolEffect(.bounce, value: liked)                 // pop
+    .overlay {                                           // burst: ring + 8 dots
+        if liked {
+            ZStack {
+                Circle().stroke(.pink, lineWidth: 2)
+                    .keyframeAnimator(initialValue: 0.0, trigger: liked) { v, t in
+                        v.scaleEffect(0.4 + 1.4 * t).opacity(1 - t)
+                    } keyframes: { _ in LinearKeyframe(1, duration: 0.5) }
+                ForEach(0..<8) { i in
+                    Circle().fill(.pink).frame(width: 6, height: 6)
+                        .keyframeAnimator(initialValue: 0.0, trigger: liked) { v, t in
+                            let a = Double(i) / 8 * 2 * .pi
+                            v.offset(x: cos(a) * 28 * t, y: sin(a) * 28 * t)
+                             .scaleEffect(1 - 0.7 * t).opacity(1 - t)
+                        } keyframes: { _ in CubicKeyframe(1, duration: 0.55) }
+                }
+            }
+            .allowsHitTesting(false)
+        }
+    }
+```
+
+### 15 Menu: grow from the button
+
+`Menu { ... } label: { ... }` and `.contextMenu` already grow from their
+source. For a custom popover:
+
+```swift
+ZStack(alignment: .bottomTrailing) {
+    if open {
+        MenuCard()
+            .transition(.scale(scale: 0.85, anchor: .bottomTrailing).combined(with: .opacity))
+            .padding(.bottom, 64)
+    }
+    Button { withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.2)) { open.toggle() } } label: {
+        Image(systemName: "plus").rotationEffect(.degrees(open ? 45 : 0))
+    }
+}
+```
+
+### 16 Wrong password: shake means no
+
+```swift
+struct Shake: GeometryEffect {
+    var attempts: CGFloat
+    var animatableData: CGFloat { get { attempts } set { attempts = newValue } }
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        let p = attempts - attempts.rounded(.down)              // 0..1 within one shake
+        let x = 8 * sin(p * .pi * 6) * (1 - p)                  // decaying "no"
+        return ProjectionTransform(CGAffineTransform(translationX: x, y: 0))
+    }
+}
+
+SecureField("Password", text: $password)
+    .overlay(RoundedRectangle(cornerRadius: 8).stroke(error == nil ? .clear : .red))
+    .modifier(Shake(attempts: CGFloat(failedAttempts)))
+    .animation(.linear(duration: 0.4), value: failedAttempts)
+// on failure: failedAttempts += 1; error = "Wrong password"
+// and post an accessibility announcement:
+// AccessibilityNotification.Announcement("Wrong password").post()
+```
+
+### 17 Tab bar: the pill slides
+
+```swift
+@Namespace private var pill
+HStack {
+    ForEach(tabs, id: \.self) { tab in
+        Button { withAnimation(.spring(duration: 0.3, bounce: 0.2)) { selected = tab } } label: {
+            Image(systemName: tab.icon).padding(10)
+                .background {
+                    if selected == tab {
+                        Capsule().fill(.cyan).matchedGeometryEffect(id: "pill", in: pill)  // one shared pill
+                    }
+                }
+        }
+    }
+}
+```
+
+### 18 Delete a row: close the gap smoothly
+
+`List` + `.onDelete` / `.swipeActions` already slides the row out and closes
+the gap. In a custom `VStack`/`LazyVStack`:
+
+```swift
+ForEach(rows) { row in
+    RowView(row)
+        .transition(.asymmetric(insertion: .opacity,
+                                removal: .move(edge: .leading).combined(with: .opacity)))
+}
+// withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.3)) { rows.remove(at: i) }
 ```
 
 ---
@@ -593,4 +716,134 @@ fun Bell(count: Int) {
         }
     )
 }
+```
+
+### 13 Toggle: a spring, not a slide
+
+Material 3 `Switch` already animates its thumb. For a custom switch:
+
+```kotlin
+@Composable
+fun SpringSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
+    val x by animateDpAsState(if (on) 20.dp else 0.dp, Motion.springy(), label = "x")
+    val stretch = remember { Animatable(1f) }
+    LaunchedEffect(on) {
+        stretch.animateTo(1.35f, tween(140, easing = FastOutSlowInEasing))   // stretch while moving
+        stretch.animateTo(1f, Motion.springy())
+    }
+    Box(
+        Modifier.size(52.dp, 32.dp)
+            .background(if (on) Color(0xFF38BDF8) else Color(0xFF334155), CircleShape)
+            .toggleable(on, role = Role.Switch, onValueChange = onChange)
+            .padding(3.dp)
+    ) {
+        Box(Modifier.offset(x = x).size(26.dp)
+            .graphicsLayer { scaleX = stretch.value; transformOrigin = TransformOrigin(if (on) 1f else 0f, 0.5f) }
+            .background(Color.White, CircleShape))
+    }
+}
+```
+
+### 14 Like button: pop and burst
+
+```kotlin
+@Composable
+fun HeartButton(liked: Boolean, onToggle: () -> Unit) {
+    val scale = remember { Animatable(1f) }
+    val burst = remember { Animatable(1f) }                 // 0..1, 1 = finished
+    LaunchedEffect(liked) {
+        if (!liked) return@LaunchedEffect                   // no burst on unlike
+        launch { scale.snapTo(0.85f); scale.animateTo(1.25f, tween(180)); scale.animateTo(1f, Motion.springy()) }
+        launch { burst.snapTo(0f); burst.animateTo(1f, tween(550, easing = Motion.EaseOut)) }
+    }
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(48.dp).drawBehind {
+        if (burst.value < 1f) {
+            val t = burst.value
+            drawCircle(Color(0xFFF43F5E), radius = 16.dp.toPx() * (0.4f + 1.4f * t),
+                       alpha = 1 - t, style = Stroke(2.dp.toPx()))
+            repeat(8) { i ->
+                val a = i / 8f * 2 * PI.toFloat()
+                drawCircle(Color(0xFFF43F5E), radius = 3.dp.toPx() * (1 - 0.7f * t), alpha = 1 - t,
+                    center = center + Offset(cos(a), sin(a)) * 28.dp.toPx() * t)
+            }
+        }
+    }) {
+        IconButton(onClick = onToggle) {
+            Icon(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                 contentDescription = "Like", tint = if (liked) Color(0xFFF43F5E) else LocalContentColor.current,
+                 modifier = Modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value })
+        }
+    }
+}
+```
+
+### 15 Menu: grow from the button
+
+`DropdownMenu` already scales from its anchor. For a custom menu above a FAB:
+
+```kotlin
+AnimatedVisibility(
+    visible = open,
+    enter = scaleIn(tween(200, easing = Motion.EaseOut), initialScale = 0.85f,
+                    transformOrigin = TransformOrigin(1f, 1f)) + fadeIn(tween(200)),   // from the button corner
+    exit = scaleOut(tween(150), targetScale = 0.85f, transformOrigin = TransformOrigin(1f, 1f)) + fadeOut(tween(150))
+) { MenuCard() }
+FloatingActionButton(onClick = { open = !open }) {
+    Icon(Icons.Default.Add, null, Modifier.rotate(animateFloatAsState(if (open) 45f else 0f, label = "r").value))
+}
+```
+
+### 16 Wrong password: shake means no
+
+```kotlin
+val shake = remember { Animatable(0f) }
+LaunchedEffect(failedAttempts) {
+    if (failedAttempts == 0) return@LaunchedEffect
+    shake.animateTo(0f, keyframes {                          // decaying "no", 400 ms
+        durationMillis = 400
+        -8f at 60; 8f at 120; -6f at 180; 5f at 240; -3f at 300; 1f at 360
+    })
+}
+OutlinedTextField(
+    value = password, onValueChange = { password = it },
+    isError = error != null, supportingText = { error?.let { Text(it) } },
+    visualTransformation = PasswordVisualTransformation(),
+    modifier = Modifier.offset { IntOffset(shake.value.dp.roundToPx(), 0) }
+)
+```
+
+### 17 Tab bar: the pill slides
+
+```kotlin
+// Measure each tab, then animate one pill between them.
+val offsets = remember { mutableStateMapOf<Int, Pair<Float, Float>>() }   // x, width in px
+val target = offsets[selected] ?: (0f to 0f)
+val x by animateFloatAsState(target.first, spring(dampingRatio = 0.75f, stiffness = 500f), label = "x")
+val w by animateFloatAsState(target.second, spring(dampingRatio = 0.75f, stiffness = 500f), label = "w")
+Box {
+    Box(Modifier.offset { IntOffset(x.roundToInt(), 0) }
+        .width(with(LocalDensity.current) { w.toDp() }).height(40.dp)
+        .background(Color(0xFF38BDF8), CircleShape))
+    Row {
+        tabs.forEachIndexed { i, tab ->
+            Box(Modifier.weight(1f).height(40.dp)
+                .onGloballyPositioned { offsets[i] = it.positionInParent().x to it.size.width.toFloat() }
+                .clickable { selected = i }, contentAlignment = Alignment.Center) { Icon(tab.icon, tab.label) }
+        }
+    }
+}
+```
+
+### 18 Delete a row: close the gap smoothly
+
+```kotlin
+LazyColumn {
+    items(rows, key = { it.id }) { row ->
+        RowItem(row, Modifier.animateItem(
+            fadeOutSpec = tween(200),                                  // the row leaves
+            placementSpec = tween(250, easing = Motion.EaseOut)        // the rows below slide up
+        ))
+    }
+}
+// With SwipeToDismissBox, remove the item in confirmValueChange; animateItem closes the gap.
 ```

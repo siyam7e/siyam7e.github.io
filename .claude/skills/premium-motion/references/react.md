@@ -456,6 +456,196 @@ export function Bell({ count }) {
 }
 ```
 
+## 13 Toggle: a spring, not a slide
+
+```jsx
+import { motion } from 'motion/react';
+
+export function Toggle({ on, onChange, label }) {
+  return (
+    <button role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}
+      style={{ width: 52, height: 32, padding: 3, border: 0, borderRadius: 999, display: 'flex',
+               justifyContent: on ? 'flex-end' : 'flex-start',
+               background: on ? '#38bdf8' : '#334155', transition: 'background-color 200ms' }}>
+      <motion.span
+        layout                                   // moves with a spring when justify changes
+        transition={{ type: 'spring', stiffness: 500, damping: 22 }}
+        animate={{ scaleX: [1, 1.35, 1] }}       // stretch while travelling
+        key={String(on)}                         // re-run the stretch on every change
+        style={{ width: 26, height: 26, borderRadius: 999, background: '#fff' }}
+      />
+    </button>
+  );
+}
+```
+
+## 14 Like button: pop and burst
+
+```jsx
+import { motion, AnimatePresence } from 'motion/react';
+import { useState } from 'react';
+
+export function HeartButton({ liked, onToggle }) {
+  const [bursts, setBursts] = useState(0);
+  const click = () => { if (!liked) setBursts((n) => n + 1); onToggle(!liked); };
+  return (
+    <button aria-pressed={liked} aria-label="Like" onClick={click}
+            style={{ position: 'relative', border: 0, background: 'none' }}>
+      <motion.svg viewBox="0 0 24 24" width={32} height={32}
+        key={liked ? `on${bursts}` : 'off'}
+        initial={liked ? { scale: 0.85 } : false}
+        animate={{ scale: [0.85, 1.25, 1] }}                       // pop
+        transition={{ duration: 0.42, times: [0, 0.45, 1] }}>
+        <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z"
+              fill={liked ? '#f43f5e' : 'none'} stroke={liked ? '#f43f5e' : '#94a3b8'} strokeWidth={2} />
+      </motion.svg>
+      <AnimatePresence>
+        {liked && bursts > 0 && <Burst key={bursts} />}
+      </AnimatePresence>
+    </button>
+  );
+}
+
+function Burst() {
+  const dot = { position: 'absolute', left: '50%', top: '50%', width: 6, height: 6,
+                margin: -3, borderRadius: '50%', background: '#f43f5e', pointerEvents: 'none' };
+  return (
+    <>
+      <motion.span style={{ ...dot, width: 32, height: 32, margin: -16, background: 'none',
+                            border: '2px solid #f43f5e' }}
+        initial={{ scale: 0.4, opacity: 1 }} animate={{ scale: 1.8, opacity: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} />
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * Math.PI * 2;
+        return (
+          <motion.span key={i} style={dot}
+            initial={{ x: 0, y: 0, scale: 1, opacity: 1 }}
+            animate={{ x: Math.cos(a) * 28, y: Math.sin(a) * 28, scale: 0.3, opacity: 0 }}
+            transition={{ duration: 0.55, delay: 0.06, ease: [0.22, 1, 0.36, 1] }} />
+        );
+      })}
+    </>
+  );
+}
+```
+
+## 15 Menu: grow from the button
+
+```jsx
+import { motion, AnimatePresence } from 'motion/react';
+import { useState } from 'react';
+
+// The menu sits above the button, aligned to its right edge, so it grows
+// from the bottom-right corner (where the button is).
+export function FabMenu({ items }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ position: 'relative', display: 'inline-block' }}>
+      <AnimatePresence>
+        {open && (
+          <motion.div role="menu"
+            style={{ position: 'absolute', right: 0, bottom: '100%', marginBottom: 8,
+                     transformOrigin: 'bottom right' }}            // spatial origin
+            initial={{ scale: 0.85, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
+            exit={{ scale: 0.85, opacity: 0, transition: { duration: 0.15, ease: 'easeIn' } }}>
+            {items.map((item) => (
+              <button key={item} role="menuitem" onClick={() => setOpen(false)}>{item}</button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <motion.button aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}
+        animate={{ rotate: open ? 45 : 0 }} transition={{ duration: 0.2 }}>+</motion.button>
+    </div>
+  );
+}
+```
+
+## 16 Wrong password: shake means no
+
+```jsx
+import { motion, useAnimate } from 'motion/react';
+import { useEffect } from 'react';
+
+// `failedAttempts` goes up by one each time the server rejects the password.
+export function PasswordField({ error, failedAttempts }) {
+  const [scope, animate] = useAnimate();
+  useEffect(() => {
+    if (!failedAttempts) return;
+    animate(scope.current, { x: [0, -8, 8, -6, 5, -3, 1, 0] },   // decaying "no"
+            { duration: 0.4, ease: 'easeOut' });
+    scope.current.focus();
+  }, [failedAttempts]);
+  return (
+    <>
+      <label htmlFor="pw">Password</label>
+      <motion.input ref={scope} id="pw" type="password"
+        aria-invalid={!!error} aria-describedby="pw-error"
+        style={{ borderColor: error ? '#f43f5e' : undefined }} />
+      <p id="pw-error" role="alert">{error}</p>
+    </>
+  );
+}
+```
+
+## 17 Tab bar: the pill slides
+
+```jsx
+import { motion } from 'motion/react';
+
+export function TabBar({ tabs, active, onChange }) {
+  return (
+    <nav role="tablist" style={{ display: 'flex' }}>
+      {tabs.map((tab) => (
+        <button key={tab} role="tab" aria-selected={active === tab} onClick={() => onChange(tab)}
+                style={{ position: 'relative', flex: 1, border: 0, background: 'none' }}>
+          {active === tab && (
+            <motion.span layoutId="tab-pill"                       // one shared pill, it slides
+              transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+              style={{ position: 'absolute', inset: 0, borderRadius: 999, background: '#38bdf8', zIndex: 0 }} />
+          )}
+          <span style={{ position: 'relative', zIndex: 1 }}>{tab}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+```
+
+## 18 Delete a row: close the gap smoothly
+
+```jsx
+import { motion, AnimatePresence } from 'motion/react';
+
+export function Rows({ rows, onDelete }) {
+  return (
+    <ul>
+      <AnimatePresence initial={false}>
+        {rows.map((row) => (
+          <motion.li key={row.id} layout style={{ overflow: 'hidden' }}
+            exit={{
+              x: '-100%', opacity: 0,                              // 1. the row leaves
+              height: 0, marginTop: 0, marginBottom: 0,             // 2. the gap closes
+              transition: {
+                x: { duration: 0.2, ease: 'easeIn' }, opacity: { duration: 0.2 },
+                height: { delay: 0.2, duration: 0.25, ease: [0.22, 1, 0.36, 1] },
+                marginTop: { delay: 0.2, duration: 0.25 }, marginBottom: { delay: 0.2, duration: 0.25 },
+              },
+            }}>
+            {row.name} <button onClick={() => onDelete(row.id)}>Delete</button>
+          </motion.li>
+        ))}
+      </AnimatePresence>
+    </ul>
+  );
+}
+```
+
+Undo: put the row back into `rows`; give `motion.li` an
+`initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}`
+so it opens the gap the same way.
+
 ## Reduced motion
 
 `<MotionConfig reducedMotion="user">` covers transforms. Also check

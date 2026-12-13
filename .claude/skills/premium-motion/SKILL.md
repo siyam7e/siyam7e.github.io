@@ -1,6 +1,6 @@
 ---
 name: premium-motion
-description: Twelve interaction-motion rules that make an app or website feel premium instead of cheap - button press (sink then spring), pull to refresh (resist the pull), changing numbers (roll, don't jump), drag to reorder (lift, then make room), card expand (fast then slow), success state (draw the win), add to cart (show where it went), submit button (morph, don't swap), list load (cascade, don't dump), swipe away (follow, then fling), card flip (flip with depth), notification bell (swing, then settle). Each rule has exact numbers and ready code for CSS/JS, React/Framer Motion, SwiftUI and Android Compose. Use when building or polishing buttons, submit/loading states, lists, list loading, counters, cards, flip cards, swipeable cards, pull-to-refresh, reorderable lists, add-to-cart, notification badges or success/confirmation states, or when the user says the UI feels stiff, cheap, janky, flat or "not smooth".
+description: Eighteen interaction-motion rules that make an app or website feel premium instead of cheap - button press (sink then spring), pull to refresh (resist the pull), changing numbers (roll, don't jump), drag to reorder (lift, then make room), card expand (fast then slow), success state (draw the win), add to cart (show where it went), submit button (morph, don't swap), list load (cascade, don't dump), swipe away (follow, then fling), card flip (flip with depth), notification bell (swing, then settle), toggle switch (spring and stretch), like button (pop and burst), menus (grow from the button), wrong password (shake means no), tab bar (the pill slides), deleting a row (the gap closes smoothly). Each rule has exact numbers and ready code for CSS/JS, React/Framer Motion, SwiftUI and Android Compose. Use when building or polishing buttons, submit/loading states, lists, list loading, counters, cards, flip cards, swipeable cards, pull-to-refresh, reorderable lists, add-to-cart, notification badges, toggles, like buttons, menus and popovers, form errors, tab bars, deletable rows or success/confirmation states, or when the user says the UI feels stiff, cheap, janky, flat or "not smooth".
 ---
 
 # Premium motion
@@ -9,7 +9,7 @@ Premium apps aren't faster. They move better. The gap between a cheap
 interface and a premium one is mostly in the motion of small moments: most
 apps get the big screens right, then the small moments feel cheap.
 Each moment below has one rule, the exact numbers, and why it works.
-Rules 01-06 are part 1, rules 07-12 are part 2.
+Rules 01-06 are part 1, 07-12 part 2, 13-18 part 3 ("which feels better?").
 
 Code for each platform is in `references/`:
 
@@ -19,7 +19,7 @@ Code for each platform is in `references/`:
 
 Read only the file for the platform you are working on.
 
-## The twelve rules
+## The eighteen rules
 
 | # | Moment | Rule | Numbers |
 |---|---|---|---|
@@ -35,6 +35,15 @@ Read only the file for the platform you are working on.
 | 10 | Swipe away | **Follow, then fling.** | Card tracks the finger, tilts up to 12°, flicks off with the release velocity |
 | 11 | Card flip | **Flip with depth.** | Rotate 180°, card lifts (scales up) 8% at mid-flip |
 | 12 | Notification | **Swing, then settle.** | Bell swings ±24°, damped, settles in 760 ms |
+| 13 | Toggle | **A spring, not a slide.** | Knob stretches while it travels, overshoots, settles |
+| 14 | Like button | **Pop and burst.** | Heart pops (scale up then settle) with a ring and particle burst |
+| 15 | Menu | **Grow from the button.** | Menu scales out of the button you tapped and back into it |
+| 16 | Wrong password | **Shake means no.** | The field shakes side to side, plus red border and message |
+| 17 | Tab bar | **The pill slides.** | One active pill slides from the old tab to the new one |
+| 18 | Delete a row | **Close the gap smoothly.** | Row leaves, then the rows below slide up; nothing jumps |
+
+Part 3 shows the right and wrong version side by side but gives no exact
+timings; the numbers in rules 13-18 below are recommended values.
 
 ### 01 Button press: sink, then spring
 
@@ -179,7 +188,75 @@ Read only the file for the platform you are working on.
   overshoot); optional sound-wave arcs fade out beside the bell.
 - Play it once per new notification, never on a loop.
 
-## General principles behind all twelve
+### 13 Toggle: a spring, not a slide
+
+*It stretches, overshoots, then settles, like a real switch.*
+
+- The knob moves with a spring (slight overshoot past the end, then settles),
+  not a linear or plain ease slide. ~350-450 ms including the settle.
+- While it travels, the knob **stretches** in the direction of motion (about
+  1.3-1.4× wider in the middle of the move) and returns to a circle at rest.
+  On press-and-hold the knob can already widen a little.
+- The track colour cross-fades at the same time (~200 ms).
+- Use a real `<input type="checkbox" role="switch">` or `button[aria-checked]`.
+
+### 14 Like button: pop and burst
+
+*The pop and the burst tell you the tap landed.*
+
+- On like: the heart shrinks slightly on press (0.85), then **pops** past full
+  size (≈1.25) and springs back to 1.0 while it fills with colour (~400 ms).
+- At the same time a thin ring expands from the heart and fades, and 6-8 small
+  dots fly outward and fade (≈500-600 ms). This "burst" is the confirmation.
+- On unlike: no burst; just a small shrink and the outline returns.
+- Pairs with perceived-speed trick 01: show it instantly, then send the request.
+
+### 15 Menu: grow from the button
+
+*It grows out of the button you tapped.*
+
+- Set the menu's transform origin to the button that opened it (the corner or
+  edge nearest the button). Open: scale 0.85 → 1 plus fade in, ease-out
+  ~200 ms; items can cascade 20-30 ms apart. Close: shrink back into the same
+  point, slightly faster (~150 ms).
+- The trigger button can morph too (for example + rotates 45° into ×).
+- Never open a menu from the centre of the screen or from nowhere; spatial
+  origin tells the user what caused it and where it will go back to.
+
+### 16 Wrong password: shake means no
+
+*A shake means no before you read a word.*
+
+- On a failed submit, shake the field (or the whole form) horizontally like a
+  head saying no: about ±8 px, 3-4 decaying swings, ~400 ms.
+- Keep the other signals: red border, an error message in text linked with
+  `aria-describedby` and announced (`aria-live` / `role="alert"`), and focus
+  back in the field. The shake is extra meaning, not the only one.
+- Shake only on an explicit submit, never while typing. With reduced motion,
+  skip the shake and keep the colour and message.
+
+### 17 Tab bar: the pill slides
+
+*The pill slides, so your eye follows it.*
+
+- Use one shared highlight (pill or underline) that **moves** from the old tab
+  to the new one, rather than one tab turning off and another turning on.
+- Spring or ease-out, ~250-350 ms. The pill may stretch to cover both tabs
+  mid-way and then shrink onto the new tab.
+- The icon of the new tab can switch to its filled style as the pill arrives.
+
+### 18 Delete a row: close the gap smoothly
+
+*Nothing jumps, so you never lose your place.*
+
+- Two steps: first the row leaves (slides out to the side after a swipe, or
+  fades/shrinks, ~200 ms), then its height collapses to 0 and the rows below
+  slide up into the space (~250 ms, ease-out).
+- Never remove the row instantly so the rest of the list snaps up.
+- Offer Undo (a snackbar for a few seconds) and, if used, reverse the same
+  animation: open the gap, then bring the row back.
+
+## General principles behind all eighteen
 
 1. **Physics over timers.** Real objects overshoot and settle. Use springs for
    anything the user directly touches (press, release, drop, pull-back).
@@ -199,7 +276,7 @@ Read only the file for the platform you are working on.
 
 ## How to apply this skill
 
-1. Find which of the twelve moments exist in the screen you are working on
+1. Find which of the eighteen moments exist in the screen you are working on
    (buttons, lists, counters, cards, pull to refresh, success states).
 2. Open the reference file for the project's platform and apply the matching
    snippets. Reuse the project's existing animation library if it has one;
@@ -226,11 +303,18 @@ Read only the file for the platform you are working on.
 - [ ] Swipe cards follow the finger, tilt up to 12°, fling with release velocity or spring back
 - [ ] Card flips rotate 180° in 3D and lift 8% at mid-flip
 - [ ] Notification bell swings ±24° and settles in 760 ms, once
+- [ ] Toggles move with a spring and the knob stretches while moving
+- [ ] Like buttons pop and burst on like (not on unlike)
+- [ ] Menus and popovers grow out of the button that opened them and close back into it
+- [ ] Failed submits shake the field, with colour and an announced message too
+- [ ] Tab bars have one sliding pill/indicator, not separate on/off states
+- [ ] Deleted rows leave first, then the gap closes smoothly; Undo is offered
 - [ ] Only `transform`/`opacity` animated
 - [ ] `prefers-reduced-motion` handled
 
-Source: two short videos by @motion_ui_interface: "Why premium apps feel
+Source: three short videos by @motion_ui_interface: "Why premium apps feel
 smooth - 6 details in slow-mo" (rules 01-06) and "More smooth details, in
-slow-mo - part 2" (rules 07-12). The rules and their numbers come from the
+slow-mo - part 2" (rules 07-12), plus "One feels right. Can you tell? -
+which feels better" (rules 13-18). The rules and their numbers come from the
 videos; the code, curves, thresholds and formulas are implementation guidance
 added for this skill.

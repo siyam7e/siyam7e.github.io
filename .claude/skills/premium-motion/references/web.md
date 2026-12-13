@@ -1,6 +1,6 @@
 # Premium motion: plain CSS + JavaScript
 
-Rules 01-12, in order. No libraries. Works in current Chrome, Safari, Firefox and Edge.
+Rules 01-18, in order. No libraries. Works in current Chrome, Safari, Firefox and Edge.
 Everything moves with `transform` and `opacity` only.
 
 ## Shared tokens
@@ -611,6 +611,246 @@ function ring(bell, badge, count) {
 }
 ```
 
+## 13 Toggle: a spring, not a slide
+
+```html
+<button class="toggle" role="switch" aria-checked="false" aria-label="Notifications">
+  <span class="toggle-knob"></span>
+</button>
+```
+
+```css
+.toggle {
+  --w: 52px; --h: 32px; --pad: 3px; --k: calc(var(--h) - 2 * var(--pad));
+  width: var(--w); height: var(--h); padding: 0; border: 0; border-radius: 999px;
+  background: #334155; position: relative; transition: background-color 200ms;
+}
+.toggle[aria-checked="true"] { background: #38bdf8; }
+.toggle-knob {
+  position: absolute; top: var(--pad); left: var(--pad);
+  width: var(--k); height: var(--k); border-radius: 999px; background: #fff;
+}
+.toggle[aria-checked="true"] .toggle-knob { translate: calc(var(--w) - var(--k) - 2 * var(--pad)); }
+```
+
+```js
+document.querySelectorAll('.toggle').forEach((t) => {
+  t.addEventListener('click', () => {
+    const knob = t.querySelector('.toggle-knob');
+    const on = t.getAttribute('aria-checked') !== 'true';
+    const travel = t.clientWidth - knob.offsetWidth - 2 * knob.offsetLeft;
+    const [a, b] = on ? [0, travel] : [travel, 0];
+    t.setAttribute('aria-checked', String(on));        // final state (CSS translate)
+    knob.animate([                                      // stretch, overshoot, settle
+      { translate: `${a}px`, scale: '1 1', easing: 'ease-in' },
+      { translate: `${a + (b - a) * 0.45}px`, scale: '1.35 0.92', offset: 0.35, easing: 'ease-out' },
+      { translate: `${b + (b - a) * 0.08}px`, scale: '0.96 1.03', offset: 0.65, easing: 'ease-in-out' },
+      { translate: `${b}px`, scale: '1 1' },
+    ], { duration: 420 });                              // easing is set per segment
+  });
+});
+```
+
+## 14 Like button: pop and burst
+
+```html
+<button class="heart" aria-pressed="false" aria-label="Like">
+  <svg viewBox="0 0 24 24" width="32" height="32"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>
+</button>
+```
+
+```css
+.heart { position: relative; border: 0; background: none; color: #94a3b8; }
+.heart path { fill: none; stroke: currentColor; stroke-width: 2; transition: fill 150ms; }
+.heart[aria-pressed="true"] { color: #f43f5e; }
+.heart[aria-pressed="true"] path { fill: currentColor; }
+.heart.is-popping svg { animation: heart-pop 420ms var(--spring); }
+@keyframes heart-pop { 0% { scale: 0.85; } 45% { scale: 1.25; } 100% { scale: 1; } }
+.heart-ring, .heart-dot { position: absolute; left: 50%; top: 50%; pointer-events: none; border-radius: 50%; }
+.heart-ring { width: 32px; height: 32px; margin: -16px; border: 2px solid #f43f5e; }
+.heart-dot { width: 6px; height: 6px; margin: -3px; background: #f43f5e; }
+```
+
+```js
+document.querySelectorAll('.heart').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const liked = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', String(liked));
+    if (!liked) return;                                   // no burst on unlike
+    btn.classList.remove('is-popping'); void btn.offsetWidth; btn.classList.add('is-popping');
+
+    const ring = btn.appendChild(Object.assign(document.createElement('span'), { className: 'heart-ring' }));
+    ring.animate([{ scale: 0.4, opacity: 1 }, { scale: 1.8, opacity: 0 }],
+      { duration: 500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).finished.then(() => ring.remove());
+
+    for (let i = 0; i < 8; i++) {                         // 8 dots fly outward
+      const dot = btn.appendChild(Object.assign(document.createElement('span'), { className: 'heart-dot' }));
+      const angle = (i / 8) * 2 * Math.PI;
+      dot.animate([
+        { translate: '0 0', scale: 1, opacity: 1 },
+        { translate: `${Math.cos(angle) * 28}px ${Math.sin(angle) * 28}px`, scale: 0.3, opacity: 0 },
+      ], { duration: 550, delay: 60, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' })
+        .finished.then(() => dot.remove());
+    }
+  });
+});
+```
+
+## 15 Menu: grow from the button
+
+```html
+<button class="fab" aria-haspopup="menu" aria-expanded="false" aria-controls="m1">+</button>
+<div class="menu" id="m1" role="menu" hidden>
+  <button role="menuitem">Share</button><button role="menuitem">Edit</button><button role="menuitem">Delete</button>
+</div>
+```
+
+```css
+.menu { position: absolute; }
+.fab { transition: rotate 200ms var(--ease-out); }
+.fab[aria-expanded="true"] { rotate: 45deg; }        /* + turns into x */
+```
+
+```js
+function growMenu(button, menu) {
+  const open = async () => {
+    menu.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    // Origin = the button's centre, in the menu's own coordinates.
+    const m = menu.getBoundingClientRect(), b = button.getBoundingClientRect();
+    menu.style.transformOrigin = `${b.left + b.width / 2 - m.left}px ${b.top + b.height / 2 - m.top}px`;
+    menu.animate([{ scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1 }],
+      { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    [...menu.children].forEach((item, i) =>
+      item.animate([{ opacity: 0, translate: '0 4px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 180, delay: 40 + i * 25, fill: 'backwards', easing: 'ease-out' }));
+    menu.querySelector('[role="menuitem"]')?.focus();
+  };
+  const close = async () => {
+    button.setAttribute('aria-expanded', 'false');
+    await menu.animate([{ scale: 1, opacity: 1 }, { scale: 0.85, opacity: 0 }],
+      { duration: 150, easing: 'ease-in' }).finished;     // back into the button
+    menu.hidden = true;
+    button.focus();
+  };
+  button.addEventListener('click', () => (menu.hidden ? open() : close()));
+  menu.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+}
+```
+
+Place the menu near the button first (CSS anchor positioning or your own
+positioning code), then run `growMenu`.
+
+## 16 Wrong password: shake means no
+
+```html
+<label for="pw">Password</label>
+<input id="pw" type="password" aria-describedby="pw-error">
+<p id="pw-error" class="field-error" role="alert"></p>
+```
+
+```css
+.is-invalid { border-color: #f43f5e; }
+.shake { animation: shake 400ms ease-out; }
+@keyframes shake {                       /* like a head saying no, decaying */
+  15% { translate: -8px; } 30% { translate: 8px; } 45% { translate: -6px; }
+  60% { translate: 5px; } 75% { translate: -3px; } 90% { translate: 1px; } 100% { translate: 0; }
+}
+```
+
+```js
+function rejectField(input, message) {
+  input.classList.add('is-invalid');
+  input.setAttribute('aria-invalid', 'true');
+  document.getElementById(input.getAttribute('aria-describedby')).textContent = message;
+  input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
+  input.focus();
+  input.select?.();
+}
+// on a failed login: rejectField(pw, 'Wrong password')
+```
+
+## 17 Tab bar: the pill slides
+
+```html
+<nav class="tabs" role="tablist">
+  <span class="tab-pill" aria-hidden="true"></span>
+  <button role="tab" aria-selected="true">Home</button>
+  <button role="tab" aria-selected="false">Search</button>
+  <button role="tab" aria-selected="false">Likes</button>
+  <button role="tab" aria-selected="false">Profile</button>
+</nav>
+```
+
+```css
+.tabs { position: relative; display: flex; }
+.tabs [role="tab"] { position: relative; z-index: 1; flex: 1; background: none; border: 0; }
+.tab-pill { position: absolute; top: 0; bottom: 0; left: 0; width: 0;
+            border-radius: 999px; background: #38bdf8; }
+```
+
+```js
+function slidingTabs(nav) {
+  const pill = nav.querySelector('.tab-pill');
+  const tabs = [...nav.querySelectorAll('[role="tab"]')];
+  const place = (tab) => ({ x: tab.offsetLeft, w: tab.offsetWidth });
+  let current = tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
+  const set = ({ x, w }) => { pill.style.translate = `${x}px`; pill.style.width = `${w}px`; };
+  set(place(current));
+
+  tabs.forEach((tab) => tab.addEventListener('click', () => {
+    if (tab === current) return;
+    const a = place(current), b = place(tab);
+    current.setAttribute('aria-selected', 'false');
+    tab.setAttribute('aria-selected', 'true');
+    current = tab;
+    set(b);
+    // stretch across both tabs mid-way, then shrink onto the new one
+    const left = Math.min(a.x, b.x), right = Math.max(a.x + a.w, b.x + b.w);
+    pill.animate([
+      { translate: `${a.x}px`, width: `${a.w}px` },
+      { translate: `${b.x > a.x ? a.x : left}px`, width: `${(right - left) * 0.75}px`, offset: 0.4 },
+      { translate: `${b.x}px`, width: `${b.w}px` },
+    ], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  }));
+}
+```
+
+## 18 Delete a row: close the gap smoothly
+
+```css
+.row-leaving { pointer-events: none; }
+```
+
+```js
+async function deleteRow(row, { direction = -1 } = {}) {
+  row.classList.add('row-leaving');
+  // 1. the row leaves
+  await row.animate([{ translate: '0', opacity: 1 }, { translate: `${direction * 100}%`, opacity: 0 }],
+    { duration: 200, easing: 'ease-in', fill: 'forwards' }).finished;
+  // 2. the gap closes: rows below slide up smoothly
+  const h = row.getBoundingClientRect().height;
+  const cs = getComputedStyle(row);
+  await row.animate([
+    { height: `${h}px`, marginTop: cs.marginTop, marginBottom: cs.marginBottom, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom },
+    { height: '0px', marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px' },
+  ], { duration: 250, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }).finished;
+  const parent = row.parentNode, next = row.nextSibling;
+  row.remove();
+  return () => {                                  // undo: open the gap, bring it back
+    parent.insertBefore(row, next);
+    row.getAnimations().forEach((a) => a.cancel());
+    row.classList.remove('row-leaving');
+    row.animate([{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }],
+      { duration: 250, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  };
+}
+```
+
+Collapsing `height` is a layout animation, but it is a single short one and
+it is what moves the rows below without a jump. Rows need `overflow: hidden`
+(or `overflow: clip`) while collapsing.
+
 ## Reduced motion
 
 ```css
@@ -627,13 +867,17 @@ function ring(bell, badge, count) {
   .success.is-on { animation: none; }
   ::view-transition-group(*) { animation-duration: 0ms !important; }
   .cart.is-hit, .bell.is-ringing, .bell-badge.is-new { animation: none; }
+  .heart.is-popping svg, .shake { animation: none; }
+  .fab { transition: none; }
   .submit { transition-duration: 0ms; }
   .cascade > * { animation: rise 150ms linear both; animation-delay: 0ms; }
   @keyframes rise { from { opacity: 0; } }
 }
 /* In JS, skip flyToCart's flight and flipCard's rotation when
    matchMedia('(prefers-reduced-motion: reduce)').matches: just update the
-   badge, and cross-fade the faces instead. */
+   badge, and cross-fade the faces instead. The same check should skip the
+   toggle stretch, the like burst, the menu scale, the pill stretch and the
+   row slide-out (keep instant state changes and short fades). */
 ```
 
 The state change (pressed, new number, new order, expanded card, success)
