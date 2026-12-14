@@ -44,6 +44,11 @@ insert into profiles (user_id, member_id, display_name, username, role, active, 
  ('00000000-0000-0000-0000-00000000000f','M-06','ফাহিম','fahim','member',false,false),
  ('00000000-0000-0000-0000-000000000001','M-07','গণি','gani','member',true,true);
 insert into summary (key, value) values ('prev', 100000);
+insert into member_nid values ('M-03', '1990123456789');
+insert into special_contributions (member_id, year, month, amount) values ('M-03', 2026, 0, 2000);
+insert into journal (voucher, account, debit) values ('J1', '1100', 500);
+insert into login_history (user_id) values ('00000000-0000-0000-0000-00000000000b');
+insert into notifications (recipients, title) values ('{00000000-0000-0000-0000-00000000000c}', 'শুধু চন্দনের');
 
 -- ===================== ১. লগআউট অবস্থায় (anon) =====================
 set role anon;
@@ -58,8 +63,16 @@ reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 select t.eq('B সব সদস্যের নাম দেখেন', (select count(*) from members), 7);
-select t.eq('B শুধু নিজের ব্যক্তিগত তথ্য', (select count(*) from member_private), 1);
-select t.eq('B অন্যের বাবার নাম দেখেন না', (select count(*) from member_private where member_id = 'M-03'), 0);
+-- সিদ্ধান্ত ১৪-১২-২০২৬: আগের অ্যাপের মতো সবার তথ্য সবাই দেখেন, পুরো NID শুধু অ্যাডমিন
+select t.eq('B সবার ব্যক্তিগত তথ্য দেখেন', (select count(*) from member_private), 2);
+select t.eq('B অন্যের বাবার নাম দেখেন', (select count(*) from member_private where member_id = 'M-03'), 1);
+select t.eq('B পুরো NID দেখেন না', (select count(*) from member_nid), 0);
+select t.eq('B বিশেষ চাঁদা দেখেন', (select count(*) from special_contributions), 1);
+select t.eq('B হিসাব খাতা দেখেন না', (select count(*) from journal), 0);
+select t.eq('B লগইন ইতিহাস দেখেন না', (select count(*) from login_history), 0);
+select t.eq('B অন্যের নোটিফিকেশন দেখেন না', (select count(*) from notifications), 0);
+select t.must_fail('B বিশেষ চাঁদা লিখতে পারেন না', $q$insert into special_contributions (member_id, year, amount) values ('M-02',2026,500)$q$, 'permission denied');
+select t.must_fail('B খাতায় লিখতে পারেন না', $q$insert into journal (voucher, account, debit) values ('X','1100',1)$q$, 'permission denied');
 select t.eq('B শুধু নিজের প্রোফাইল', (select count(*) from profiles), 1);
 select t.eq('B লগ দেখেন না', (select count(*) from activity_log), 0);
 select t.eq('B rem_tpl দেখেন না', (select count(*) from settings where key = 'rem_tpl'), 0);
@@ -88,7 +101,7 @@ select t.must_fail('C অন্যেরটা বাতিল করতে প�
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000d', false);
 select t.eq('ক্যাশিয়ার সব পেমেন্ট দেখেন', (select count(*) from payments), 1);
 select t.eq('ক্যাশিয়ার মোবাইল তালিকা পান', (select count(*) from member_mobiles() where mobile is not null), 2);
-select t.eq('ক্যাশিয়ার অন্যের বাবার নাম দেখেন না', (select count(*) from member_private), 0);
+select t.eq('ক্যাশিয়ার সবার তথ্য দেখেন (সিদ্ধান্ত ১৪-১২)', (select count(*) from member_private), 2);
 select set_payment_status((select v from ids where k='p1'), 'approved');
 select t.eq('অনুমোদনে চাঁদা যোগ', (select amount from contributions where member_id='M-02' and year=2026 and month=0), 1000);
 select set_payment_status((select v from ids where k='p1'), 'rejected');
@@ -102,6 +115,9 @@ select t.must_fail('ক্যাশিয়ার মুছতে পারে�
 
 -- ===================== ৫. অ্যাডমিন =====================
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+select t.eq('A পুরো NID দেখেন', (select count(*) from member_nid), 1);
+select t.eq('A হিসাব খাতা দেখেন', (select count(*) from journal), 1);
+select t.eq('A লগইন ইতিহাস দেখেন', (select count(*) from login_history), 1);
 select delete_payment((select v from ids where k='p2'));
 select t.eq('মুছলে চাঁদা বিয়োগ', (select amount from contributions where member_id='M-02' and month=0), 1000);
 -- ক্যাশিয়ার প্যানেল বন্ধ
@@ -213,5 +229,8 @@ select t.eq('অন্য ডিভাইস লগআউট', (select srv_kill_
 reset role;
 select t.eq('authenticated-এর TRUNCATE নেই', (select count(*) from information_schema.role_table_grants
   where table_schema='public' and grantee in ('anon','authenticated') and privilege_type in ('TRUNCATE','TRIGGER','REFERENCES')), 0);
+
+-- প্রতিটি টেবিলে তালা (RLS) আছে কিনা: নতুন টেবিলে ভুলে গেলে এখানেই ধরা পড়বে
+select t.eq('RLS ছাড়া কোনো টেবিল নেই', (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity), 0);
 
 select 'সব পরীক্ষা পাস ✅' as result;

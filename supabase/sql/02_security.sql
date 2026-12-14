@@ -68,6 +68,25 @@ alter table public.votes          enable row level security;
 alter table public.push_devices   enable row level security;
 alter table public.push_prefs     enable row level security;
 alter table public.activity_log   enable row level security;
+-- সার্ভার 9.21-এর নতুন টেবিল
+alter table public.member_nid            enable row level security;
+alter table public.member_photos         enable row level security;
+alter table public.special_contributions enable row level security;
+alter table public.arrears               enable row level security;
+alter table public.fine_runs             enable row level security;
+alter table public.fine_wait             enable row level security;
+alter table public.receipts              enable row level security;
+alter table public.bank_deposits         enable row level security;
+alter table public.inv_values            enable row level security;
+alter table public.accounts              enable row level security;
+alter table public.journal               enable row level security;
+alter table public.transfers             enable row level security;
+alter table public.new_shares            enable row level security;
+alter table public.refunds               enable row level security;
+alter table public.notifications         enable row level security;
+alter table public.notification_state    enable row level security;
+alter table public.login_history         enable row level security;
+alter table public.suspensions           enable row level security;
 
 -- লগআউট অবস্থায় কোনো টেবিল ছোঁয়া যাবে না (RLS-এর ওপর দ্বিতীয় দেয়াল)
 revoke all on all tables in schema public from anon;
@@ -93,8 +112,12 @@ grant update (full_name, profession, join_date, monthly_note) on public.members 
 create policy members_info on public.members for update to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
-create policy mp_read on public.member_private for select to authenticated
-  using (member_id = public.my_member_id() or coalesce(public.my_role() = 'admin', false));
+-- আগের অ্যাপের মতো সব সক্রিয় সদস্য সবার তথ্য দেখেন (সিদ্ধান্ত ১৪-১২-২০২৬); পুরো NID আলাদা টেবিলে, শুধু অ্যাডমিন
+create policy mp_read on public.member_private for select to authenticated using (public.can_read());
+create policy nid_admin on public.member_nid for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+create policy photo_read on public.member_photos for select to authenticated using (public.can_read());
+revoke insert, update, delete on public.member_photos from authenticated;   -- photo_set() দিয়ে
 create policy mp_write on public.member_private for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
@@ -172,6 +195,37 @@ revoke insert, update on public.push_devices from authenticated;   -- যোগ 
 create policy push_pref_own on public.push_prefs for all to authenticated
   using (user_id = auth.uid() and public.can_read()) with check (user_id = auth.uid() and public.can_read());
 
+-- ---------- টাকার হিসাব (9.21): সবাই দেখেন, লেখা শুধু ফাংশন দিয়ে, যাতে হিসাব খাতা সবসময় মেলে ----------
+create policy spc_read  on public.special_contributions for select to authenticated using (public.can_read());
+create policy arr_read  on public.arrears        for select to authenticated using (public.can_read());
+create policy fr_read   on public.fine_runs      for select to authenticated using (public.can_read());
+create policy fw_read   on public.fine_wait      for select to authenticated using (public.can_read());
+create policy bd_read   on public.bank_deposits  for select to authenticated using (public.can_read());
+create policy iv_read   on public.inv_values     for select to authenticated using (public.can_read());
+create policy acc_read  on public.accounts       for select to authenticated using (public.can_read());
+create policy tr_read   on public.transfers      for select to authenticated using (public.can_read());
+create policy ns_read   on public.new_shares     for select to authenticated using (public.can_read());
+create policy ref_read  on public.refunds        for select to authenticated using (public.can_read());
+-- হিসাব খাতা: অ্যাডমিন ও ক্যাশিয়ার
+create policy jr_read   on public.journal        for select to authenticated using (coalesce(public.my_role() in ('admin','cashier'), false));
+-- রশিদ: নিজের, আর অ্যাডমিন-ক্যাশিয়ার
+create policy rc_read   on public.receipts       for select to authenticated
+  using (member_id = public.my_member_id() or coalesce(public.my_role() in ('admin','cashier'), false));
+revoke insert, update, delete on public.special_contributions, public.arrears, public.fine_runs, public.fine_wait,
+  public.bank_deposits, public.inv_values, public.accounts, public.journal, public.transfers, public.new_shares,
+  public.refunds, public.receipts from authenticated;
+
+-- ---------- নোটিফিকেশন: নিজের বার্তা; অ্যাডমিন সব ----------
+create policy nf_read on public.notifications for select to authenticated
+  using ((auth.uid() = any (recipients) and public.can_read()) or public.is_admin());
+create policy nfs_own on public.notification_state for select to authenticated using (user_id = auth.uid());
+revoke insert, update, delete on public.notifications, public.notification_state from authenticated;
+
+-- ---------- লগইন ইতিহাস, স্থগিত: শুধু অ্যাডমিন ----------
+create policy lh_admin  on public.login_history for select to authenticated using (coalesce(public.my_role() = 'admin', false));
+create policy sus_admin on public.suspensions   for select to authenticated using (coalesce(public.my_role() = 'admin', false));
+revoke insert, update, delete on public.login_history, public.suspensions from authenticated;
+
 -- ---------- কার্যক্রমের ইতিহাস: শুধু অ্যাডমিন পড়েন, কেউ লেখেন না ----------
 create policy log_read on public.activity_log for select to authenticated
   using (coalesce(public.my_role() = 'admin', false));
@@ -196,12 +250,12 @@ begin
     for k in select jsonb_object_keys(n) loop
       if n->k is distinct from o->k then
         -- ব্যক্তিগত তথ্যের মান লগে রাখা হয় না, শুধু কোন ঘর বদলেছে
-        parts := parts || (case when tg_table_name = 'member_private' then k
+        parts := parts || (case when tg_table_name in ('member_private','member_nid') then k
                                 else k || '=' || left(coalesce(n->>k, ''), 120) end);
       end if;
     end loop;
     det := det || ' ' || array_to_string(parts, ', ');
-  elsif tg_op = 'INSERT' and tg_table_name not in ('member_private') then
+  elsif tg_op = 'INSERT' and tg_table_name not in ('member_private','member_nid') then
     det := left(n::text, 400);
   end if;
   insert into public.activity_log (user_id, who, role, action, details)
@@ -214,7 +268,9 @@ do $$
 declare t text;
 begin
   foreach t in array array['members','member_private','profiles','settings','contributions','fines','payments',
-                           'summary','investments','notices','rules','images','ledger','polls','votes','reminders']
+                           'summary','investments','notices','rules','images','ledger','polls','votes','reminders',
+                           'member_nid','special_contributions','arrears','bank_deposits','transfers','new_shares',
+                           'refunds','suspensions']
   loop
     execute format('create trigger log_%1$s after insert or update or delete on public.%1$I
                     for each row execute function private.log_change()', t);

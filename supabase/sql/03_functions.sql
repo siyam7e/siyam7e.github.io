@@ -338,7 +338,7 @@ begin
   for m in select * from public.members where id = any(p_members) loop
     insert into public.fines (member_id, year, month, amount, status)
     values (m.id, y, p_month, round(m.shares * 200)::int, 'due')
-    on conflict (member_id, year, month) where closed_year is null and month is not null do nothing;
+    on conflict (member_id, year, month) where voided_at is null and month is not null do nothing;
     if found then added := added + 1; end if;
   end loop;
   return added;
