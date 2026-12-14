@@ -1,0 +1,217 @@
+-- =====================================================================
+-- UIF → Supabase, ধাপ ২খ: তালা (Row Level Security), কে কী দেখবে/লিখবে
+--
+-- মূল নিয়ম:
+--   • লগআউট অবস্থায় (anon) কেউ কিছুই দেখে না।
+--   • সবার দেখার জিনিস (চাঁদা, জরিমানা, সারাংশ, বিনিয়োগ, নোটিশ, নিয়ম, ছবি, খাতা, ভোটের প্রশ্ন)
+--     শুধু সক্রিয় সদস্যরা দেখবেন।
+--   • ব্যক্তিগত তথ্য, পেমেন্ট রিকোয়েস্ট, কে কাকে ভোট দিয়েছেন: শুধু নিজের, আর যার ভূমিকা অনুমতি দেয়।
+--   • সরল লেখার কাজ (নোটিশ, নিয়ম, বিনিয়োগ …) টেবিলে সরাসরি, ভূমিকা যাচাই করে।
+--   • জটিল কাজ (পেমেন্ট, ভোট, সদস্য, বছর শেষ) শুধু 03_functions.sql-এর ফাংশন দিয়ে।
+--   • অ্যাডমিনের দেওয়া অস্থায়ী পাসওয়ার্ডে ঢুকলে (must_change_pw) পড়া যায়, লেখা যায় না।
+-- =====================================================================
+
+-- ---------- সাহায্যকারী ফাংশন (security definer: profiles-এর তালা এড়িয়ে নিজের ভূমিকা পড়ে) ----------
+
+-- সক্রিয় ব্যবহারকারীর ভূমিকা; লগইন নেই বা বন্ধ হলে null
+create or replace function public.my_role() returns text
+language sql stable security definer set search_path = '' as $$
+  select p.role from public.profiles p where p.user_id = auth.uid() and p.active
+$$;
+
+-- লেখার অনুমতির জন্য ভূমিকা: অস্থায়ী পাসওয়ার্ড বদলানো না হলে null
+create or replace function public.my_role_act() returns text
+language sql stable security definer set search_path = '' as $$
+  select p.role from public.profiles p where p.user_id = auth.uid() and p.active and not p.must_change_pw
+$$;
+
+create or replace function public.my_member_id() returns text
+language sql stable security definer set search_path = '' as $$
+  select p.member_id from public.profiles p where p.user_id = auth.uid() and p.active
+$$;
+
+create or replace function public.can_read() returns boolean
+language sql stable as $$ select public.my_role() is not null $$;
+
+create or replace function public.is_admin() returns boolean
+language sql stable as $$ select coalesce(public.my_role_act() = 'admin', false) $$;
+
+create or replace function public.is_admin_or_mod() returns boolean
+language sql stable as $$ select coalesce(public.my_role_act() in ('admin','moderator'), false) $$;
+
+create or replace function public.cash_on() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select value = 'true' from public.settings where key = 'cash_on'), true)
+$$;
+
+-- টাকা যাচাই করতে পারেন: অ্যাডমিন, অথবা ক্যাশিয়ার (ক্যাশিয়ার প্যানেল চালু থাকলে)
+create or replace function public.is_staff() returns boolean
+language sql stable as $$
+  select coalesce(public.my_role_act() = 'admin' or (public.my_role_act() = 'cashier' and public.cash_on()), false)
+$$;
+
+-- ---------- সব টেবিলে তালা ----------
+alter table public.members        enable row level security;
+alter table public.member_private enable row level security;
+alter table public.profiles       enable row level security;
+alter table public.settings       enable row level security;
+alter table public.contributions  enable row level security;
+alter table public.fines          enable row level security;
+alter table public.payments       enable row level security;
+alter table public.reminders      enable row level security;
+alter table public.summary        enable row level security;
+alter table public.investments    enable row level security;
+alter table public.notices        enable row level security;
+alter table public.rules          enable row level security;
+alter table public.images         enable row level security;
+alter table public.ledger         enable row level security;
+alter table public.polls          enable row level security;
+alter table public.votes          enable row level security;
+alter table public.push_devices   enable row level security;
+alter table public.push_prefs     enable row level security;
+alter table public.activity_log   enable row level security;
+
+-- লগআউট অবস্থায় কোনো টেবিল ছোঁয়া যাবে না (RLS-এর ওপর দ্বিতীয় দেয়াল)
+revoke all on all tables in schema public from anon;
+
+-- ---------- সদস্য ----------
+create policy members_read on public.members for select to authenticated using (public.can_read());
+-- নাম, নাম সংখ্যা, সক্রিয়তা বদলায় শুধু ফাংশন; অ্যাডমিন/মডারেটর সরাসরি শুধু সবার-দেখার তথ্যের কলাম বদলাতে পারেন
+revoke insert, update, delete on public.members from authenticated;
+grant update (full_name, profession, join_date, monthly_note) on public.members to authenticated;
+create policy members_info on public.members for update to authenticated
+  using (public.is_admin_or_mod()) with check (public.is_admin_or_mod());
+
+create policy mp_read on public.member_private for select to authenticated
+  using (member_id = public.my_member_id() or coalesce(public.my_role() in ('admin','moderator'), false));
+create policy mp_write on public.member_private for all to authenticated
+  using (public.is_admin_or_mod()) with check (public.is_admin_or_mod());
+
+-- ---------- ব্যবহারকারী ----------
+-- নিজের সারি, আর অ্যাডমিন সবার। লেখা শুধু ফাংশন / Edge Function দিয়ে।
+create policy profiles_read on public.profiles for select to authenticated
+  using (user_id = auth.uid() or coalesce(public.my_role() = 'admin', false));
+revoke insert, update, delete on public.profiles from authenticated;
+
+-- ---------- সেটিং ----------
+create policy settings_read on public.settings for select to authenticated
+  using ((is_public and public.can_read()) or coalesce(public.my_role() in ('admin','cashier'), false));
+-- বছর বদলায় শুধু year_close; টাকা পাঠানোর নাম্বার set_pay_info দিয়ে
+create policy settings_write on public.settings for update to authenticated
+  using (public.is_admin() and key not in ('year','pay_num','pay_type','pay_wa'))
+  with check (public.is_admin() and key not in ('year','pay_num','pay_type','pay_wa'));
+revoke insert, delete on public.settings from authenticated;
+revoke update on public.settings from authenticated;
+grant update (value) on public.settings to authenticated;
+
+-- ---------- চাঁদা, জরিমানা, সারাংশ, বিনিয়োগ, নিয়ম, খাতা: সবাই দেখেন, অ্যাডমিন লেখেন ----------
+create policy contrib_read  on public.contributions for select to authenticated using (public.can_read());
+create policy contrib_write on public.contributions for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create policy fines_read  on public.fines for select to authenticated using (public.can_read());
+create policy fines_write on public.fines for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create policy summary_read  on public.summary for select to authenticated using (public.can_read());
+create policy summary_write on public.summary for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create policy inv_read  on public.investments for select to authenticated using (public.can_read());
+create policy inv_write on public.investments for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create policy rules_read  on public.rules for select to authenticated using (public.can_read());
+create policy rules_write on public.rules for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create policy ledger_read  on public.ledger for select to authenticated using (public.can_read());
+create policy ledger_write on public.ledger for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- ---------- নোটিশ, ছবি: সবাই দেখেন, অ্যাডমিন ও মডারেটর লেখেন ----------
+create policy notices_read  on public.notices for select to authenticated using (public.can_read());
+create policy notices_write on public.notices for all to authenticated using (public.is_admin_or_mod()) with check (public.is_admin_or_mod());
+
+create policy images_read  on public.images for select to authenticated using (public.can_read());
+create policy images_write on public.images for all to authenticated using (public.is_admin_or_mod()) with check (public.is_admin_or_mod());
+
+-- ---------- টাকা জমার রিকোয়েস্ট: নিজের, আর অ্যাডমিন ও ক্যাশিয়ার সবার ----------
+create policy pay_read on public.payments for select to authenticated
+  using (member_id = public.my_member_id() or coalesce(public.my_role() in ('admin','cashier'), false));
+revoke insert, update, delete on public.payments from authenticated;
+
+create policy rem_read on public.reminders for select to authenticated
+  using (coalesce(public.my_role() in ('admin','cashier'), false));
+revoke insert, update, delete on public.reminders from authenticated;
+
+-- ---------- ভোট ----------
+create policy polls_read on public.polls for select to authenticated using (public.can_read());
+create policy polls_add  on public.polls for insert to authenticated with check (public.is_admin_or_mod());
+create policy polls_del  on public.polls for delete to authenticated using (public.is_admin_or_mod());
+-- সরাসরি শুধু খোলা/বন্ধ; প্রশ্ন ও অপশন বদলায় poll_edit (ভোট ঠিক জায়গায় রাখতে)
+revoke update on public.polls from authenticated;
+grant update (is_open) on public.polls to authenticated;
+create policy polls_open on public.polls for update to authenticated
+  using (public.is_admin_or_mod()) with check (public.is_admin_or_mod());
+
+-- কে কাকে ভোট দিয়েছেন: নিজেরটা, আর অ্যাডমিন ও মডারেটর সবার। মোট সংখ্যা poll_counts() দিয়ে সবাই।
+create policy votes_read on public.votes for select to authenticated
+  using (user_id = auth.uid() or coalesce(public.my_role() in ('admin','moderator'), false));
+revoke insert, update, delete on public.votes from authenticated;
+
+-- ---------- পুশ: শুধু নিজের ডিভাইস ও পছন্দ ----------
+create policy push_dev_own on public.push_devices for select to authenticated using (user_id = auth.uid() and public.can_read());
+create policy push_dev_del on public.push_devices for delete to authenticated using (user_id = auth.uid());
+revoke insert, update on public.push_devices from authenticated;   -- যোগ হয় push_register() দিয়ে
+
+create policy push_pref_own on public.push_prefs for all to authenticated
+  using (user_id = auth.uid() and public.can_read()) with check (user_id = auth.uid() and public.can_read());
+
+-- ---------- কার্যক্রমের ইতিহাস: শুধু অ্যাডমিন ও মডারেটর পড়েন, কেউ লেখেন না ----------
+create policy log_read on public.activity_log for select to authenticated
+  using (coalesce(public.my_role() in ('admin','moderator'), false));
+revoke insert, update, delete on public.activity_log from authenticated;
+
+-- ---------- কার্যক্রমের ইতিহাস স্বয়ংক্রিয়ভাবে লেখা ----------
+create or replace function private.log_change() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  o jsonb := case when tg_op in ('UPDATE','DELETE') then to_jsonb(old) end;
+  n jsonb := case when tg_op in ('INSERT','UPDATE') then to_jsonb(new) end;
+  r jsonb := coalesce(n, o);
+  who text; rl text; det text; k text; parts text[] := '{}';
+begin
+  -- ইমপোর্টের সময় service role চাইলে লগ বন্ধ রাখতে পারে
+  if current_setting('uif.skip_log', true) = 'on' and current_user in ('postgres','service_role') then
+    return null;
+  end if;
+  select p.display_name, p.role into who, rl from public.profiles p where p.user_id = auth.uid();
+  det := coalesce(r->>'id', r->>'member_id', r->>'key', r->>'user_id', r->>'poll_id', '');
+  if tg_op = 'UPDATE' then
+    for k in select jsonb_object_keys(n) loop
+      if n->k is distinct from o->k then
+        -- ব্যক্তিগত তথ্যের মান লগে রাখা হয় না, শুধু কোন ঘর বদলেছে
+        parts := parts || (case when tg_table_name = 'member_private' then k
+                                else k || '=' || left(coalesce(n->>k, ''), 120) end);
+      end if;
+    end loop;
+    det := det || ' ' || array_to_string(parts, ', ');
+  elsif tg_op = 'INSERT' and tg_table_name not in ('member_private') then
+    det := left(n::text, 400);
+  end if;
+  insert into public.activity_log (user_id, who, role, action, details)
+  values (auth.uid(), coalesce(who, 'সিস্টেম'), coalesce(rl, 'system'),
+          tg_table_name || '.' || lower(tg_op), left(det, 500));
+  return null;
+end $$;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['members','member_private','profiles','settings','contributions','fines','payments',
+                           'summary','investments','notices','rules','images','ledger','polls','votes','reminders']
+  loop
+    execute format('create trigger log_%1$s after insert or update or delete on public.%1$I
+                    for each row execute function private.log_change()', t);
+  end loop;
+end $$;
+
+-- profiles.last_seen প্রতি মিনিটে বদলায়: সেটা লগে না রাখা
+drop trigger if exists log_profiles on public.profiles;
+create trigger log_profiles after insert or delete or update of role, active, member_id, username, display_name, must_change_pw
+  on public.profiles for each row execute function private.log_change();
