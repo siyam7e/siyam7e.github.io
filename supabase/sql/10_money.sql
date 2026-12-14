@@ -411,7 +411,7 @@ begin
     it := it || jsonb_build_object('kind','contribution','year',y,'month',m,'amount',lft);
     if m < lst or ny > y or private.clock() > private.fn_dl(y, m) then trig := true; end if;
   end loop;
-  for r in select f.* from public.fines f where f.member_id = p_member and f.status = 'due' and f.voided_at is null and f.amount > 0
+  for r in select f.* from public.fines f where f.member_id = p_member and f.status = 'due' and f.voided_at is null and f.closed_year is null and f.amount > 0
             and not exists (select 1 from public.payments p where p.fine_id = f.id and p.status = 'pending')
             order by f.year, f.month nulls first, f.created_at loop
     it := it || jsonb_build_object('kind','fine','fine_id',r.id,'year',r.year,'month',r.month,'amount',r.amount); trig := true;
@@ -455,7 +455,7 @@ create or replace function private.check_fine(p_fine text, p_member text, p_amt 
 returns void language plpgsql stable security definer set search_path = '' as $$
 declare f record;
 begin
-  select * into f from public.fines where id = p_fine and member_id = p_member and voided_at is null and status <> 'paid';
+  select * into f from public.fines where id = p_fine and member_id = p_member and voided_at is null and closed_year is null and status <> 'paid';
   if not found then perform private.fail('বাকি জরিমানা পাওয়া যায়নি'); end if;
   if p_amt < f.amount then perform private.fail('জরিমানার পুরো টাকা (' || f.amount || ' ৳) না পাঠালে জরিমানা জমা হবে না'); end if;
   if p_exact and p_amt <> f.amount then perform private.fail('জরিমানার টাকা ঠিক ' || f.amount || ' ৳ — কম বা বেশি দেওয়া যাবে না।'); end if;

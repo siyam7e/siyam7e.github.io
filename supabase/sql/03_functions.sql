@@ -227,25 +227,7 @@ begin
    where id = p_id;
 end $$;
 
--- ---------- নতুন বছর শুরু ----------
-create or replace function public.year_close(p_confirm_year int) returns jsonb
-language plpgsql security definer set search_path = '' as $$
-declare a public.profiles := private.actor(); y int; c bigint; fp bigint;
-begin
-  if a.role <> 'admin' then perform private.fail('admin_only'); end if;
-  select value::int into y from public.settings where key = 'year' for update;
-  if p_confirm_year is distinct from y then perform private.fail('নিশ্চিত করতে সঠিক বছর লিখুন'); end if;
-  if exists (select 1 from public.payments where status = 'pending') then
-    perform private.fail('আগে সব পেন্ডিং টাকার রিকোয়েস্ট যাচাই করুন');
-  end if;
-  select coalesce(sum(amount), 0) into c from public.contributions where year = y;
-  select coalesce(sum(amount), 0) into fp from public.fines where status = 'paid' and closed_year is null;
-  insert into public.summary (key, value) values ('prev', c + fp)
-  on conflict (key) do update set value = public.summary.value + excluded.value;
-  update public.fines set closed_year = y where status = 'paid' and closed_year is null;
-  update public.settings set value = (y + 1)::text where key = 'year';
-  return jsonb_build_object('year', y, 'added', c + fp);
-end $$;
+-- বছর শেষ: 14_year_close.sql
 
 -- ---------- পুশ ডিভাইস নিবন্ধন (একই ফোনে অন্য কেউ লগইন করলে টোকেন তাঁর হয়ে যায়) ----------
 create or replace function public.push_register(p_token text) returns void
@@ -282,5 +264,5 @@ grant execute on function
   public.member_mobiles(), public.member_add(text, numeric), public.member_update(text, text, numeric),
   public.member_set_active(text, boolean), public.set_role(uuid, text), public.user_set_active(uuid, boolean),
   public.poll_edit(text, text, text[], int, date, text, int[]),
-  public.year_close(int), public.push_register(text), public.push_stats()
+  public.push_register(text), public.push_stats()
 to authenticated;

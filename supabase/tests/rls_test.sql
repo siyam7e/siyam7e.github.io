@@ -216,11 +216,13 @@ select t.must_fail('পেন্ডিং থাকলে বছর শেষ �
 select set_payment_status((select v from ids where k='p4'), 'approved');
 select t.must_fail('ভুল বছর লিখলে নয়', $q$select year_close(2025)$q$, 'সঠিক বছর');
 select year_close(2026);
--- prev = ১,০০,০০০ + চাঁদা (১০০০ + ১০০০) + পরিশোধিত জরিমানা ২০০
-select t.eq('সারাংশে আগের বছর যোগ', (select value::bigint from summary where key='prev'), 102200);
+-- prev = ১,০০,০০০ + চাঁদা (১০০০ + ১০০০) + বিশেষ চাঁদা ২০০০ + পরিশোধিত জরিমানা ২০০ (৯.২১-এর মতো বিশেষ চাঁদাও যোগ হয়)
+select t.eq('সারাংশে আগের বছর যোগ', (select value::bigint from summary where key='prev'), 104200);
 select t.eq('নতুন বছর ২০২৭', (select value::bigint from settings where key='year'), 2027);
-select t.eq('পরিশোধিত জরিমানা আর্কাইভে', (select count(*) from fines where closed_year=2026), 1);
-select t.eq('বাকি জরিমানা চলতি তালিকায়', (select count(*) from fines where closed_year is null), 1);
+select t.eq('পরিশোধিত জরিমানা আর্কাইভে', (select count(*) from fines where closed_year=2026 and status='paid'), 1);
+select t.eq('মোট আর্কাইভ জরিমানা (পরিশোধিত + নিষ্ক্রিয়ের বাকি)', (select count(*) from fines where closed_year=2026), 2);
+-- M-03 নিষ্ক্রিয়, তাই তাঁর বাকি জরিমানাও আর্কাইভে যায় (৯.২১-এর মতো)
+select t.eq('নিষ্ক্রিয় সদস্যের বাকি জরিমানাও আর্কাইভে', (select count(*) from fines where closed_year is null), 0);
 select t.eq('২০২৬-এর চাঁদা আর্কাইভে রয়ে গেছে', (select count(*) from contributions where year=2026), 2);
 
 -- ===================== ১১. service role লগইন-গেট =====================

@@ -122,7 +122,7 @@ begin
     pre := pre || to_jsonb(j); prea := prea || to_jsonb(round(k * per)::int); pret := pret + round(k * per);
   end loop;
   -- দাতার বাকি জরিমানা বাকি নামের অনুপাতে (সব নাম দিলে সব মাফ)
-  for r in select id, amount, month from public.fines where member_id = p_from and status = 'due' and voided_at is null and amount > 0 order by created_at loop
+  for r in select id, amount, month from public.fines where member_id = p_from and status = 'due' and voided_at is null and closed_year is null and amount > 0 order by created_at loop
     n := case when is_full then 0 else round(r.amount * lft / s) end;
     fl := fl || jsonb_build_object('id', r.id, 'o', r.amount, 'n', n); fo := fo + r.amount; fn := fn + n;
   end loop;
