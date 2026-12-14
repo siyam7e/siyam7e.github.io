@@ -29,6 +29,7 @@ Several design skills overlap. Pick by the job, and use more than one when the j
 | Modern HTML/CSS/JS without a framework (dialogs, popovers, forms, security) | `modern-web-guidance` |
 | Bugs and "is it really done?" | `systematic-debugging`, `verification-before-completion` |
 | Member journey: stages, pain points, opportunities | `customer-journey-map` |
+| Security before launch: per-user data, secret keys, ownership checks, login limits, tokens; moving to Supabase | `app-security-basics` |
 
 The UIF app is plain HTML/CSS/JS (no React or Tailwind) with a Google Apps Script backend, in Bengali, also shipped as an Android APK. Prefer framework-free answers.
 
