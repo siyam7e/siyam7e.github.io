@@ -44,6 +44,9 @@ insert into profiles (user_id, member_id, display_name, username, role, active, 
  ('00000000-0000-0000-0000-00000000000f','M-06','ফাহিম','fahim','member',false,false),
  ('00000000-0000-0000-0000-000000000001','M-07','গণি','gani','member',true,true);
 insert into summary (key, value) values ('prev', 100000);
+-- এই ফাইল শুধু অনুমতি দেখে: সময় ২ জানুয়ারি ২০২৬ (শেষ সময়ের আগে), মাসিক বিশেষ চাঁদা বন্ধ। টাকার নিয়মের পরীক্ষা money_test.sql-এ
+select set_config('uif.now', '2026-01-02 12:00+03', false);
+update settings set value = '[]' where key = 'spr';
 insert into member_nid values ('M-03', '1990123456789');
 insert into special_contributions (member_id, year, month, amount) values ('M-03', 2026, 0, 2000);
 insert into journal (voucher, account, debit) values ('J1', '1100', 500);
@@ -78,7 +81,7 @@ select t.eq('B লগ দেখেন না', (select count(*) from activity_lo
 select t.eq('B rem_tpl দেখেন না', (select count(*) from settings where key = 'rem_tpl'), 0);
 select t.eq('B মোবাইল তালিকা পান না', (select count(*) from member_mobiles()), 0);
 select t.eq('B অনলাইন তালিকা পান', (select count(*) from roster()), 6);
-select t.must_fail('B চাঁদা লিখতে পারেন না', $q$insert into contributions values ('M-02',2026,0,1000)$q$, 'row-level security');
+select t.must_fail('B চাঁদা লিখতে পারেন না', $q$insert into contributions values ('M-02',2026,0,1000)$q$, 'permission denied');
 select t.must_fail('B নাম বদলাতে পারেন না', $q$update members set name='x' where id='M-02'$q$, 'permission denied');
 update summary set value = 1;   -- RLS: কোনো ভুল দেখায় না, শুধু ০ সারি বদলায়
 select t.eq('B-এর সারাংশ আপডেট কোনো সারি ছোঁয় না', (select count(*) from summary where value = 1), 0);
@@ -88,7 +91,7 @@ select t.must_fail('B নিজে টাকা যাচাই করতে প
 select t.must_fail('শেষ ৪ সংখ্যা ছাড়া', $q$select submit_payment('contribution',0,null,1000,'01-01-2026','বিকাশ','12')$q$, 'শেষ ৪');
 create temp table ids (k text primary key, v text);
 grant all on ids to authenticated;
-insert into ids values ('p1', submit_payment('contribution', 0, null, 1000, '02-01-2026', 'বিকাশ', '1234'));
+insert into ids values ('p1', submit_payment('contribution', 0, null, 1000, '02-01-2026', 'বিকাশ', '1234')->>'id');
 select t.eq('B নিজের রিকোয়েস্ট দেখেন', (select count(*) from payments), 1);
 select t.must_fail('B নিজে অনুমোদন দিতে পারেন না', $q$select set_payment_status((select v from ids where k='p1'),'approved')$q$, 'শুধু ক্যাশিয়ার');
 
@@ -104,28 +107,34 @@ select t.eq('ক্যাশিয়ার মোবাইল তালিক�
 select t.eq('ক্যাশিয়ার সবার তথ্য দেখেন (সিদ্ধান্ত ১৪-১২)', (select count(*) from member_private), 2);
 select set_payment_status((select v from ids where k='p1'), 'approved');
 select t.eq('অনুমোদনে চাঁদা যোগ', (select amount from contributions where member_id='M-02' and year=2026 and month=0), 1000);
-select set_payment_status((select v from ids where k='p1'), 'rejected');
-select t.eq('সিদ্ধান্ত বদলালে চাঁদা বিয়োগ', (select count(*) from contributions where member_id='M-02'), 0);
-select set_payment_status((select v from ids where k='p1'), 'approved');
-insert into ids values ('p2', cash_payment('M-02', 'contribution', 0, null, 500, ''));
-select t.eq('ক্যাশ জমা যোগ হয়', (select amount from contributions where member_id='M-02' and month=0), 1500);
+select t.must_fail('ক্যাশিয়ার একবারই সিদ্ধান্ত দেন', $q$select set_payment_status((select v from ids where k='p1'),'rejected')$q$, 'আগেই দেওয়া');
+insert into ids values ('p2', cash_payment('M-02', 'contribution', 2, null, 1000, '')->>'id');
+select t.eq('ক্যাশ জমা যোগ হয়', (select amount from contributions where member_id='M-02' and month=2), 1000);
 select set_pay_info('01712345678', 'bk', '01812345678');
 select t.eq('WhatsApp নাম্বার ঠিক রূপে', (select count(*) from settings where key='pay_wa' and value='+8801812345678'), 1);
-select t.must_fail('ক্যাশিয়ার মুছতে পারেন না', $q$select delete_payment((select v from ids where k='p2'))$q$, 'শুধু অ্যাডমিন');
+select t.must_fail('ক্যাশিয়ার মুছতে পারেন না', $q$select delete_payment((select v from ids where k='p2'), 'ভুল এন্ট্রি')$q$, 'admin_only');
 
 -- ===================== ৫. অ্যাডমিন =====================
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
 select t.eq('A পুরো NID দেখেন', (select count(*) from member_nid), 1);
 select t.eq('A হিসাব খাতা দেখেন', (select count(*) from journal), 1);
 select t.eq('A লগইন ইতিহাস দেখেন', (select count(*) from login_history), 1);
-select delete_payment((select v from ids where k='p2'));
-select t.eq('মুছলে চাঁদা বিয়োগ', (select amount from contributions where member_id='M-02' and month=0), 1000);
+select set_payment_status((select v from ids where k='p1'), 'rejected');
+select t.eq('অ্যাডমিন সিদ্ধান্ত বদলালে চাঁদা বিয়োগ', (select count(*) from contributions where member_id='M-02' and month=0), 0);
+select set_payment_status((select v from ids where k='p1'), 'approved');
+select t.eq('আবার জমা হয়েছে', (select amount from contributions where member_id='M-02' and month=0), 1000);
+select t.must_fail('কারণ ছাড়া বাতিল নয়', $q$select delete_payment((select v from ids where k='p2'), '')$q$, 'কারণ লিখুন');
+select delete_payment((select v from ids where k='p2'), 'ভুল এন্ট্রি');
+select t.eq('বাতিলে চাঁদা বিয়োগ', (select count(*) from contributions where member_id='M-02' and month=2), 0);
 -- ক্যাশিয়ার প্যানেল বন্ধ
 update settings set value = 'false' where key = 'cash_on';
 update settings set value = '2030' where key = 'year';   -- RLS: ০ সারি বদলায়
 select t.eq('বছর বদলায়নি', (select value::bigint from settings where key='year'), 2026);
 -- জরিমানা
+select t.must_fail('অ্যাডমিনও সরাসরি জরিমানা লেখেন না', $q$insert into fines (member_id, year, month, amount) values ('M-02', 2026, 1, 200)$q$, 'permission denied');
+reset role;
 insert into fines (id, member_id, year, month, amount) values ('F1', 'M-02', 2026, 1, 200);
+set role authenticated;
 select t.eq('একই মাসে দ্বিতীয় জরিমানা হয় না', fine_auto(1, array['M-02','M-03']), 1);
 select t.eq('চন্দনের জরিমানা নাম × ২০০', (select amount from fines where member_id='M-03' and month=1), 400);
 select t.eq('লগ লেখা হচ্ছে, অ্যাডমিন দেখেন', ((select count(*) from activity_log where action like 'payments.%') > 0)::int, 1);
@@ -139,9 +148,10 @@ set role authenticated;
 
 -- ===================== ৬. জরিমানা পরিশোধ =====================
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
-select t.must_fail('কম টাকায় জরিমানা নয়', $q$select submit_payment('fine',null,'F1',100,'03-02-2026','নগদ','4321')$q$, 'পুরো টাকা');
-select t.must_fail('অন্যের জরিমানা নয়', $q$select submit_payment('fine',null,(select id from fines where member_id='M-03'),400,'03-02-2026','নগদ','4321')$q$, 'পাওয়া যায়নি');
-insert into ids values ('p3', submit_payment('fine', null, 'F1', 200, '03-02-2026', 'নগদ', '4321'));
+-- বাকি জরিমানা থাকলে সব একসাথে, ঠিক মোট টাকা
+select t.must_fail('বকেয়া থাকলে আলাদা নয়', $q$select submit_payment('fine',null,'F1',200,'03-02-2026','নগদ','4321')$q$, 'একসাথে');
+select t.must_fail('কম টাকায় নয়', $q$select submit_payment('all',null,null,100,'03-02-2026','নগদ','4321')$q$, 'ঠিক 200');
+insert into ids values ('p3', submit_payment('all', null, null, 200, '03-02-2026', 'নগদ', '4321')->>'id');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000d', false);
 select set_payment_status((select v from ids where k='p3'), 'approved');
 select t.eq('জরিমানা পরিশোধিত', (select count(*) from fines where id='F1' and status='paid'), 1);
@@ -200,7 +210,7 @@ select t.eq('সদস্য নিষ্ক্রিয় হলে লগই�
 
 -- ===================== ১০. বছর শেষ =====================
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
-insert into ids values ('p4', submit_payment('contribution', 1, null, 1000, '02-02-2026', 'বিকাশ', '1234'));
+insert into ids values ('p4', submit_payment('contribution', 1, null, 1000, '02-02-2026', 'বিকাশ', '1234')->>'id');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
 select t.must_fail('পেন্ডিং থাকলে বছর শেষ নয়', $q$select year_close(2026)$q$, 'পেন্ডিং');
 select set_payment_status((select v from ids where k='p4'), 'approved');

@@ -25,6 +25,12 @@ begin
   return private.bn(case when n < 0 then '-' else '' end || s) || ' ৳';
 end $$;
 
+-- এখনকার সময়। শুধু স্থানীয় পরীক্ষায় (সরাসরি ডাটাবেস সংযোগে) uif.now দিয়ে সময় বসানো যায়;
+-- অ্যাপ (PostgREST, session_user = authenticator) থেকে কখনো নয়
+create or replace function private.clock() returns timestamptz language sql stable set search_path = '' as $$
+  select case when session_user not in ('authenticator', 'supabase_admin') and nullif(current_setting('uif.now', true), '') is not null
+              then current_setting('uif.now', true)::timestamptz else now() end $$;
+
 create or replace function private.setting(k text) returns text language sql stable security definer set search_path = '' as $$
   select value from public.settings where key = k $$;
 
@@ -336,7 +342,7 @@ end $$;
 -- প্রতি ঘণ্টার কাজ: ৬ তারিখ (সৌদি) থেকে মাসের স্বয়ংক্রিয় জরিমানা, মাসে একবার
 create or replace function private.fine_auto_run() returns int
 language plpgsql security definer set search_path = '' as $$
-declare t timestamp := now() at time zone 'Asia/Riyadh'; y int := extract(year from t); mo int := extract(month from t) - 1;
+declare t timestamp := private.clock() at time zone 'Asia/Riyadh'; y int := extract(year from t); mo int := extract(month from t) - 1;
         d int := extract(day from t); c record; famt int; why text; n int := 0; outs text[] := '{}'; waits text[] := '{}';
 begin
   if not exists (select 1 from public.fine_runs) then           -- প্রথমবার চালু হওয়ার মাস বাদ
@@ -345,7 +351,7 @@ begin
   end if;
   perform private.fn_wait_run();
   if d < 6 or y <> private.cur_year() or exists (select 1 from public.fine_runs where year = y and month = mo) then return 0; end if;
-  if now() <= private.fn_dl(y, mo) then return 0; end if;
+  if private.clock() <= private.fn_dl(y, mo) then return 0; end if;
   for c in select id, name from public.members where active order by id loop
     if private.fine_exists(c.id, y, mo) or private.fine_blocked(c.id, y, mo) then continue; end if;
     famt := private.fine_calc(c.id, mo); if famt <= 0 then continue; end if;
@@ -386,7 +392,7 @@ end $$;
 -- প্রতিটি ভাগ: {kind, month, fine_id, arrears_id, year, amount}
 create or replace function private.pk_calc(p_member text) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
-declare y int := private.cur_year(); sa timestamp := now() at time zone 'Asia/Riyadh';
+declare y int := private.cur_year(); sa timestamp := private.clock() at time zone 'Asia/Riyadh';
         ny int := extract(year from sa); nm int := extract(month from sa) - 1; lst int; it jsonb := '[]'; trig boolean := false;
         r record; d private.due; pc int; lft int;
 begin
@@ -403,7 +409,7 @@ begin
      where member_id = p_member and kind = 'contribution' and year = y and month = m and status = 'pending';
     lft := greatest(0, d.exp - d.paid - pc); if lft <= 0 then continue; end if;
     it := it || jsonb_build_object('kind','contribution','year',y,'month',m,'amount',lft);
-    if m < lst or ny > y or now() > private.fn_dl(y, m) then trig := true; end if;
+    if m < lst or ny > y or private.clock() > private.fn_dl(y, m) then trig := true; end if;
   end loop;
   for r in select f.* from public.fines f where f.member_id = p_member and f.status = 'due' and f.voided_at is null and f.amount > 0
             and not exists (select 1 from public.payments p where p.fine_id = f.id and p.status = 'pending')
@@ -569,7 +575,7 @@ begin
             where not exists (select 1 from public.payments p where p.id = rc.payment_id and p.status = 'cancelled')
               and not exists (select 1 from public.bank_deposits b where b.id = rc.payment_id and b.voided_at is not null) loop
     if r.sha256 = p_sha then perform private.fail('এই ছবি আগেই ব্যবহার হয়েছে — নতুন ছবি দিন'); end if;
-    if p_dhash ~ '^[0-9a-f]{2048}$' and r.dhash <> '' then
+    if length(p_dhash) = 2048 and p_dhash ~ '^[0-9a-f]+$' and r.dhash <> '' then
       d := private.rc_ham(p_dhash, r.dhash);
       if d <= 6 and d < best then best := d; sim := r.payment_id; end if;
     end if;
@@ -726,7 +732,7 @@ end $$;
 -- ক্যাশিয়ার/অ্যাডমিন: জমা হয়েছে / হয়নি / পেন্ডিং (দলের সব সারি একসাথে; একটি না মিললে কিছুই বদলায় না)
 create or replace function public.set_payment_status(p_id text, p_status text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare a public.profiles := private.actor(); p public.payments; g public.payments; tot int := 0; its jsonb := '[]'; w text;
+declare a public.profiles := private.actor(); p public.payments; g public.payments; tot int := 0; its jsonb := '[]'; w text; old text;
 begin
   perform private.need_staff(a);
   if p_status not in ('approved','rejected','pending') then perform private.fail('অবস্থা সঠিক নয়'); end if;
@@ -749,11 +755,12 @@ begin
   for g in select * from private.pay_group(p) loop
     tot := tot + g.amount; its := its || jsonb_build_object('kind', g.kind, 'month', g.month, 'year', g.year);
     if g.status = p_status or g.status = 'cancelled' then continue; end if;
-    if g.status = 'approved' then perform private.apply_pay(g, -1); end if;
+    old := g.status;
+    if old = 'approved' then perform private.apply_pay(g, -1); end if;
     update public.payments set status = p_status, verified_by = a.display_name, verified_at = now(),
            history = private.hist(history, a.display_name, p_status) where id = g.id returning * into g;
     if p_status = 'approved' then perform private.apply_pay(g, 1); end if;
-    perform private.pay_after(g, (select status from public.payments where false), p_status, a.display_name);
+    perform private.pay_after(g, old, p_status, a.display_name);
   end loop;
   w := case when jsonb_array_length(its) > 1 then private.pk_what(its) else private.pay_what(p) end;
   if p_status = 'approved' then perform private.self_push(a, p.member_id, w, tot, false); end if;
@@ -986,7 +993,7 @@ begin
   mo := coalesce(private.mon_full(f.month) || ' মাসের ', '') || 'জরিমানা ' || private.tk(f.amount) || ' বাতিল — কারণ: ' || why;
   perform private.notify(own, '✅ জরিমানা বাতিল', mo, 'pay:r', 'pay', a.user_id);
   perform private.notify(array(select x from unnest(private.all_users()) x where not x = any (own)), '✅ জরিমানা বাতিল',
-    private.member_name(f.member_id) || ' — ' || mo, 'fin', 'fv', a.user_id);
+    private.member_name(f.member_id) || ' — ' || mo, 'fin', 'due', a.user_id);
   perform private.after_fin('fine_void', why);
 end $$;
 

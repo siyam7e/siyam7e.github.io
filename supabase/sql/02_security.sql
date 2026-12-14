@@ -98,7 +98,8 @@ revoke all on all tables in schema public from authenticated, service_role;
 grant select, insert, update, delete on all tables in schema public to service_role;
 grant usage, select on all sequences in schema public to authenticated, service_role;
 grant select on all tables in schema public to authenticated;
-grant insert, update, delete on public.contributions, public.fines, public.summary, public.investments,
+-- চাঁদা ও জরিমানা শুধু ফাংশন দিয়ে বদলায় (10_money.sql), অ্যাডমিনও সরাসরি লেখেন না
+grant insert, update, delete on public.summary, public.investments,
   public.rules, public.ledger, public.notices, public.images, public.member_private, public.push_prefs to authenticated;
 grant insert, delete on public.polls to authenticated;
 grant delete on public.push_devices to authenticated;
@@ -140,10 +141,8 @@ grant update (value) on public.settings to authenticated;
 
 -- ---------- চাঁদা, জরিমানা, সারাংশ, বিনিয়োগ, নিয়ম, খাতা: সবাই দেখেন, অ্যাডমিন লেখেন ----------
 create policy contrib_read  on public.contributions for select to authenticated using (public.can_read());
-create policy contrib_write on public.contributions for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 create policy fines_read  on public.fines for select to authenticated using (public.can_read());
-create policy fines_write on public.fines for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 create policy summary_read  on public.summary for select to authenticated using (public.can_read());
 create policy summary_write on public.summary for all to authenticated using (public.is_admin()) with check (public.is_admin());
