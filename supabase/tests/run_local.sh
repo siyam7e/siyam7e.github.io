@@ -14,3 +14,5 @@ done
 rm -f "$ERR"
 echo "== backup round trip"
 bash tests/backup_roundtrip.sh
+echo "== import"
+bash tests/import_test.sh

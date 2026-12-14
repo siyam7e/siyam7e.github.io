@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- এই পাতা কোথাও কিছু পাঠাতে পারে না (connect-src 'none'): ফাইল শুধু আপনার ব্রাউজারে পড়া হয় -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>UIF · শিট থেকে Supabase-এ ডাটা আনা</title>
+<style>
+  :root { --ink: #1c2421; --mute: #5b6661; --line: #d9e0dc; --bg: #f6f8f7; --ok: #1f7a4d; --warn: #9a5b00; --bad: #b3261e; --acc: #1f6f5c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 "Noto Sans Bengali", "Hind Siliguri", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .lead { color: var(--mute); margin: 0 0 24px; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  label.file { display: block; margin: 8px 0; }
+  input[type=file] { display: block; margin-top: 4px; width: 100%; }
+  .hint { color: var(--mute); font-size: .9rem; margin: 2px 0 0; }
+  button { font: inherit; padding: 10px 18px; border-radius: 8px; border: 0; background: var(--acc); color: #fff; cursor: pointer; min-height: 44px; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.sec { background: #fff; color: var(--acc); border: 1px solid var(--acc); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  td, th { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: left; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .msg { padding: 10px 12px; border-radius: 8px; margin: 8px 0; }
+  .msg.ok { background: #e7f4ec; color: var(--ok); }
+  .msg.bad { background: #fbeaea; color: var(--bad); }
+  ul.warn { margin: 0; padding-left: 20px; max-height: 320px; overflow: auto; }
+  ul.warn li { color: var(--warn); }
+  ol li { margin-bottom: 4px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>শিট থেকে Supabase-এ ডাটা আনা</h1>
+  <p class="lead">ফাইলগুলো শুধু আপনার ব্রাউজারে পড়া হয়। কোথাও কিছু পাঠানো হয় না, কোনো চাবিও লাগে না।</p>
+
+  <section>
+    <h2>১. ফাইল বাছুন</h2>
+    <label class="file">পুরো শিট (.xlsx)
+      <input id="book" type="file" accept=".xlsx">
+      <p class="hint">Google Sheets → File → Download → Microsoft Excel (.xlsx)</p>
+    </label>
+    <label class="file">সেটিং ফাইল (.json)
+      <input id="settings" type="file" accept=".json,application/json">
+      <p class="hint">Drive-এর "UIF Backup" ফোল্ডারের সবচেয়ে নতুন "UIF সেটিং … .json"</p>
+    </label>
+    <div class="row">
+      <button id="go" disabled>পড়ুন ও যাচাই করুন</button>
+    </div>
+    <div id="err" class="msg bad" hidden></div>
+  </section>
+
+  <section id="result" hidden>
+    <h2>২. যা পাওয়া গেল</h2>
+    <table id="sum"></table>
+    <h2 style="margin-top:16px">সতর্কতা <span id="wn"></span></h2>
+    <p class="hint">এগুলো পড়ে দেখুন। কিছু বাদ পড়ে থাকলে শিটে ঠিক করে আবার চেষ্টা করুন।</p>
+    <ul id="warn" class="warn"></ul>
+  </section>
+
+  <section id="dl" hidden>
+    <h2>৩. SQL নামান ও চালান</h2>
+    <label class="row"><input id="force" type="checkbox"> জোর করে আনুন (Supabase-এ নতুন টাকার কাজ থাকলেও মুছে আনবে)</label>
+    <div class="row"><button id="save">import.sql নামান</button></div>
+    <ol class="hint">
+      <li>Supabase Dashboard → SQL Editor → New query।</li>
+      <li>import.sql খুলে পুরোটা কপি করে বসান, তারপর Run চাপুন।</li>
+      <li>শেষে সদস্য, লগইন আর এ বছরের চাঁদার সংখ্যা মিলিয়ে দেখুন।</li>
+      <li>কাজ শেষে import.sql মুছে ফেলুন। এতে ব্যক্তিগত তথ্য আর পাসওয়ার্ডের হ্যাশ আছে।</li>
+    </ol>
+  </section>
+</main>
+<script src="xlsx.js"></script>
+<script src="convert.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
