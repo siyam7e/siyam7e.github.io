@@ -3,9 +3,9 @@
 # চালানো: bash supabase/tests/run_local.sh   (postgres ব্যবহারকারী লাগবে; বন্ধ থাকলে: service postgresql start)
 cd "$(dirname "$0")/.." || exit 1
 ERR=$(mktemp)
-for test in tests/rls_test.sql tests/money_test.sql; do
+for test in tests/rls_test.sql tests/money_test.sql tests/journal_test.sql; do
   su postgres -c "dropdb --if-exists uif_test; createdb uif_test"
-  for f in tests/local_stub.sql sql/01_schema.sql sql/02_security.sql sql/03_functions.sql sql/04_server_only.sql sql/05_sessions.sql sql/10_money.sql; do
+  for f in tests/local_stub.sql sql/01_schema.sql sql/02_security.sql sql/03_functions.sql sql/04_server_only.sql sql/05_sessions.sql sql/10_money.sql sql/11_journal.sql; do
     su postgres -c "psql -q -v ON_ERROR_STOP=1 -d uif_test -f $f" >/dev/null 2>"$ERR" || { echo "ERR in $f"; head -5 "$ERR"; }
   done
   echo "== $test"

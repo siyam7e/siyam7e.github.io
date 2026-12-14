@@ -117,7 +117,7 @@ select t.must_fail('ক্যাশিয়ার মুছতে পারে�
 -- ===================== ৫. অ্যাডমিন =====================
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
 select t.eq('A পুরো NID দেখেন', (select count(*) from member_nid), 1);
-select t.eq('A হিসাব খাতা দেখেন', (select count(*) from journal), 1);
+select t.eq('A হিসাব খাতা দেখেন', ((select count(*) from journal) > 0)::int, 1);
 select t.eq('A লগইন ইতিহাস দেখেন', (select count(*) from login_history), 1);
 select set_payment_status((select v from ids where k='p1'), 'rejected');
 select t.eq('অ্যাডমিন সিদ্ধান্ত বদলালে চাঁদা বিয়োগ', (select count(*) from contributions where member_id='M-02' and month=0), 0);
