@@ -131,10 +131,10 @@ revoke insert, update, delete on public.profiles from authenticated;
 -- ---------- সেটিং ----------
 create policy settings_read on public.settings for select to authenticated
   using ((is_public and public.can_read()) or coalesce(public.my_role() in ('admin','cashier'), false));
--- বছর বদলায় শুধু year_close; টাকা পাঠানোর নাম্বার set_pay_info দিয়ে; রক্ষণাবেক্ষণ maint_set দিয়ে
+-- বছর বদলায় শুধু year_close; টাকা পাঠানোর নাম্বার set_pay_info দিয়ে; রক্ষণাবেক্ষণ maint_set দিয়ে; পুশের সেটিং 18_push.sql-এর ফাংশন দিয়ে
 create policy settings_write on public.settings for update to authenticated
-  using (public.is_admin() and key not in ('year','pay_num','pay_type','pay_wa','mnt_on','mnt_at','year_closed_at'))
-  with check (public.is_admin() and key not in ('year','pay_num','pay_type','pay_wa','mnt_on','mnt_at','year_closed_at'));
+  using (public.is_admin() and key not in ('year','pay_num','pay_type','pay_wa','mnt_on','mnt_at','year_closed_at','nf_lock','fcm_cfg','fcm_vapid'))
+  with check (public.is_admin() and key not in ('year','pay_num','pay_type','pay_wa','mnt_on','mnt_at','year_closed_at','nf_lock','fcm_cfg','fcm_vapid'));
 revoke insert, delete on public.settings from authenticated;
 revoke update on public.settings from authenticated;
 grant update (value) on public.settings to authenticated;

@@ -206,6 +206,10 @@ begin
   delete from private.kicks where at < now() - interval '1 day';
   delete from private.login_attempts where at < now() - interval '2 days';
   delete from private.job_state where k like 'daily_%' and at < now() - interval '40 days'; get diagnostics c = row_count;
+  delete from public.notifications where at < now() - interval '365 days';
+  if to_regclass('private.push_queue') is not null then
+    execute 'delete from private.push_queue where sent_at < now() - interval ''7 days'' or (tries >= 5 and at < now() - interval ''7 days'')';
+  end if;
   return 'লগইন ' || a || ', লগ ' || b || ', অবস্থা ' || c;
 end $$;
 
@@ -236,6 +240,9 @@ begin
   perform private.job('pend_remind',    'select private.rem_pend()');
   perform private.job('inv_remind',     'select private.inv_remind()::text');
   perform private.job('goal',           'select private.goal_run()');
+  if to_regprocedure('private.push_retry()') is not null then
+    perform private.job('push_retry',   'select private.push_retry()');   -- 18_push.sql
+  end if;
   -- সকাল ১০টা (ঢাকা), দিনে একবার
   dk := 'daily_' || to_char(bd, 'YYYY-MM-DD');
   if bh >= 10 and private.js_get(dk) is null then

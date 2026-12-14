@@ -451,6 +451,7 @@ create table public.votes (
 create table public.push_devices (
   token       text primary key check (length(token) between 20 and 4096),
   user_id     uuid not null references public.profiles(user_id) on delete cascade,
+  device      text not null default '' check (length(device) <= 60),
   created_at  timestamptz not null default now()
 );
 create table public.push_prefs (

@@ -29,3 +29,10 @@ grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant references, trigger, truncate on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+
+-- pg_net-এর ছোট রূপ: ওয়েব অনুরোধ না পাঠিয়ে শুধু লিখে রাখে (পুশ জাগানোর পরীক্ষার জন্য)
+create schema net;
+create table net.calls (id bigint generated always as identity primary key, url text, headers jsonb, body jsonb, at timestamptz default now());
+create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}',
+                              headers jsonb default '{"Content-Type": "application/json"}', timeout_milliseconds int default 5000)
+returns bigint language sql as $$ insert into net.calls (url, headers, body) values (url, headers, body) returning id $$;

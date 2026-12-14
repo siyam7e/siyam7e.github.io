@@ -230,28 +230,7 @@ end $$;
 
 -- বছর শেষ: 14_year_close.sql
 
--- ---------- পুশ ডিভাইস নিবন্ধন (একই ফোনে অন্য কেউ লগইন করলে টোকেন তাঁর হয়ে যায়) ----------
-create or replace function public.push_register(p_token text) returns void
-language plpgsql security definer set search_path = '' as $$
-begin
-  if not public.can_read() then perform private.fail('login_required'); end if;
-  if length(coalesce(p_token, '')) not between 20 and 4096 then perform private.fail('টোকেন সঠিক নয়'); end if;
-  delete from public.push_devices where token = p_token;
-  insert into public.push_devices (token, user_id) values (p_token, auth.uid());
-  -- একজনের সর্বোচ্চ ৫টি ডিভাইস
-  delete from public.push_devices where user_id = auth.uid() and token in (
-    select token from public.push_devices where user_id = auth.uid() order by created_at desc offset 5);
-end $$;
-
--- অ্যাডমিন: কার কয়টি ডিভাইসে পুশ চালু
-create or replace function public.push_stats()
-returns table (name text, devices bigint)
-language sql stable security definer set search_path = '' as $$
-  select p.display_name, count(d.token)
-    from public.profiles p left join public.push_devices d on d.user_id = p.user_id
-   where coalesce(public.my_role() = 'admin', false)
-   group by p.display_name
-$$;
+-- পুশ ডিভাইস নিবন্ধন ও পুশের সব কাজ: 18_push.sql
 
 -- ---------- কে কোন ফাংশন ডাকতে পারবে ----------
 -- Supabase নিজে থেকে সবাইকে (anon সহ) ফাংশন চালানোর অনুমতি দেয়; সেটা বন্ধ করে শুধু লগইন করা ব্যবহারকারীকে
@@ -264,6 +243,5 @@ grant execute on function
   public.record_reminder(text), public.set_pay_info(text, text, text),
   public.member_mobiles(), public.member_add(text, numeric), public.member_update(text, text, numeric),
   public.member_set_active(text, boolean), public.set_role(uuid, text), public.user_set_active(uuid, boolean),
-  public.poll_edit(text, text, text[], int, date, text, int[]),
-  public.push_register(text), public.push_stats()
+  public.poll_edit(text, text, text[], int, date, text, int[])
 to authenticated;
