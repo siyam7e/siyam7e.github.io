@@ -32,10 +32,10 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 create or replace function public.can_read() returns boolean
-language sql stable as $$ select public.my_role() is not null $$;
+language sql stable set search_path = '' as $$ select public.my_role() is not null $$;
 
 create or replace function public.is_admin() returns boolean
-language sql stable as $$ select coalesce(public.my_role_act() = 'admin', false) $$;
+language sql stable set search_path = '' as $$ select coalesce(public.my_role_act() = 'admin', false) $$;
 
 create or replace function public.cash_on() returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -44,7 +44,7 @@ $$;
 
 -- টাকা যাচাই করতে পারেন: অ্যাডমিন, অথবা ক্যাশিয়ার (ক্যাশিয়ার প্যানেল চালু থাকলে)
 create or replace function public.is_staff() returns boolean
-language sql stable as $$
+language sql stable set search_path = '' as $$
   select coalesce(public.my_role_act() = 'admin' or (public.my_role_act() = 'cashier' and public.cash_on()), false)
 $$;
 

@@ -6,7 +6,7 @@
 
 -- ---------- ভেতরের সাহায্যকারী ----------
 create or replace function private.fail(msg text) returns void
-language plpgsql as $$ begin raise exception using message = msg, errcode = 'P0001'; end $$;
+language plpgsql set search_path = '' as $$ begin raise exception using message = msg, errcode = 'P0001'; end $$;
 
 -- যিনি ডাকছেন (সক্রিয়, অস্থায়ী পাসওয়ার্ড বদলানো হয়েছে)
 create or replace function private.actor() returns public.profiles
@@ -25,7 +25,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 create or replace function private.hist(h jsonb, who text, status text) returns jsonb
-language sql immutable as $$
+language sql immutable set search_path = '' as $$
   select coalesce(h, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('at', now(), 'by', who, 'status', status))
 $$;
 
