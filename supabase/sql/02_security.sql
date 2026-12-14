@@ -72,6 +72,19 @@ alter table public.activity_log   enable row level security;
 -- লগআউট অবস্থায় কোনো টেবিল ছোঁয়া যাবে না (RLS-এর ওপর দ্বিতীয় দেয়াল)
 revoke all on all tables in schema public from anon;
 
+-- নতুন Supabase প্রকল্প টেবিলে নিজে থেকে পড়া/লেখার অনুমতি দেয় না, পুরনো প্রকল্প সব দেয়।
+-- তাই কার কী অনুমতি তা এখানে স্পষ্ট করে লেখা: যেকোনো প্রকল্পে একই ফল।
+-- (TRUNCATE RLS মানে না, তাই সেটা কাউকে দেওয়া হয় না)
+revoke all on all tables in schema public from authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+grant select on all tables in schema public to authenticated;
+grant insert, update, delete on public.contributions, public.fines, public.summary, public.investments,
+  public.rules, public.ledger, public.notices, public.images, public.member_private, public.push_prefs to authenticated;
+grant insert, delete on public.polls to authenticated;
+grant delete on public.push_devices to authenticated;
+-- কলাম-ভিত্তিক লেখার অনুমতি (members, settings, polls) নিচে নিজ নিজ অংশে
+
 -- ---------- সদস্য ----------
 create policy members_read on public.members for select to authenticated using (public.can_read());
 -- নাম, নাম সংখ্যা, সক্রিয়তা বদলায় শুধু ফাংশন; অ্যাডমিন সরাসরি শুধু সবার-দেখার তথ্যের কলাম বদলাতে পারেন

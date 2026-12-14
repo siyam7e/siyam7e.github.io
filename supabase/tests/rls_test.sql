@@ -203,6 +203,15 @@ set role service_role;
 select t.eq('অজানা ইউজার', (select (srv_login_gate('nobody','9.9.9.9')->>'found')::boolean::int), 0);
 select srv_login_record('bina', '9.9.9.9', false) from generate_series(1, 8);
 select t.eq('৮ ভুলে আটকানো', (select (srv_login_gate('bina','8.8.8.8')->>'locked')::boolean::int), 1);
+-- Edge Function সার্ভার-চাবি দিয়ে প্রোফাইল পড়ে ও লেখে
+select t.eq('service role প্রোফাইল পড়তে পারে', (select count(*) from profiles where username='bina'), 1);
+update profiles set last_seen = now() where username = 'bina';
 reset role;
+insert into auth.sessions (user_id) select p.user_id from profiles p, generate_series(1,3) where p.username='bina';
+set role service_role;
+select t.eq('অন্য ডিভাইস লগআউট', (select srv_kill_sessions((select user_id from profiles where username='bina'))), 3);
+reset role;
+select t.eq('authenticated-এর TRUNCATE নেই', (select count(*) from information_schema.role_table_grants
+  where table_schema='public' and grantee in ('anon','authenticated') and privilege_type in ('TRUNCATE','TRIGGER','REFERENCES')), 0);
 
 select 'সব পরীক্ষা পাস ✅' as result;
