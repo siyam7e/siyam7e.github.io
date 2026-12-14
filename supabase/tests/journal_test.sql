@@ -81,18 +81,20 @@ select fine_add('M-02', 1, 200, false);
 select t.eq('বাকি জরিমানায় ভাউচার নেই', t.vouchers(), 5);
 
 -- ===================== ৪. আয়-ব্যয় ও বিনিয়োগ =====================
-insert into ledger (entry_date, type, category, amount, from_acc) values ('05-01-2026', 'out', 'ব্যাংক চার্জ', 50, 'bank');
+select t.must_fail('অ্যাডমিনও আয়-ব্যয় সরাসরি লেখেন না', $q$insert into ledger (type, category, amount, from_acc) values ('out','x',1,'hand')$q$, 'permission denied');
+select ledger_add('out', 50, '05-01-2026', 'ব্যাংক চার্জ', 'bank');
 select t.eq('ব্যাংক চার্জ = ট্যাক্স খাত', t.last('5100'), 50);
-insert into ledger (entry_date, type, category, amount, from_acc) values ('05-01-2026', 'out', 'সদস্যকে ফেরত', 300, 'hand');
+select t.like('বিবরণে খাত', t.last_desc(), 'আয়-ব্যয় এন্ট্রি · ব্যাংক চার্জ%');
+select ledger_add('out', 300, '05-01-2026', 'সদস্যকে ফেরত', 'hand');
 select t.eq('ফেরত আলাদা খাতে', t.last('3200'), 300);
-insert into ledger (entry_date, type, category, amount, to_acc) values ('05-01-2026', 'in', 'গিরবির নাফা', 700, 'hand');
+select ledger_add('in', 700, '05-01-2026', 'গিরবির নাফা', null, 'hand');
 select t.eq('নাফা = বিনিয়োগের লাভ', t.last('4400'), -700);
-insert into ledger (entry_date, type, category, amount, from_acc, to_acc) values ('05-01-2026', 'tr', 'ব্যাংকে জমা', 1000, 'hand', 'bank');
+select ledger_add('tr', 1000, '05-01-2026', 'ব্যাংকে জমা', 'hand', 'bank');
 select t.eq('হাত → ব্যাংক বদলে ভাউচার নেই', t.vouchers(), 8);
-insert into investments (sector, amount) values ('গিরবি জমি', 20000);
+insert into t.ids values ('inv', inv_add('গিরবি জমি', 20000, '01-01-2026'));
 select t.eq('বিনিয়োগ ডেবিট', t.last('1200'), 20000);
 select t.eq('নগদ কমে', t.last('1100'), -20000);
-update investments set returned_on = '2026-01-06';
+select inv_ret((select v from t.ids where k='inv'), '06-01-2026');
 select t.eq('ফেরত এলে নগদে ফেরে', t.last('1100'), 20000);
 
 -- ===================== ৫. সব মিলছে কিনা =====================

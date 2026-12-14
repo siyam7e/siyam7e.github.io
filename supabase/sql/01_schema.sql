@@ -336,6 +336,7 @@ create table public.ledger (
   from_acc    text check (from_acc in ('hand','bank')),
   to_acc      text check (to_acc in ('hand','bank')),
   note        text not null default '' check (length(note) <= 200),
+  investment_id text not null default '' check (length(investment_id) <= 30),   -- আয় হলে কোন বিনিয়োগের লাভ
   created_by  text not null default '',
   created_at  timestamptz not null default now(),
   voided_at   timestamptz, voided_by text, void_reason text,

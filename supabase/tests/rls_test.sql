@@ -83,8 +83,8 @@ select t.eq('B মোবাইল তালিকা পান না', (select 
 select t.eq('B অনলাইন তালিকা পান', (select count(*) from roster()), 6);
 select t.must_fail('B চাঁদা লিখতে পারেন না', $q$insert into contributions values ('M-02',2026,0,1000)$q$, 'permission denied');
 select t.must_fail('B নাম বদলাতে পারেন না', $q$update members set name='x' where id='M-02'$q$, 'permission denied');
-update summary set value = 1;   -- RLS: কোনো ভুল দেখায় না, শুধু ০ সারি বদলায়
-select t.eq('B-এর সারাংশ আপডেট কোনো সারি ছোঁয় না', (select count(*) from summary where value = 1), 0);
+select t.must_fail('B সারাংশ বদলাতে পারেন না', $q$update summary set value = 1$q$, 'permission denied');
+select t.must_fail('B সারাংশের ফাংশন ডাকতে পারেন না', $q$select summary_set('{"prev": 1}')$q$, 'admin_only');
 select t.must_fail('B লগইন-গেট ডাকতে পারেন না', $q$select srv_login_gate('admin','1.1.1.1')$q$, 'permission denied');
 select t.must_fail('B ভূমিকা বদলাতে পারেন না', $q$select set_role('00000000-0000-0000-0000-00000000000b','cashier')$q$, 'admin_only');
 select t.must_fail('B নিজে টাকা যাচাই করতে পারেন না', $q$select cash_payment('M-02','contribution',0,null,1000,'')$q$, 'শুধু ক্যাশিয়ার');

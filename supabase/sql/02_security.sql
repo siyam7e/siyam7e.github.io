@@ -98,9 +98,9 @@ revoke all on all tables in schema public from authenticated, service_role;
 grant select, insert, update, delete on all tables in schema public to service_role;
 grant usage, select on all sequences in schema public to authenticated, service_role;
 grant select on all tables in schema public to authenticated;
--- চাঁদা ও জরিমানা শুধু ফাংশন দিয়ে বদলায় (10_money.sql), অ্যাডমিনও সরাসরি লেখেন না
-grant insert, update, delete on public.summary, public.investments,
-  public.rules, public.ledger, public.notices, public.images, public.member_private, public.push_prefs to authenticated;
+-- টাকার টেবিল (চাঁদা, জরিমানা, সারসংক্ষেপ, বিনিয়োগ, আয়-ব্যয়) শুধু ফাংশন দিয়ে বদলায় (10_money, 12_funds), অ্যাডমিনও সরাসরি লেখেন না
+grant insert, update, delete on
+  public.rules, public.notices, public.images, public.member_private, public.push_prefs to authenticated;
 grant insert, delete on public.polls to authenticated;
 grant delete on public.push_devices to authenticated;
 -- কলাম-ভিত্তিক লেখার অনুমতি (members, settings, polls) নিচে নিজ নিজ অংশে
@@ -145,16 +145,13 @@ create policy contrib_read  on public.contributions for select to authenticated 
 create policy fines_read  on public.fines for select to authenticated using (public.can_read());
 
 create policy summary_read  on public.summary for select to authenticated using (public.can_read());
-create policy summary_write on public.summary for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 create policy inv_read  on public.investments for select to authenticated using (public.can_read());
-create policy inv_write on public.investments for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 create policy rules_read  on public.rules for select to authenticated using (public.can_read());
 create policy rules_write on public.rules for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 create policy ledger_read  on public.ledger for select to authenticated using (public.can_read());
-create policy ledger_write on public.ledger for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- ---------- নোটিশ, ছবি: সবাই দেখেন, অ্যাডমিন লেখেন ----------
 create policy notices_read  on public.notices for select to authenticated using (public.can_read());
