@@ -246,13 +246,13 @@ begin
   update public.settings set value = wa where key = 'pay_wa';
 end $$;
 
--- সদস্যদের মোবাইল নাম্বার (রিমাইন্ডারের জন্য): অ্যাডমিন, মডারেটর, ক্যাশিয়ার
+-- সদস্যদের মোবাইল নাম্বার (রিমাইন্ডারের জন্য): অ্যাডমিন ও ক্যাশিয়ার
 create or replace function public.member_mobiles()
 returns table (member_id text, name text, mobile text)
 language sql stable security definer set search_path = '' as $$
   select m.id, m.name, mp.mobile
     from public.members m left join public.member_private mp on mp.member_id = m.id
-   where coalesce(public.my_role() in ('admin','moderator','cashier'), false)
+   where coalesce(public.my_role() in ('admin','cashier'), false)
 $$;
 
 -- ---------- সদস্য ব্যবস্থাপনা: অ্যাডমিন ----------
@@ -302,18 +302,16 @@ begin
   update public.profiles set active = p_active where member_id = p_id and role <> 'admin';
 end $$;
 
--- ভূমিকা: moderator / cashier / member (অ্যাডমিন অ্যাপ থেকে বদলানো যায় না)
+-- ভূমিকা: cashier / member (অ্যাডমিন অ্যাপ থেকে বদলানো যায় না)
 create or replace function public.set_role(p_user uuid, p_role text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare a public.profiles := private.actor(); u public.profiles;
 begin
   if a.role <> 'admin' then perform private.fail('admin_only'); end if;
-  if p_role not in ('moderator','cashier','member') then perform private.fail('ভূমিকা সঠিক নয়'); end if;
+  if p_role not in ('cashier','member') then perform private.fail('ভূমিকা সঠিক নয়'); end if;
   select * into u from public.profiles where user_id = p_user for update;
   if u.user_id is null then perform private.fail('ব্যবহারকারী পাওয়া যায়নি'); end if;
   if u.role = 'admin' then perform private.fail('অ্যাডমিনের ভূমিকা বদলানো যাবে না'); end if;
-  if p_role = 'moderator' and u.role = 'cashier' then perform private.fail('ক্যাশিয়ারকে মডারেটর করা যাবে না — আগে ক্যাশিয়ার থেকে সরান'); end if;
-  if p_role = 'cashier' and u.role = 'moderator' then perform private.fail('মডারেটরকে ক্যাশিয়ার করা যাবে না — আগে মডারেটর থেকে সরান'); end if;
   if p_role = 'cashier' then update public.profiles set role = 'member' where role = 'cashier' and user_id <> p_user; end if;
   update public.profiles set role = p_role where user_id = p_user;
 end $$;
@@ -354,7 +352,7 @@ create or replace function public.poll_edit(
 language plpgsql security definer set search_path = '' as $$
 declare a public.profiles := private.actor(); pl public.polls; opts text[]; mp int[]; v public.votes; ni int; i int;
 begin
-  if a.role not in ('admin','moderator') then perform private.fail('admin_only'); end if;
+  if a.role <> 'admin' then perform private.fail('admin_only'); end if;
   select * into pl from public.polls where id = p_id for update;
   if pl.id is null then perform private.fail('পাওয়া যায়নি'); end if;
   if coalesce(trim(p_question), '') = '' then perform private.fail('প্রশ্ন লিখুন'); end if;
@@ -430,7 +428,7 @@ revoke execute on all functions in schema public from public, anon;
 revoke all on all functions in schema private from public, anon, authenticated;
 grant execute on function
   public.my_role(), public.my_role_act(), public.my_member_id(), public.can_read(), public.is_admin(),
-  public.is_admin_or_mod(), public.cash_on(), public.is_staff(),
+  public.cash_on(), public.is_staff(),
   public.ping(), public.roster(), public.poll_counts(), public.cast_vote(text, int),
   public.submit_payment(text, int, text, int, text, text, text), public.cancel_payment(text),
   public.set_payment_status(text, text), public.cash_payment(text, text, int, text, int, text),

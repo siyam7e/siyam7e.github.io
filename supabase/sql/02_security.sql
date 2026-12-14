@@ -5,7 +5,8 @@
 --   • লগআউট অবস্থায় (anon) কেউ কিছুই দেখে না।
 --   • সবার দেখার জিনিস (চাঁদা, জরিমানা, সারাংশ, বিনিয়োগ, নোটিশ, নিয়ম, ছবি, খাতা, ভোটের প্রশ্ন)
 --     শুধু সক্রিয় সদস্যরা দেখবেন।
---   • ব্যক্তিগত তথ্য, পেমেন্ট রিকোয়েস্ট, কে কাকে ভোট দিয়েছেন: শুধু নিজের, আর যার ভূমিকা অনুমতি দেয়।
+--   • ব্যক্তিগত তথ্য, কে কাকে ভোট দিয়েছেন: শুধু নিজের, আর যার ভূমিকা অনুমতি দেয়।
+--   • টাকা জমার রিকোয়েস্ট: আগের মতো সব সক্রিয় সদস্য সবারটা দেখেন।
 --   • সরল লেখার কাজ (নোটিশ, নিয়ম, বিনিয়োগ …) টেবিলে সরাসরি, ভূমিকা যাচাই করে।
 --   • জটিল কাজ (পেমেন্ট, ভোট, সদস্য, বছর শেষ) শুধু 03_functions.sql-এর ফাংশন দিয়ে।
 --   • অ্যাডমিনের দেওয়া অস্থায়ী পাসওয়ার্ডে ঢুকলে (must_change_pw) পড়া যায়, লেখা যায় না।
@@ -35,9 +36,6 @@ language sql stable as $$ select public.my_role() is not null $$;
 
 create or replace function public.is_admin() returns boolean
 language sql stable as $$ select coalesce(public.my_role_act() = 'admin', false) $$;
-
-create or replace function public.is_admin_or_mod() returns boolean
-language sql stable as $$ select coalesce(public.my_role_act() in ('admin','moderator'), false) $$;
 
 create or replace function public.cash_on() returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -76,16 +74,16 @@ revoke all on all tables in schema public from anon;
 
 -- ---------- সদস্য ----------
 create policy members_read on public.members for select to authenticated using (public.can_read());
--- নাম, নাম সংখ্যা, সক্রিয়তা বদলায় শুধু ফাংশন; অ্যাডমিন/মডারেটর সরাসরি শুধু সবার-দেখার তথ্যের কলাম বদলাতে পারেন
+-- নাম, নাম সংখ্যা, সক্রিয়তা বদলায় শুধু ফাংশন; অ্যাডমিন সরাসরি শুধু সবার-দেখার তথ্যের কলাম বদলাতে পারেন
 revoke insert, update, delete on public.members from authenticated;
 grant update (full_name, profession, join_date, monthly_note) on public.members to authenticated;
 create policy members_info on public.members for update to authenticated
-  using (public.is_admin_or_mod()) with check (public.is_admin_or_mod());
+  using (public.is_admin()) with check (public.is_admin());
 
 create policy mp_read on public.member_private for select to authenticated
-  using (member_id = public.my_member_id() or coalesce(public.my_role() in ('admin','moderator'), false));
+  using (member_id = public.my_member_id() or coalesce(public.my_role() = 'admin', false));
 create policy mp_write on public.member_private for all to authenticated
-  using (public.is_admin_or_mod()) with check (public.is_admin_or_mod());
+  using (public.is_admin()) with check (public.is_admin());
 
 -- ---------- ব্যবহারকারী ----------
 -- নিজের সারি, আর অ্যাডমিন সবার। লেখা শুধু ফাংশন / Edge Function দিয়ে।
@@ -123,16 +121,15 @@ create policy rules_write on public.rules for all to authenticated using (public
 create policy ledger_read  on public.ledger for select to authenticated using (public.can_read());
 create policy ledger_write on public.ledger for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
--- ---------- নোটিশ, ছবি: সবাই দেখেন, অ্যাডমিন ও মডারেটর লেখেন ----------
+-- ---------- নোটিশ, ছবি: সবাই দেখেন, অ্যাডমিন লেখেন ----------
 create policy notices_read  on public.notices for select to authenticated using (public.can_read());
-create policy notices_write on public.notices for all to authenticated using (public.is_admin_or_mod()) with check (public.is_admin_or_mod());
+create policy notices_write on public.notices for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 create policy images_read  on public.images for select to authenticated using (public.can_read());
-create policy images_write on public.images for all to authenticated using (public.is_admin_or_mod()) with check (public.is_admin_or_mod());
+create policy images_write on public.images for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
--- ---------- টাকা জমার রিকোয়েস্ট: নিজের, আর অ্যাডমিন ও ক্যাশিয়ার সবার ----------
-create policy pay_read on public.payments for select to authenticated
-  using (member_id = public.my_member_id() or coalesce(public.my_role() in ('admin','cashier'), false));
+-- ---------- টাকা জমার রিকোয়েস্ট: সব সক্রিয় সদস্য সবারটা দেখেন (আগের অ্যাপের মতো) ----------
+create policy pay_read on public.payments for select to authenticated using (public.can_read());
 revoke insert, update, delete on public.payments from authenticated;
 
 create policy rem_read on public.reminders for select to authenticated
@@ -141,17 +138,17 @@ revoke insert, update, delete on public.reminders from authenticated;
 
 -- ---------- ভোট ----------
 create policy polls_read on public.polls for select to authenticated using (public.can_read());
-create policy polls_add  on public.polls for insert to authenticated with check (public.is_admin_or_mod());
-create policy polls_del  on public.polls for delete to authenticated using (public.is_admin_or_mod());
+create policy polls_add  on public.polls for insert to authenticated with check (public.is_admin());
+create policy polls_del  on public.polls for delete to authenticated using (public.is_admin());
 -- সরাসরি শুধু খোলা/বন্ধ; প্রশ্ন ও অপশন বদলায় poll_edit (ভোট ঠিক জায়গায় রাখতে)
 revoke update on public.polls from authenticated;
 grant update (is_open) on public.polls to authenticated;
 create policy polls_open on public.polls for update to authenticated
-  using (public.is_admin_or_mod()) with check (public.is_admin_or_mod());
+  using (public.is_admin()) with check (public.is_admin());
 
--- কে কাকে ভোট দিয়েছেন: নিজেরটা, আর অ্যাডমিন ও মডারেটর সবার। মোট সংখ্যা poll_counts() দিয়ে সবাই।
+-- কে কাকে ভোট দিয়েছেন: নিজেরটা, আর অ্যাডমিন সবার। মোট সংখ্যা poll_counts() দিয়ে সবাই।
 create policy votes_read on public.votes for select to authenticated
-  using (user_id = auth.uid() or coalesce(public.my_role() in ('admin','moderator'), false));
+  using (user_id = auth.uid() or coalesce(public.my_role() = 'admin', false));
 revoke insert, update, delete on public.votes from authenticated;
 
 -- ---------- পুশ: শুধু নিজের ডিভাইস ও পছন্দ ----------
@@ -162,9 +159,9 @@ revoke insert, update on public.push_devices from authenticated;   -- যোগ 
 create policy push_pref_own on public.push_prefs for all to authenticated
   using (user_id = auth.uid() and public.can_read()) with check (user_id = auth.uid() and public.can_read());
 
--- ---------- কার্যক্রমের ইতিহাস: শুধু অ্যাডমিন ও মডারেটর পড়েন, কেউ লেখেন না ----------
+-- ---------- কার্যক্রমের ইতিহাস: শুধু অ্যাডমিন পড়েন, কেউ লেখেন না ----------
 create policy log_read on public.activity_log for select to authenticated
-  using (coalesce(public.my_role() in ('admin','moderator'), false));
+  using (coalesce(public.my_role() = 'admin', false));
 revoke insert, update, delete on public.activity_log from authenticated;
 
 -- ---------- কার্যক্রমের ইতিহাস স্বয়ংক্রিয়ভাবে লেখা ----------

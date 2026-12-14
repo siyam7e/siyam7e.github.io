@@ -40,7 +40,7 @@ insert into profiles (user_id, member_id, display_name, username, role, active, 
  ('00000000-0000-0000-0000-00000000000b','M-02','বীণা','bina','member',true,false),
  ('00000000-0000-0000-0000-00000000000c','M-03','চন্দন','chan','member',true,false),
  ('00000000-0000-0000-0000-00000000000d','M-04','দীপু','dipu','cashier',true,false),
- ('00000000-0000-0000-0000-00000000000e','M-05','ইমন','emon','moderator',true,false),
+ ('00000000-0000-0000-0000-00000000000e','M-05','ইমন','emon','member',true,false),
  ('00000000-0000-0000-0000-00000000000f','M-06','ফাহিম','fahim','member',false,false),
  ('00000000-0000-0000-0000-000000000001','M-07','গণি','gani','member',true,true);
 insert into summary (key, value) values ('prev', 100000);
@@ -81,7 +81,7 @@ select t.must_fail('B নিজে অনুমোদন দিতে পার�
 
 -- ===================== ৩. চন্দন অন্যের রিকোয়েস্ট দেখেন/বাতিল করেন না =====================
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', false);
-select t.eq('C অন্যের পেমেন্ট দেখেন না', (select count(*) from payments), 0);
+select t.eq('C সবার পেমেন্ট দেখেন (আগের মতো)', (select count(*) from payments), 1);
 select t.must_fail('C অন্যেরটা বাতিল করতে পারেন না', $q$select cancel_payment((select v from ids where k='p1'))$q$, 'শুধু নিজের');
 
 -- ===================== ৪. ক্যাশিয়ার দীপু যাচাই করেন =====================
@@ -132,6 +132,9 @@ select t.eq('জরিমানা পরিশোধিত', (select count(*) f
 
 -- ===================== ৭. ভোট =====================
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000e', false);
+select t.must_fail('সাধারণ সদস্য নোটিশ লিখতে পারেন না', $q$insert into notices (title) values ('x')$q$, 'row-level security');
+select t.must_fail('সাধারণ সদস্য লগ দেখেন না', $q$select 1/(select count(*) from activity_log)$q$, 'division by zero');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
 insert into polls (id, question, options) values ('V1', 'কোন খাতে বিনিয়োগ?', array['ক','খ','গ']);
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 select t.must_fail('সদস্য ভোট তৈরি করতে পারেন না', $q$insert into polls (question, options) values ('x', array['a','b'])$q$, 'row-level security');
@@ -143,13 +146,15 @@ select cast_vote('V1', 1);
 select t.eq('C শুধু নিজের ভোট দেখেন', (select count(*) from votes), 1);
 select t.eq('C মোট সংখ্যা দেখেন', (select sum(n) from poll_counts() where poll_id='V1'), 2);
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000e', false);
-select t.eq('মডারেটর সব ভোট দেখেন', (select count(*) from votes), 2);
+select t.must_fail('সদস্য ভোট সম্পাদনা করতে পারেন না', $q$select poll_edit('V1','x',array['a','b'],50,null,'',null)$q$, 'admin_only');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+select t.eq('অ্যাডমিন সব ভোট দেখেন', (select count(*) from votes), 2);
 -- অপশন বদল: [ক,খ,গ] → [গ,ক]; ক-এর ভোট নতুন ১ নম্বরে, খ-এর ভোট বাদ
 select poll_edit('V1', 'কোন খাতে বিনিয়োগ?', array['গ','ক'], 50, null, '', array[2,0]);
 select t.eq('ক-এর ভোট সরে গেছে', (select choice from votes where user_id='00000000-0000-0000-0000-00000000000b'), 1);
 select t.eq('খ-এর ভোট বাদ', (select count(*) from votes), 1);
 update polls set is_open = false where id = 'V1';
-select t.must_fail('মডারেটর সরাসরি প্রশ্ন বদলাতে পারেন না', $q$update polls set question='x' where id='V1'$q$, 'permission denied');
+select t.must_fail('অ্যাডমিনও সরাসরি প্রশ্ন বদলাতে পারেন না (poll_edit দিয়ে)', $q$update polls set question='x' where id='V1'$q$, 'permission denied');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', false);
 select t.must_fail('বন্ধ ভোটে ভোট নয়', $q$select cast_vote('V1', 0)$q$, 'বন্ধ');
 
@@ -171,6 +176,7 @@ select t.eq('প্রোফাইলের নামও বদলেছে', (s
 select t.must_fail('পুরনো নামে নতুন সদস্য নয়', $q$select member_add('বীণা', 1)$q$, 'আগেই আছে');
 select set_role('00000000-0000-0000-0000-00000000000c', 'cashier');
 select t.eq('একজনই ক্যাশিয়ার', (select count(*) from profiles where role='cashier'), 1);
+select t.must_fail('মডারেটর ভূমিকা আর নেই', $q$select set_role('00000000-0000-0000-0000-00000000000e','moderator')$q$, 'ভূমিকা সঠিক নয়');
 select t.eq('আগের ক্যাশিয়ার সদস্য হয়েছেন', (select count(*) from profiles where username='dipu' and role='member'), 1);
 select t.must_fail('অ্যাডমিন বন্ধ নয়', $q$select user_set_active('00000000-0000-0000-0000-00000000000a', false)$q$, 'অ্যাডমিনকে');
 select member_set_active('M-03', false);

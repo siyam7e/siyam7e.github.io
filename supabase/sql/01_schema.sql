@@ -36,7 +36,7 @@ create table public.members (
   created_at    timestamptz not null default now()
 );
 
--- ব্যক্তিগত তথ্য: শুধু নিজে, অ্যাডমিন ও মডারেটর (মোবাইল ক্যাশিয়ারও, আলাদা ফাংশনে)
+-- ব্যক্তিগত তথ্য: শুধু নিজে ও অ্যাডমিন (মোবাইল ক্যাশিয়ারও, আলাদা ফাংশনে)
 create table public.member_private (
   member_id          text primary key references public.members(id) on update cascade on delete cascade,
   father_name        text,
@@ -56,7 +56,7 @@ create table public.profiles (
   member_id       text unique references public.members(id) on update cascade on delete set null,
   display_name    text not null,                                        -- Users শিটের নাম
   username        text not null unique check (username ~ '^[a-z0-9._]{3,20}$'),
-  role            text not null default 'member' check (role in ('admin','moderator','cashier','member')),
+  role            text not null default 'member' check (role in ('admin','cashier','member')),
   active          boolean not null default true,
   must_change_pw  boolean not null default true,                        -- অ্যাডমিনের দেওয়া পাসওয়ার্ড → আগে নিজেরটা দিতে হবে
   last_seen       timestamptz,
