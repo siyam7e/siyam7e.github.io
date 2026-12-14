@@ -6,6 +6,10 @@
           {
             "type": "command",
             "command": "[ -d \"$HOME/awesome-design-md\" ] || git clone -q --depth 1 https://github.com/VoltAgent/awesome-design-md \"$HOME/awesome-design-md\" || true"
+          },
+          {
+            "type": "command",
+            "command": "claude plugin list 2>/dev/null | grep -q 'ui-ux-pro-max@ui-ux-pro-max-skill' || { claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill --scope user >/dev/null 2>&1; claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill --scope user >/dev/null 2>&1; } || true"
           }
         ]
       }
