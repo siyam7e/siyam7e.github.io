@@ -174,7 +174,8 @@ create table public.arrears (
   month       smallint not null check (month between 0 and 11),
   amount      int  not null check (amount >= 0),
   status      text not null default 'due' check (status in ('due','paid')),
-  source      text not null default '' check (length(source) <= 60),    -- হস্তান্তরে এলে দাতার আইডি
+  source      text not null default '' check (length(source) <= 120),   -- কোথা থেকে (হস্তান্তর হলে তার বিবরণ)
+  origin      text not null default '',                                  -- হস্তান্তরে এলে আসল সদস্যের আইডি
   edits       jsonb not null default '[]',                               -- সংশোধনের ইতিহাস (কারণসহ)
   created_at  timestamptz not null default now()
 );

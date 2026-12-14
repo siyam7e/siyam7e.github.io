@@ -129,8 +129,7 @@ begin
   if exists (select 1 from public.members where name = nm or nm = any(former_names)) then
     perform private.fail('এই নামে সদস্য আগেই আছে');
   end if;
-  lock table public.members in share row exclusive mode;
-  select 'M-' || lpad((coalesce(max(substr(id, 3)::int), 0) + 1)::text, 2, '0') into nid from public.members;
+  nid := private.next_id('M');                                     -- 13_shares.sql
   insert into public.members (id, name, shares) values (nid, nm, p_shares);
   return nid;
 end $$;
@@ -160,6 +159,9 @@ language plpgsql security definer set search_path = '' as $$
 declare a public.profiles := private.actor();
 begin
   if a.role <> 'admin' then perform private.fail('admin_only'); end if;
+  if p_active and exists (select 1 from public.refunds where member_id = p_id) then
+    perform private.fail('টাকা ফেরত নেওয়া সদস্য আর সক্রিয় হন না — ফিরতে চাইলে নতুন সদস্য হিসেবে যোগ করুন');
+  end if;
   update public.members set active = p_active where id = p_id;
   if not found then perform private.fail('সদস্য পাওয়া যায়নি'); end if;
   update public.profiles set active = p_active where member_id = p_id and role <> 'admin';
