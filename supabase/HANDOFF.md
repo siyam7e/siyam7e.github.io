@@ -43,17 +43,26 @@ UIF অ্যাপের সার্ভার Google Apps Script + Sheets (স
 | পুরোনো রশিদের ছবি মোছা | `sql/20`, `functions/storage-clean` |
 | শিট থেকে ডাটা আনার পাতা | `import/` (`index.html`, `xlsx.js`, `convert.js`, `page.js`) |
 
-আসল Supabase প্রজেক্টে (ref `ggssyccbhnbozkwsslnh`) এখনো পুরনো v1 স্কিমা আছে। নতুন SQL সেখানে চালানো হয়নি।
+## আসল প্রজেক্টের অবস্থা (১৪-১২-২০২৬)
+
+আসল প্রজেক্টে (ref `ggssyccbhnbozkwsslnh`) পুরনো অসম্পূর্ণ খসড়া ছিল: ১৯টি খালি টেবিল, ৩টি ফাংশন, কোনো আসল ডাটা ছিল না। public ও private-এর সব জিনিস মুছে নতুন করে বসানো হয়েছে। Supabase-এর নিজের `rls_auto_enable` রাখা হয়েছে। auth ও storage-এর টেবিলে হাত দেওয়া হয়নি।
+
+- `sql/01`…`20` হুবহু চালানো হয়েছে। পদ্ধতি: ব্রাঞ্চ GitHub-এ push করা হয়, ডাটাবেজ `net.http_get` দিয়ে নির্দিষ্ট কমিটের (`c0f3659`) raw ফাইল আনে, md5 লোকাল ফাইলের সঙ্গে মেলানো হয়, তারপর `execute` করা হয়। কোনো ফাইল ভুল হলে সেখানেই থামে।
+- যাচাই: ৩৭টি public টেবিল, সবগুলোতে RLS চালু। private ও `srv_*` ফাংশন anon বা authenticated চালাতে পারে না। cron-এ `uif-hourly` আর `uif-cron-clean` চালু। টোকেন হুক `supabase_auth_admin` চালাতে পারে, anon পারে না।
+- Edge Functions deploy হয়েছে। Verify JWT বন্ধ: login, push, storage-clean, backup। Verify JWT চালু: change-password, admin-users। ভুল বা খালি চাবি দিয়ে ডাকলে ছয়টিই 401 ফেরত দেয়, এটা যাচাই করা হয়েছে।
+- `push_setup` চালানো হয়েছে।
+- Storage বাকেট `receipts` ও `photos` বানানো হয়েছে: private, প্রতি ফাইল ৫ MB, শুধু jpeg/png/webp। এখনো কোনো policy নেই, তাই শুধু service_role (ব্যাকআপ, ছবি মোছা) এগুলো ছুঁতে পারে। অ্যাপ থেকে আপলোডের নিয়ম অ্যাপ বদলানোর সময় (কাজ ৯) ঠিক করতে হবে।
+- Security Advisor-এর সতর্কতা: authenticated সদস্যরা SECURITY DEFINER ফাংশন চালাতে পারে (৮৩টি)। এটা নকশা অনুযায়ী, কারণ ফাংশনগুলো নিজেরাই ভূমিকা যাচাই করে। anon চালাতে পারে শুধু `app_status` আর `kick_reason`, এটাও ইচ্ছা করেই।
 
 ## বাকি কাজ (এই ক্রমে)
 
-1. আসল প্রজেক্টে `sql/01`…`20` চালানো (README-র ধাপ ৩)। পুরনো v1 স্কিমা কীভাবে সরাবেন, তা আগে ব্যবহারকারীর সঙ্গে ঠিক করে নিন।
-2. Edge Functions deploy করা। Verify JWT বন্ধ রাখতে হবে: login, push, storage-clean, backup। Verify JWT চালু থাকবে: change-password, admin-users। তারপর `select private.push_setup('https://<ref>.supabase.co');` চালান।
+1. ✅ হয়ে গেছে: আসল প্রজেক্টে `sql/01`…`20` চালানো।
+2. ✅ হয়ে গেছে: Edge Functions deploy করা। Verify JWT বন্ধ রাখতে হবে: login, push, storage-clean, backup। Verify JWT চালু থাকবে: change-password, admin-users। তারপর `select private.push_setup('https://<ref>.supabase.co');` চালান।
 3. Supabase সেটিং: Auth-এ টোকেন হুক, TOTP (2FA), email-এর সেটিং (README-র ধাপ ২, ৪, ৫)।
 4. Firebase service account বসানো (`FCM_SERVICE_ACCOUNT` secret) আর অ্যাডমিন সেটিংয়ে Firebase web config দেওয়া।
 5. `backup/UIFBackup.gs` ব্যবহারকারীর Google অ্যাকাউন্টে বসানো, আর ব্যাকআপের চাবি বানানো (README-র ধাপ ৮)।
 6. আসল শিট থেকে প্রথমবার ডাটা আনা (`import/` পাতা)। এরপর সতর্কবার্তা আর সংখ্যা পুরনো অ্যাপের সঙ্গে মেলানো।
-7. Storage বাকেট (`receipts`, `photos`) আর তার নিয়ম বানানো।
+7. Storage বাকেট (`receipts`, `photos`) বানানো হয়েছে। অ্যাপ থেকে আপলোডের policy বাকি।
 8. রশিদ ও সদস্যের ছবি Drive থেকে Storage-এ সরানো। Receipts শিটের ঘর C-তে Drive file id আছে, আর Photos শিটে ছবি।
 9. অ্যাপ বদলানো: Apps Script-এর ডাকের জায়গায় supabase-js।
 10. কিছুদিন পুরনো ও নতুন অ্যাপ পাশাপাশি চালিয়ে ফল মেলানো।
