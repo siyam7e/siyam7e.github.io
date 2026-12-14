@@ -243,6 +243,9 @@ begin
   if to_regprocedure('private.push_retry()') is not null then
     perform private.job('push_retry',   'select private.push_retry()');   -- 18_push.sql
   end if;
+  if to_regprocedure('private.backup_watch()') is not null then
+    perform private.job('backup_watch', 'select private.backup_watch()');  -- 19_backup.sql
+  end if;
   -- সকাল ১০টা (ঢাকা), দিনে একবার
   dk := 'daily_' || to_char(bd, 'YYYY-MM-DD');
   if bh >= 10 and private.js_get(dk) is null then

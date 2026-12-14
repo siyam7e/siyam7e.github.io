@@ -36,3 +36,10 @@ create table net.calls (id bigint generated always as identity primary key, url 
 create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}',
                               headers jsonb default '{"Content-Type": "application/json"}', timeout_milliseconds int default 5000)
 returns bigint language sql as $$ insert into net.calls (url, headers, body) values (url, headers, body) returning id $$;
+
+-- ব্যাকআপ পরীক্ষার জন্য auth-এর আরও কিছু কলাম (আসল Supabase-এর মতো একটি generated কলামসহ)
+alter table auth.users add column encrypted_password text, add column email_confirmed_at timestamptz,
+  add column confirmed_at timestamptz generated always as (email_confirmed_at) stored;
+create table auth.identities (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade,
+  provider_id text not null, provider text not null, identity_data jsonb not null default '{}',
+  email text generated always as (lower(identity_data->>'email')) stored);
