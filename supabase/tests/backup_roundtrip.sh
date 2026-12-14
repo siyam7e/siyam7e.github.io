@@ -3,7 +3,7 @@
 # নতুন খালি ডাটাবেসে চালায়, তারপর প্রতিটি টেবিল হুবহু মেলে কি না দেখে।
 cd "$(dirname "$0")/.." || exit 1
 W=$(mktemp -d); chmod 755 "$W"
-LOAD="tests/local_stub.sql sql/01_schema.sql sql/02_security.sql sql/03_functions.sql sql/04_server_only.sql sql/05_sessions.sql sql/10_money.sql sql/11_journal.sql sql/12_funds.sql sql/13_shares.sql sql/14_year_close.sql sql/15_access.sql sql/16_jobs.sql sql/18_push.sql sql/19_backup.sql"
+LOAD="tests/local_stub.sql sql/01_schema.sql sql/02_security.sql sql/03_functions.sql sql/04_server_only.sql sql/05_sessions.sql sql/10_money.sql sql/11_journal.sql sql/12_funds.sql sql/13_shares.sql sql/14_year_close.sql sql/15_access.sql sql/16_jobs.sql sql/18_push.sql sql/19_backup.sql sql/20_storage_clean.sql"
 q() { su postgres -c "psql -q -At -v ON_ERROR_STOP=1 -d $1 $2"; }
 fresh() {
   su postgres -c "dropdb --if-exists $1; createdb $1" 2>/dev/null

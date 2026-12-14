@@ -205,7 +205,7 @@ begin
   delete from private.job_log where at < now() - interval '30 days'; get diagnostics b = row_count;
   delete from private.kicks where at < now() - interval '1 day';
   delete from private.login_attempts where at < now() - interval '2 days';
-  delete from private.job_state where k like 'daily_%' and at < now() - interval '40 days'; get diagnostics c = row_count;
+  delete from private.job_state where (k like 'daily_%' or k like 'rc_%') and at < now() - interval '40 days'; get diagnostics c = row_count;
   delete from public.notifications where at < now() - interval '365 days';
   if to_regclass('private.push_queue') is not null then
     execute 'delete from private.push_queue where sent_at < now() - interval ''7 days'' or (tries >= 5 and at < now() - interval ''7 days'')';
@@ -245,6 +245,9 @@ begin
   end if;
   if to_regprocedure('private.backup_watch()') is not null then
     perform private.job('backup_watch', 'select private.backup_watch()');  -- 19_backup.sql
+  end if;
+  if to_regprocedure('private.rc_hourly()') is not null then
+    perform private.job('rc_clean',     'select private.rc_hourly()');     -- 20_storage_clean.sql
   end if;
   -- সকাল ১০টা (ঢাকা), দিনে একবার
   dk := 'daily_' || to_char(bd, 'YYYY-MM-DD');
