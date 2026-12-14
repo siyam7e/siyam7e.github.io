@@ -193,7 +193,8 @@ create table public.fines (
   closed_year  int,                                                     -- বছর শেষে পরিশোধিতগুলো এই বছরের আর্কাইভে যায়
   created_at   timestamptz not null default now(),
   voided_at    timestamptz, voided_by text, void_reason text,
-  no_fault     boolean not null default false                           -- বাতিলের কারণ "সদস্যের দোষ ছিল না"
+  no_fault     boolean not null default false,                          -- বাতিলের কারণ "সদস্যের দোষ ছিল না"
+  superseded_at timestamptz                                             -- "দোষ ছিল না" বাতিলের পর আবার জরিমানা বসলে
 );
 create index on public.fines (member_id);
 -- এক সদস্যের এক মাসে একটির বেশি জরিমানা নয় (বাতিলগুলো বাদে)
@@ -252,7 +253,7 @@ create table public.receipts (
   deleted_note text not null default '',
   similar_to   text not null default ''                                 -- দেখতে প্রায় একই আগের রশিদের আইডি
 );
-create unique index receipts_sha on public.receipts (sha256);
+create index receipts_sha on public.receipts (sha256);   -- বাতিল রিকোয়েস্টের ছবি আবার দেওয়া যায়, তাই unique নয়
 
 -- ক্যাশিয়ারের ব্যাংক জমা (হাতের নগদ → ব্যাংক); মোট ফান্ড বদলায় না
 create table public.bank_deposits (
