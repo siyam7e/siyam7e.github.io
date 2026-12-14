@@ -41,6 +41,8 @@ insert into profiles (user_id, member_id, display_name, username, role, active, 
  ('00000000-0000-0000-0000-00000000000b','M-02','বীণা','bina','member',true,false),
  ('00000000-0000-0000-0000-00000000000c','M-03','চন্দন','chan','cashier',true,false),
  ('00000000-0000-0000-0000-00000000000e','M-05','ইমন','emon','member',true,false);
+-- অ্যাডমিনের 2FA চালু (না হলে অ্যাডমিন কিছু বদলাতে পারেন না)
+insert into auth.mfa_factors (user_id) select user_id from profiles where role = 'admin';
 -- জুন ২০২৬-এ নাম প্রতি ১,০০০ বিশেষ চাঁদা
 update settings set value = '[{"r":1000,"f":"2026-06","t":"2026-06"}]' where key = 'spr';
 insert into summary (key, value) values ('prev', 50000);

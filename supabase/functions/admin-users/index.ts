@@ -4,7 +4,7 @@
 //   rename        { user_id, username }               ইউজারনেম বদল; সব ডিভাইস থেকে বের করা
 //   set_active    { user_id, active }                 চালু/বন্ধ; বন্ধ হলে সব ডিভাইস থেকে বের করা
 // প্রতিটি কাজে ডাকা ব্যক্তির ভূমিকা সার্ভারে যাচাই হয়; অ্যাপ কী পাঠাল তা বিশ্বাস করা হয় না।
-import { adminClient, emailOf, reply, preflight, readJson, getCaller, passwordProblem, USERNAME_RE } from "../_shared/uif.ts";
+import { adminClient, emailOf, reply, fail, preflight, readJson, getCaller, passwordProblem, USERNAME_RE } from "../_shared/uif.ts";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -14,9 +14,11 @@ Deno.serve(async (req) => {
 
   const db = adminClient();
   const me = await getCaller(req, db);
-  if (!me || !me.active) return reply(req, 401, { ok: false, error: "login_required" });
-  if (me.mustChange) return reply(req, 403, { ok: false, error: "must_change_pw" });
-  if (me.role !== "admin") return reply(req, 403, { ok: false, error: "admin_only" });
+  if (!me) return fail(req, 401, "login_required");
+  if (me.block) return fail(req, me.block === "login_required" ? 401 : 403, me.block);   // স্থগিত, রক্ষণাবেক্ষণ, 2FA কোড
+  if (me.mustChange) return fail(req, 403, "must_change_pw");
+  if (me.role !== "admin") return fail(req, 403, "admin_only");
+  if (!me.mfa) return fail(req, 403, "must_2fa");   // অ্যাডমিন আগে 2FA চালু করবেন
 
   const b = await readJson(req);
   if (!b) return reply(req, 400, { ok: false, error: "bad_request" });
@@ -37,10 +39,10 @@ Deno.serve(async (req) => {
       const username = String(b.username ?? "").trim().toLowerCase();
       const password = String(b.password ?? "");
       if (!USERNAME_RE.test(username)) return reply(req, 400, { ok: false, error: "username_bad" });
-      const prob = passwordProblem(password);
-      if (prob) return reply(req, 400, { ok: false, error: prob });
       const { data: m } = await db.from("members").select("id, name").eq("id", memberId).maybeSingle();
       if (!m) return reply(req, 400, { ok: false, error: "member_missing" });
+      const prob = passwordProblem(password, username, m.name);
+      if (prob) return fail(req, 400, prob);
       const { data: linked } = await db.from("profiles").select("user_id").eq("member_id", memberId).maybeSingle();
       if (linked) return reply(req, 400, { ok: false, error: "member_linked" });
       const { data: taken } = await db.from("profiles").select("user_id").eq("username", username).maybeSingle();
@@ -63,13 +65,13 @@ Deno.serve(async (req) => {
       const t = await target();
       if (!t) return reply(req, 404, { ok: false, error: "user_missing" });
       const password = String(b.password ?? "");
-      const prob = passwordProblem(password);
-      if (prob) return reply(req, 400, { ok: false, error: prob });
+      const prob = passwordProblem(password, t.username, t.display_name);
+      if (prob) return fail(req, 400, prob);
       const { error } = await db.auth.admin.updateUserById(t.user_id, { password });
       if (error) return reply(req, 400, { ok: false, error: "pw_rejected" });
       await db.rpc("srv_legacy_done", { p_user: t.user_id });
       await db.rpc("srv_set_must_change", { p_user: t.user_id, p_flag: true });
-      if (t.user_id !== me.id) await db.rpc("srv_kill_sessions", { p_user: t.user_id, p_keep: null });
+      if (t.user_id !== me.id) await db.rpc("srv_kill_sessions", { p_user: t.user_id, p_keep: null, p_reason: "reset" });
       await log("user_pass", `username=${t.username} (পাসওয়ার্ড বদল)`);
       return reply(req, 200, { ok: true });
     }
@@ -89,7 +91,7 @@ Deno.serve(async (req) => {
         await db.auth.admin.updateUserById(t.user_id, { email: emailOf(t.username), email_confirm: true });
         return reply(req, 400, { ok: false, error: "rename_failed" });
       }
-      if (t.user_id !== me.id) await db.rpc("srv_kill_sessions", { p_user: t.user_id, p_keep: null });
+      if (t.user_id !== me.id) await db.rpc("srv_kill_sessions", { p_user: t.user_id, p_keep: null, p_reason: "reset" });
       await log("user_rename", `${t.username} → ${username}`);
       return reply(req, 200, { ok: true });
     }
@@ -101,7 +103,7 @@ Deno.serve(async (req) => {
       if (t.role === "admin" && !active) return reply(req, 400, { ok: false, error: "admin_protected" });
       const { error } = await db.from("profiles").update({ active }).eq("user_id", t.user_id);
       if (error) return reply(req, 400, { ok: false, error: "server" });
-      if (!active) await db.rpc("srv_kill_sessions", { p_user: t.user_id, p_keep: null });
+      if (!active) await db.rpc("srv_kill_sessions", { p_user: t.user_id, p_keep: null, p_reason: "disabled" });
       await log("user_active", `username=${t.username}, active=${active}`);
       return reply(req, 200, { ok: true });
     }

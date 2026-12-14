@@ -43,6 +43,8 @@ insert into profiles (user_id, member_id, display_name, username, role, active, 
  ('00000000-0000-0000-0000-00000000000e','M-05','ইমন','emon','member',true,false),
  ('00000000-0000-0000-0000-00000000000f','M-06','ফাহিম','fahim','member',false,false),
  ('00000000-0000-0000-0000-000000000001','M-07','গণি','gani','member',true,true);
+-- অ্যাডমিনের 2FA চালু (না হলে অ্যাডমিন কিছু বদলাতে পারেন না)
+insert into auth.mfa_factors (user_id) select user_id from profiles where role = 'admin';
 insert into summary (key, value) values ('prev', 100000);
 -- এই ফাইল শুধু অনুমতি দেখে: সময় ২ জানুয়ারি ২০২৬ (শেষ সময়ের আগে), মাসিক বিশেষ চাঁদা বন্ধ। টাকার নিয়মের পরীক্ষা money_test.sql-এ
 select set_config('uif.now', '2026-01-02 12:00+03', false);

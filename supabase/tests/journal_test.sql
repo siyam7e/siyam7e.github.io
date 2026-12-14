@@ -37,6 +37,8 @@ insert into profiles (user_id, member_id, display_name, username, role, active, 
  ('00000000-0000-0000-0000-00000000000a','M-01','অ্যাডমিন','admin','admin',true,false),
  ('00000000-0000-0000-0000-00000000000b','M-02','বীণা','bina','member',true,false),
  ('00000000-0000-0000-0000-00000000000d','M-04','দীপু','dipu','cashier',true,false);
+-- অ্যাডমিনের 2FA চালু (না হলে অ্যাডমিন কিছু বদলাতে পারেন না)
+insert into auth.mfa_factors (user_id) select user_id from profiles where role = 'admin';
 update settings set value = '[{"r":1000,"f":"2026-03","t":"2026-03"}]' where key = 'spr';
 select set_config('uif.now', '2026-01-02 12:00+03', false);
 

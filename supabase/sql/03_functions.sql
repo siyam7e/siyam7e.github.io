@@ -164,7 +164,7 @@ begin
   end if;
   update public.members set active = p_active where id = p_id;
   if not found then perform private.fail('সদস্য পাওয়া যায়নি'); end if;
-  update public.profiles set active = p_active where member_id = p_id and role <> 'admin';
+  perform private.set_login(p_id, p_active);   -- বন্ধ হলে সব ডিভাইস থেকে বের (13_shares.sql)
 end $$;
 
 -- ভূমিকা: cashier / member (অ্যাডমিন অ্যাপ থেকে বদলানো যায় না)
@@ -190,6 +190,7 @@ begin
   if u.user_id is null then perform private.fail('ব্যবহারকারী পাওয়া যায়নি'); end if;
   if u.role = 'admin' and not p_active then perform private.fail('অ্যাডমিনকে বন্ধ করা যাবে না'); end if;
   update public.profiles set active = p_active where user_id = p_user;
+  if not p_active then perform private.kill_sessions(p_user, null, 'disabled'); end if;
 end $$;
 
 -- ---------- ভোট সম্পাদনা: দেওয়া ভোট অপশনের সাথে সরে যায় ----------

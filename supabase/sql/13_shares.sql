@@ -36,7 +36,7 @@ create or replace function private.set_login(p_member text, p_on boolean) return
 declare u uuid;
 begin
   for u in update public.profiles set active = p_on where member_id = p_member and role <> 'admin' returning user_id loop
-    if not p_on then delete from auth.sessions where user_id = u; end if;
+    if not p_on then perform private.kill_sessions(u, null, 'disabled'); end if;
   end loop;
 end $$;
 

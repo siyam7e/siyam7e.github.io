@@ -1,6 +1,7 @@
 // UIF Edge Function-গুলোর সাধারণ অংশ।
 // গোপন চাবি (secret key) শুধু এখানে, সার্ভারে পড়া হয়; কখনো উত্তরে ফেরত যায় না।
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
+import { PW_MSG } from "./pw.ts";
 
 const URL = Deno.env.get("SUPABASE_URL")!;
 
@@ -73,35 +74,38 @@ export function claims(jwt: string): Record<string, unknown> {
     return JSON.parse(atob(p + "=".repeat((4 - p.length % 4) % 4)));
   } catch { return {}; }
 }
-export async function sha256hex(s: string): Promise<string> {
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
-}
-/** সমান সময়ে তুলনা (অনুমান করে মেলানো ঠেকাতে) */
-export function safeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let d = 0;
-  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return d === 0;
-}
+export { legacyMatches, passwordProblem, PW_MSG, safeEqual, sha256hex } from "./pw.ts";
+export type { Legacy } from "./pw.ts";
 
-// ---------- পাসওয়ার্ডের নিয়ম (অ্যাপের নিয়মের মতো) ----------
-// ফেরত দেয় ভুলের কোড, অথবা null (ঠিক আছে)
-export function passwordProblem(pw: string): string | null {
-  if (pw.length < 6) return "pw_short";
-  if (pw.length > 72) return "pw_long";
-  if (/^(.)\1+$/.test(pw)) return "pw_simple";                  // 111111, aaaaaa
-  const lower = pw.toLowerCase();
-  const seqs = ["0123456789", "abcdefghijklmnopqrstuvwxyz", "qwertyuiop", "asdfghjkl"];
-  for (const s of seqs) {
-    if (s.includes(lower) || [...s].reverse().join("").includes(lower)) return "pw_simple";   // 123456, 654321, abcdef
-  }
-  if (["password", "password1", "12345678", "iloveyou", "bangladesh", "uif123", "uif1234"].includes(lower)) return "pw_simple";
-  return null;
+// ---------- ভুলের বাংলা বার্তা (অ্যাপ সরাসরি দেখাতে পারে) ----------
+const MSG: Record<string, string> = {
+  ...PW_MSG,
+  wrong: "ইউজারনেম বা পাসওয়ার্ড ভুল",
+  locked: "অনেকবার ভুল হয়েছে — ১০ মিনিট পর আবার চেষ্টা করুন",
+  disabled: "এই অ্যাকাউন্ট বন্ধ আছে — অ্যাডমিনের সাথে যোগাযোগ করুন",
+  suspended: "আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত",
+  maint: "অ্যাপের রক্ষণাবেক্ষণের কাজ চলছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+  need_2fa: "Authenticator অ্যাপের কোড দিন",
+  must_2fa: "আগে 2FA (Authenticator অ্যাপ) চালু করুন",
+  must_change_pw: "আগে নিজের নতুন পাসওয়ার্ড দিন",
+  login_required: "আবার লগইন করুন",
+  admin_only: "শুধু অ্যাডমিন পারেন",
+  old_wrong: "বর্তমান পাসওয়ার্ড ভুল",
+  pw_same: "নতুন পাসওয়ার্ড আগেরটা থেকে আলাদা হতে হবে",
+  legacy_pw_rejected: "পুরনো পাসওয়ার্ডটি আর চলবে না — অ্যাডমিনের কাছ থেকে নতুন পাসওয়ার্ড নিন",
+  server: "সার্ভারে সমস্যা — একটু পরে আবার চেষ্টা করুন",
+};
+/** ভুলের উত্তর: কোড + বাংলা বার্তা (+ বাড়তি তথ্য) */
+export function fail(req: Request, status: number, error: string, extra: Record<string, unknown> = {}): Response {
+  return reply(req, status, { ok: false, error, msg: MSG[error] ?? "", ...extra });
 }
 
 // ---------- কে ডাকছেন ----------
-export type Caller = { id: string; jwt: string; sessionId: string | null; username: string; name: string; role: string; active: boolean; mustChange: boolean };
+export type Caller = {
+  id: string; jwt: string; sessionId: string | null; username: string; name: string; role: string; active: boolean; mustChange: boolean;
+  block: string | null;   // null = কাজ করতে পারেন; নইলে login_required / suspended / maint / need_2fa
+  mfa: boolean;           // 2FA চালু আছে কি না
+};
 /** টোকেন Supabase দিয়ে যাচাই করে ব্যবহারকারী ও প্রোফাইল ফেরত দেয়; না হলে null */
 export async function getCaller(req: Request, db: SupabaseClient): Promise<Caller | null> {
   const jwt = bearer(req);
@@ -111,7 +115,9 @@ export async function getCaller(req: Request, db: SupabaseClient): Promise<Calle
   const { data: p } = await db.from("profiles")
     .select("username, display_name, role, active, must_change_pw").eq("user_id", data.user.id).maybeSingle();
   if (!p) return null;
-  const sid = claims(jwt).session_id;
-  return { id: data.user.id, jwt, sessionId: typeof sid === "string" ? sid : null, username: p.username, name: p.display_name,
-           role: p.role, active: p.active, mustChange: p.must_change_pw };
+  const c = claims(jwt);
+  const { data: ac } = await db.rpc("srv_access", { p_user: data.user.id, p_aal: typeof c.aal === "string" ? c.aal : "aal1" });
+  return { id: data.user.id, jwt, sessionId: typeof c.session_id === "string" ? c.session_id : null, username: p.username,
+           name: p.display_name, role: p.role, active: p.active, mustChange: p.must_change_pw,
+           block: ac ? (ac.block ?? null) : "server", mfa: !!ac?.mfa };
 }

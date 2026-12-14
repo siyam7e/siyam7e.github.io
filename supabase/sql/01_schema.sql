@@ -137,6 +137,7 @@ insert into public.settings (key, value, is_public) values
   ('mnt_on',  'false', true),    -- রক্ষণাবেক্ষণ: চালু থাকলে শুধু অ্যাডমিন
   ('mnt_bn',  'অ্যাপের রক্ষণাবেক্ষণের কাজ চলছে। কিছুক্ষণ পর আবার চেষ্টা করুন।', true),
   ('mnt_en',  'The app is under maintenance. Please try again a little later.', true),
+  ('mnt_at',  '', true),         -- রক্ষণাবেক্ষণ কখন চালু হলো
   ('nf_lock', '{}', true),       -- অ্যাডমিনের লক করা নোটিফিকেশনের ধরন
   ('pi_req',  '', false),        -- ক্যাশিয়ারের নাম্বার-বদলের রিকোয়েস্ট (json)
   ('year_closed_at', '', true);  -- আগের বছর বন্ধের সময় (জানুয়ারির শেষ সময় বাড়ানোর জন্য)
@@ -484,7 +485,7 @@ create table public.login_history (
   id        bigint generated always as identity primary key,
   at        timestamptz not null default now(),
   user_id   uuid references public.profiles(user_id) on delete cascade,
-  kind      text not null default 'login' check (kind in ('login','use')),
+  kind      text not null default 'login' check (kind in ('login','use')),   -- use = দিনের প্রথম ব্যবহার
   device    text not null default '' check (length(device) <= 120)
 );
 create index on public.login_history (at desc);

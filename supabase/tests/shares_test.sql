@@ -38,6 +38,8 @@ insert into profiles (user_id, member_id, display_name, username, role, active, 
  ('00000000-0000-0000-0000-00000000000b','M-02','বীণা','bina','member',true,false),
  ('00000000-0000-0000-0000-00000000000c','M-03','চন্দন','chan','member',true,false),
  ('00000000-0000-0000-0000-00000000000e','M-05','ইমন','emon','member',true,false);
+-- অ্যাডমিনের 2FA চালু (না হলে অ্যাডমিন কিছু বদলাতে পারেন না)
+insert into auth.mfa_factors (user_id) select user_id from profiles where role = 'admin';
 -- ডিসেম্বর ২০২৫-এ নাম প্রতি ৪,০০০ আর ফেব্রুয়ারি ২০২৬-এ ১,০০০ বিশেষ
 update settings set value = '[{"r":4000,"f":"2025-12","t":"2025-12"},{"r":1000,"f":"2026-02","t":"2026-02"}]' where key = 'spr';
 insert into summary (key, value) values ('prev', 50000);

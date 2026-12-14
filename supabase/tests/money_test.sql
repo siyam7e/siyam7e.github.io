@@ -39,6 +39,8 @@ insert into profiles (user_id, member_id, display_name, username, role, active, 
  ('00000000-0000-0000-0000-00000000000c','M-03','চন্দন','chan','member',true,false),
  ('00000000-0000-0000-0000-00000000000d','M-04','দীপু','dipu','cashier',true,false),
  ('00000000-0000-0000-0000-00000000000e','M-05','ইমন','emon','member',true,false);
+-- অ্যাডমিনের 2FA চালু (না হলে অ্যাডমিন কিছু বদলাতে পারেন না)
+insert into auth.mfa_factors (user_id) select user_id from profiles where role = 'admin';
 insert into summary (key, value) values ('prev', 50000);
 update settings set value = '[{"r":1000,"f":"2026-03","t":"2026-03"}]' where key = 'spr';   -- শুধু মার্চে নাম প্রতি ১,০০০ বিশেষ
 insert into fine_runs (year, month, skipped) values (2025, 11, true);                     -- স্বয়ংক্রিয় জরিমানা আগে থেকেই চালু
