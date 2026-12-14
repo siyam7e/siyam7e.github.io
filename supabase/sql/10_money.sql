@@ -46,13 +46,17 @@ create or replace function private.all_users() returns uuid[] language sql stabl
   select coalesce(array_agg(user_id), '{}') from public.profiles where active $$;
 
 -- নোটিফিকেশন সেন্টারে লেখা (ফোনে push পরে আলাদা কাজ পাঠায়); p_except = যিনি কাজটি করলেন, তাঁকে নয়
-create or replace function private.notify(p_to uuid[], p_title text, p_body text, p_page text, p_kind text, p_except uuid default null)
+-- p_grp: একই দলের (একই প্রাপকদের) আগের বার্তা সরিয়ে নতুনটি — যেমন "৩টি রিকোয়েস্ট অপেক্ষায়" স্তূপ হয় না
+create or replace function private.notify(p_to uuid[], p_title text, p_body text, p_page text, p_kind text, p_except uuid default null, p_grp text default '')
 returns void language plpgsql security definer set search_path = '' as $$
-declare r uuid[] := array(select x from unnest(coalesce(p_to, '{}')) x where p_except is null or x <> p_except);
+declare r uuid[] := array(select distinct x from unnest(coalesce(p_to, '{}')) x where p_except is null or x <> p_except);
 begin
   if cardinality(r) = 0 then return; end if;
-  insert into public.notifications (recipients, title, body, page, kind, sent_by)
-  values (r, left(p_title, 120), left(coalesce(p_body, ''), 500), coalesce(p_page, ''), p_kind, auth.uid());
+  if coalesce(p_grp, '') <> '' then
+    delete from public.notifications where grp = p_grp and recipients @> r and r @> recipients;
+  end if;
+  insert into public.notifications (recipients, title, body, page, kind, sent_by, grp)
+  values (r, left(p_title, 120), left(coalesce(p_body, ''), 500), coalesce(p_page, ''), p_kind, auth.uid(), coalesce(p_grp, ''));
 end $$;
 
 create or replace function private.need_reason(p text) returns text language plpgsql immutable set search_path = '' as $$

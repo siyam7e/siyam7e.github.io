@@ -467,8 +467,9 @@ create table public.notifications (
   title       text not null check (length(title) <= 120),
   body        text not null default '' check (length(body) <= 500),
   page        text not null default '',                                -- অ্যাপের কোন পাতা খুলবে
-  kind        text not null default 'msg' check (kind in ('pay','not','vote','rule','due','msg','req','sys')),
-  sent_by     uuid
+  kind        text not null default 'msg' check (kind in ('pay','not','vote','rule','due','msg','req','sys','inv','gl')),
+  sent_by     uuid,
+  grp         text not null default ''                                 -- একই দলের নতুনটি পুরোনোটার জায়গা নেয় (যেমন "pend")
 );
 create index on public.notifications using gin (recipients);
 -- প্রত্যেকের পড়া ও সরানো
