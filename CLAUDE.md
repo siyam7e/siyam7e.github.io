@@ -21,5 +21,15 @@ Several design skills overlap. Pick by the job, and use more than one when the j
 | Logos, banners, brand voice, slides | `ui-ux-pro-max:design`, `:banner-design`, `:brand`, `:slides` |
 | Review a page or file | `/ux-audit` (UX Engine), `web-design-guidelines`, and run `.claude/skills/ui-fundamentals/scripts/ui-audit.js` in the browser |
 | Review the current diff before merging | `/ux-review` (UX Engine) |
+| Accessibility (WCAG 2.2, keyboard, focus, ARIA, contrast) | `better-accessibility`, `accessibility` |
+| Layout, surfaces, color systems, typography polish | `better-layout`, `better-ui`, `better-colors`, `better-typography`, `make-interfaces-feel-better` |
+| Make the PWA feel like an installed phone app | `mobile-native`; Android look and feel: `material-3` |
+| Stress-test a screen with worst-case data (long Bengali names, huge amounts, empty lists) | `break-ui` |
+| Animation audit and smoothness | `improve-animations`, `animation-performance` (with `premium-motion` for the rules) |
+| Modern HTML/CSS/JS without a framework (dialogs, popovers, forms, security) | `modern-web-guidance` |
+| Bugs and "is it really done?" | `systematic-debugging`, `verification-before-completion` |
+| Member journey: stages, pain points, opportunities | `customer-journey-map` |
+
+The UIF app is plain HTML/CSS/JS (no React or Tailwind) with a Google Apps Script backend, in Bengali, also shipped as an Android APK. Prefer framework-free answers.
 
 When skills disagree, an existing `DESIGN.md` in the project wins, then the numbers in `ui-fundamentals`, then style preferences.
