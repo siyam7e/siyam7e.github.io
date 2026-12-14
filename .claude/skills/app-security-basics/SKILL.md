@@ -10,6 +10,9 @@ ready. What they often forget is the lock on the door: an app can look
 finished while anyone can read everyone's data. Run these checks before
 every launch and every update that touches data, login or keys.
 
+For a full five-pass audit before launch (secrets, personal data,
+production checks, deep logic, attacker's view) use `launch-security-audit`.
+
 Code:
 - `references/apps-script.md`: Google Apps Script + Sheets (UIF's current backend)
 - `references/supabase.md`: Supabase keys, RLS policies for members/admins, and
@@ -117,6 +120,7 @@ accounts in your own app.
 - [ ] Server takes identity from the verified token, never from a client-sent id
 - [ ] Every read/write checks ownership or role on the server
 - [ ] Login, OTP, PIN and reset are rate-limited per account and per device
+- [ ] Passwords/PINs stored only as slow salted hashes (bcrypt/scrypt/Argon2, or pepper + rounds in Apps Script)
 - [ ] Tokens are signed, verified on every request, expire, and hold no secrets
 - [ ] Error messages are generic; nothing sensitive in logs
 

@@ -10,13 +10,17 @@ repo):
 
 ```js
 function setupSecret() {
-  const bytes = Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid();   // ~110 random chars
-  PropertiesService.getScriptProperties().setProperty('TOKEN_SECRET', bytes);
+  const random = () => Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid();   // ~110 random chars
+  const props = PropertiesService.getScriptProperties();
+  props.setProperty('TOKEN_SECRET', random());
+  if (!props.getProperty('PIN_PEPPER')) props.setProperty('PIN_PEPPER', random());     // set once, keep forever
 }
 ```
 
-To rotate (after a leak, or every few months): run it again. Every existing
-token stops working and members sign in again.
+To rotate the token secret (after a leak, or every few months): run it
+again. Every existing token stops working and members sign in again. The
+`PIN_PEPPER` is created only once: changing it would make every stored PIN
+hash invalid, so only replace it together with a PIN reset for everyone.
 
 Spreadsheet sharing (check 1): the sheet is shared with **no one** but the
 owner. The web app runs **as the owner** ("Execute as: Me"), so only the
@@ -93,10 +97,21 @@ function login_(memberId, pin, deviceId) {
   return { ok: true, token: signToken_(member.id, member.role) };
 }
 
-// Store PINs hashed with a per-member salt, never in plain text.
+// Store PINs hashed, never in plain text. A 4-6 digit PIN has at most a
+// million values, so a plain or single SHA-256 hash is cracked instantly if the
+// sheet leaks. Two defences: a server-only pepper (the sheet alone is useless
+// without it) and repeated HMAC rounds (each guess costs more).
+// Apps Script has no bcrypt/scrypt; with Supabase or Firebase Auth use theirs.
+const PIN_HASH_ROUNDS = 300;
 function hashPin_(pin, salt) {
-  return b64url_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + ':' + pin));
+  const pepper = PropertiesService.getScriptProperties().getProperty('PIN_PEPPER');
+  if (!pepper) throw new Error('PIN_PEPPER not set');
+  const key = Utilities.newBlob(pepper).getBytes();
+  let h = Utilities.computeHmacSha256Signature(Utilities.newBlob(salt + ':' + pin).getBytes(), key);
+  for (let i = 1; i < PIN_HASH_ROUNDS; i++) h = Utilities.computeHmacSha256Signature(h, key);
+  return b64url_(h);
 }
+// Give each member a random salt when the PIN is set: Utilities.getUuid()
 function checkPin_(pin, pinHash, salt) {
   return typeof pin === 'string' && pinHash && safeEqual_(hashPin_(pin, salt), pinHash);
 }
@@ -177,5 +192,6 @@ async function api(action, data = {}) {
 2. `git grep` the repo and the built APK for keys and secrets (see SKILL.md).
 3. Every action in `doPost`/`doGet`: identity from `verifyToken_`, never from
    a client field; admin actions check `role` on the server.
-4. Login/PIN: rate-limited per member and per device; PINs hashed with salt.
+4. Login/PIN: rate-limited per member and per device; PINs hashed with salt,
+   server-only pepper and repeated rounds (never plain or a single SHA-256).
 5. Tokens: signed, `exp` checked, secret in Script Properties, `alg` fixed.
