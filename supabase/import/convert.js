@@ -811,8 +811,8 @@ begin
   end loop;
   execute format('insert into auth.users (%s) values (%s)', cols, vals) using id, em;
   if to_regclass('auth.identities') is not null then
-    insert into auth.identities (id, user_id, provider_id, provider, identity_data)
-    values (gen_random_uuid(), id, id::text, 'email', jsonb_build_object('sub', id::text, 'email', em, 'email_verified', true));
+    insert into auth.identities (id, user_id, provider_id, provider, identity_data, created_at, updated_at)
+    values (gen_random_uuid(), id, id::text, 'email', jsonb_build_object('sub', id::text, 'email', em, 'email_verified', true), now(), now());
   end if;
   return id;
 end $f$;`);
