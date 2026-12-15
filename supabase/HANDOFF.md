@@ -60,7 +60,7 @@ UIF অ্যাপের সার্ভার Google Apps Script + Sheets (স
 2. ✅ হয়ে গেছে: Edge Functions deploy করা। Verify JWT বন্ধ রাখতে হবে: login, push, storage-clean, backup। Verify JWT চালু থাকবে: change-password, admin-users। তারপর `select private.push_setup('https://<ref>.supabase.co');` চালান।
 3. Supabase সেটিং: টোকেন হুক ✅ চালু হয়েছে (১৫-১২-২০২৬, `public.uif_token_hook`; শুধু supabase_auth_admin এটা চালাতে পারে)। TOTP চালু, SMS বন্ধ, "Limit duration of AAL1 sessions" চালু (শুধু যাঁদের 2FA আছে তাঁদের ওপর খাটে বলে ধরা হয়েছে; প্রথম সাধারণ সদস্যের লগইনে যাচাই করতে হবে)। Sign up বন্ধ, Confirm email বন্ধ, Email provider চালু। ✅
 4. `FCM_SERVICE_ACCOUNT` secret বসানো হয়েছে (১৫-১২-২০২৬)। push ফাংশন এটা পড়তে পারে, আর এতে project_id, client_email ও private_key আছে। Google থেকে আসল চাবি নেওয়া আর ফোনে পুশ পৌঁছানো এখনো পরীক্ষা হয়নি। বাকি: অ্যাডমিন সেটিংয়ে Firebase web config দেওয়া।
-5. `backup/UIFBackup.gs` ব্যবহারকারীর Google অ্যাকাউন্টে বসানো, আর ব্যাকআপের চাবি বানানো (README-র ধাপ ৮)।
+5. ✅ হয়ে গেছে (১৫-১২-২০২৬): "UIF Backup" Apps Script বসানো, চাবি বানানো, `setup` চালানো। প্রথম ব্যাকআপ সফল (৪০টি টেবিল, ৩৫টি সারি, ছবি ০টি, কোনো ভুল নেই), ডাটাবেজের `backup_ok`-এ ফল জমা হয়েছে। প্রতি ঘণ্টার সময়সূচি চালু।
 6. আসল শিট থেকে প্রথমবার ডাটা আনা (`import/` পাতা)। এরপর সতর্কবার্তা আর সংখ্যা পুরনো অ্যাপের সঙ্গে মেলানো।
 7. Storage বাকেট (`receipts`, `photos`) বানানো হয়েছে। অ্যাপ থেকে আপলোডের policy বাকি।
 8. রশিদ ও সদস্যের ছবি Drive থেকে Storage-এ সরানো। Receipts শিটের ঘর C-তে Drive file id আছে, আর Photos শিটে ছবি।
