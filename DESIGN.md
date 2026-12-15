@@ -11,20 +11,20 @@ Components use the tokens, never raw hex values.
 
 | Token | Value | Role |
 |---|---|---|
-| `--bg` | `#0B0F1C` | page background (60%) |
-| `--s1` | `#131A2B` | card surface (30%) |
-| `--s2` | `#1A2236` | raised / inner surface, inputs |
-| `--s3` | `#232C44` | pressed, selected rows |
-| `--ln` | `#262F47` | hairline borders |
-| `--ln2` | `#34405E` | stronger border, input focus base |
-| `--t` | `#EEF1F8` | main text (15:1 on card) |
-| `--m` | `#9AA4BC` | secondary text (7:1) |
-| `--m2` | `#8590AA` | tertiary text, captions (≥4.5:1 on card) |
-| `--acc` | `#8C9BFF` | accent text, links, active icons (6.8:1) |
-| `--accf` | `#4C5CE6` | accent fill: primary buttons, selected pill (white text 5.3:1) |
-| `--ok` | `#3DD598` | paid, profit, success |
-| `--warn` | `#F5B942` | due, waiting |
-| `--bad` | `#FF7B7B` | late, loss, error |
+| `--bg` | `#0F1B33` | page background (60%) |
+| `--s1` | `#172A4D` | card surface (30%) |
+| `--s2` | `#1E3459` | raised / inner surface, inputs |
+| `--s3` | `#284070` | pressed, selected rows |
+| `--ln` | `#2B4573` | hairline borders |
+| `--ln2` | `#3B5A8C` | stronger border, input focus base |
+| `--t` | `#FFFFFF` | main text (15:1 on card) |
+| `--m` | `#C3D0E6` | secondary text (7:1) |
+| `--m2` | `#A9B9D6` | tertiary text, captions (≥4.5:1 on card) |
+| `--acc` | `#60A5FA` | accent text, links, active icons (6.8:1) |
+| `--accf` | `#2563EB` | accent fill: primary buttons, selected pill (white text 5.3:1) |
+| `--ok` | `#34D399` | paid, profit, success |
+| `--warn` | `#FBBF24` | due, waiting |
+| `--bad` | `#F87171` | late, loss, error |
 
 - Accent (10%) marks the one main action and the current selection; at most 3 accent fills per screen.
 - Status colors appear only on status. Badges use the status color at 12% as background and the color itself as text, plus an icon.
