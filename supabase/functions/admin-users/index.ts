@@ -3,6 +3,8 @@
 //   set_password  { user_id, password }               অস্থায়ী পাসওয়ার্ড; সব ডিভাইস থেকে বের করা
 //   rename        { user_id, username }               ইউজারনেম বদল; সব ডিভাইস থেকে বের করা
 //   set_active    { user_id, active }                 চালু/বন্ধ; বন্ধ হলে সব ডিভাইস থেকে বের করা
+//   mfa_reset     { user_id }                         অন্য অ্যাডমিনের 2FA মুছে দেওয়া (নিজেরটা নয়)
+// user_id-এর বদলে target_username দেওয়া যায়; create-এ member_id-এর বদলে সদস্যের name দেওয়া যায়।
 // প্রতিটি কাজে ডাকা ব্যক্তির ভূমিকা সার্ভারে যাচাই হয়; অ্যাপ কী পাঠাল তা বিশ্বাস করা হয় না।
 import { adminClient, emailOf, reply, fail, preflight, readJson, getCaller, passwordProblem, USERNAME_RE } from "../_shared/uif.ts";
 
@@ -28,17 +30,23 @@ Deno.serve(async (req) => {
   // লক্ষ্য ব্যবহারকারী (create ছাড়া সব কাজে)
   async function target() {
     const id = String(b!.user_id ?? "");
-    if (!UUID_RE.test(id)) return null;
-    const { data } = await db.from("profiles").select("user_id, username, display_name, role").eq("user_id", id).maybeSingle();
-    return data;
+    const un = String(b!.target_username ?? "").trim().toLowerCase();
+    const q = db.from("profiles").select("user_id, username, display_name, role");
+    if (UUID_RE.test(id)) return (await q.eq("user_id", id).maybeSingle()).data;
+    if (USERNAME_RE.test(un)) return (await q.eq("username", un).maybeSingle()).data;
+    return null;
   }
 
   switch (action) {
     case "create": {
-      const memberId = String(b.member_id ?? "").trim();
+      let memberId = String(b.member_id ?? "").trim();
       const username = String(b.username ?? "").trim().toLowerCase();
       const password = String(b.password ?? "");
       if (!USERNAME_RE.test(username)) return reply(req, 400, { ok: false, error: "username_bad" });
+      if (!memberId && b.name) {
+        const { data: byName } = await db.from("members").select("id").eq("name", String(b.name).trim()).maybeSingle();
+        memberId = byName?.id ?? "";
+      }
       const { data: m } = await db.from("members").select("id, name").eq("id", memberId).maybeSingle();
       if (!m) return reply(req, 400, { ok: false, error: "member_missing" });
       const prob = passwordProblem(password, username, m.name);
@@ -105,6 +113,21 @@ Deno.serve(async (req) => {
       if (error) return reply(req, 400, { ok: false, error: "server" });
       if (!active) await db.rpc("srv_kill_sessions", { p_user: t.user_id, p_keep: null, p_reason: "disabled" });
       await log("user_active", `username=${t.username}, active=${active}`);
+      return reply(req, 200, { ok: true });
+    }
+
+    case "mfa_reset": {
+      const t = await target();
+      if (!t) return reply(req, 404, { ok: false, error: "user_missing" });
+      if (t.user_id === me.id) return reply(req, 400, { ok: false, error: "self" });
+      const { data: fl, error: le } = await db.auth.admin.mfa.listFactors({ userId: t.user_id });
+      if (le) return reply(req, 400, { ok: false, error: "server" });
+      for (const f of fl?.factors ?? []) {
+        const { error: de } = await db.auth.admin.mfa.deleteFactor({ userId: t.user_id, id: f.id });
+        if (de) return reply(req, 400, { ok: false, error: "server" });
+      }
+      await db.rpc("srv_kill_sessions", { p_user: t.user_id, p_keep: null, p_reason: "reset" });
+      await log("tfa_reset", `username=${t.username}`);
       return reply(req, 200, { ok: true });
     }
   }

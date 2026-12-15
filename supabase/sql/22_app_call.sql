@@ -107,7 +107,7 @@ end $$;
 -- ---------- পুরো তথ্য + ব্যবহারকারী (data ও withData) ----------
 create or replace function private.app_full(a public.profiles) returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('user', jsonb_build_object('name', a.display_name, 'username', a.username, 'role', a.role,
-                                                       'adminSet', a.must_change_pw, 'tfa', private.has_mfa(a.user_id)),
+                                                       'adminSet', a.must_change_pw, 'tfa', private.has_mfa(a.user_id), 'mid', a.member_id),
                             'cashOn', public.cash_on(), 'settings', private.app_settings(), 'data', public.app_data()) $$;
 
 -- ---------- মূল ফাংশন ----------
@@ -129,11 +129,11 @@ begin
   if x = 'maint' and act <> 'logout' then return jsonb_build_object('ok', false, 'error', 'maint', 'maint', private.mnt_msg()); end if;
   if x = 'suspended' then return jsonb_build_object('ok', false, 'auth', false, 'kicked', true, 'kick', 's', 'error', 'kicked'); end if;
   if x is not null and x <> 'maint' then return jsonb_build_object('ok', false, 'auth', false, 'kicked', false, 'kick', '', 'error', 'login_required'); end if;
-  if a.must_change_pw and act not in ('logout','ping','data','push_reg','push_unreg','push_pref','push_test') then
+  if a.must_change_pw and act not in ('logout','ping','data','push_reg','push_unreg','push_pref','push_test','photo_get') then
     return jsonb_build_object('ok', false, 'error', 'must_change_pw');
   end if;
   adm := a.role = 'admin';
-  if adm and not private.has_mfa(a.user_id) and act not in ('logout','ping','data','push_reg','push_unreg','push_pref','push_test','nf_read') then
+  if adm and not private.has_mfa(a.user_id) and act not in ('logout','ping','data','push_reg','push_unreg','push_pref','push_test','nf_read','photo_get') then
     return jsonb_build_object('ok', false, 'error', 'must_2fa');
   end if;
 
@@ -166,6 +166,36 @@ begin
     when 'push_test' then
       perform private.notify(array[a.user_id], '🔔 পরীক্ষা', 'পুশ নোটিফিকেশন ঠিকমতো আসছে', 'home', 'sys');
       r := jsonb_build_object('sent', 1);
+
+    -- ---------- ছবি ও রশিদ (ফাইল Storage-এ; এখানে শুধু পথ ও সংস্করণ। নিয়ম: 23_app_storage.sql) ----------
+    when 'photo_get' then
+      r := jsonb_build_object('list', (select coalesce(jsonb_agg(jsonb_build_object('name', m.name, 'path', ph.member_id || '.jpg', 'v', ph.version)), '[]')
+             from public.member_photos ph join public.members m on m.id = ph.member_id where m.name = any (private.jarr(p, 'names'))));
+    when 'photo_set' then
+      a := private.actor();
+      if a.member_id is null then perform private.fail('সদস্যের তালিকায় আপনার নাম নেই'); end if;
+      if not exists (select 1 from storage.objects o where o.bucket_id = 'photos' and o.name = a.member_id || '.jpg') then
+        perform private.fail('ছবি আপলোড হয়নি — আবার চেষ্টা করুন');
+      end if;
+      delete from private.storage_trash where bucket = 'photos' and path = a.member_id || '.jpg';
+      insert into public.member_photos (member_id, version, updated_by, updated_at) values (a.member_id, 1, a.display_name, now())
+      on conflict (member_id) do update set version = public.member_photos.version + 1, updated_by = excluded.updated_by, updated_at = now();
+      insert into public.activity_log (who, role, action, details) values (a.display_name, a.role, 'photo_set', 'নিজের ছবি');
+    when 'photo_del' then
+      a := private.actor();
+      if private.jt(p, 'name') = '' then k := a.member_id;
+      else perform private.need_admin(a); k := private.mid(private.jt(p, 'name')); end if;
+      delete from public.member_photos where member_id = k;
+      if not found then perform private.fail('ছবি নেই'); end if;
+      insert into private.storage_trash (bucket, path, why) values ('photos', k || '.jpg', 'del') on conflict do nothing;
+      insert into public.activity_log (who, role, action, details) values (a.display_name, a.role, 'photo_del', private.member_name(k));
+    when 'rc_get' then
+      perform private.actor();
+      k := private.jt(p, 'id');
+      select rc.path into x from public.receipts rc
+       where rc.payment_id = coalesce((select coalesce(py.group_id, py.id) from public.payments py where py.id = k), k);
+      if x is null or not public.rc_visible(x) then perform private.fail('রশিদের ছবি আর নেই'); end if;
+      r := jsonb_build_object('path', x);
 
     -- ---------- টাকা জমা (সদস্য, ক্যাশিয়ার, অ্যাডমিন) ----------
     when 'pay_add' then
