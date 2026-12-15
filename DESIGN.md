@@ -11,11 +11,11 @@ Components use the tokens, never raw hex values.
 
 | Token | Value | Role |
 |---|---|---|
-| `--bg` | `#0F172A` | page background (60%) |
-| `--s1` | `#1E293B` | card surface (30%) |
-| `--s2` | `#273449` | raised / inner surface, inputs |
+| `--bg` | `#172033` | page background (60%) |
+| `--s1` | `#212C40` | card surface (30%) |
+| `--s2` | `#2A364C` | raised / inner surface, inputs |
 | `--s3` | `#334155` | pressed, selected rows |
-| `--ln` | `#2F3B50` | hairline borders |
+| `--ln` | `#35425A` | hairline borders |
 | `--ln2` | `#475569` | stronger border, input focus base |
 | `--t` | `#FFFFFF` | main text (15:1 on card) |
 | `--m` | `#CBD5E1` | secondary text (7:1) |
@@ -80,3 +80,9 @@ Weights: 400 body, 600 headings and numbers. No weight above 600.
 
 Line icons from the inline SVG sprite (`<symbol id="i-…">`, Lucide style, 1.75 stroke, `currentColor`).
 Emoji are kept only inside message text (notifications, WhatsApp text), not as UI icons.
+
+## নীলের ব্যবহার (v345)
+
+- সমান গাঢ় নীল ভরাট নেই। মূল কার্ড: নীলের ভেতরে টোন-শিফট গ্রেডিয়েন্ট, ওপরে নরম আলো, ভেতরে ১px আলো-রেখা।
+- প্রধান বোতাম: `#346EEC → #2456D6` উপর-নিচ আভা, ভেতরে সাদা আলো-রেখা।
+- সক্রিয় ট্যাব/সিলেকশন: নীল ১৬% টিন্ট + `#BFDBFE` লেখা + নীল ৩৮% রেখা, পুরো ভরাট নয়।
