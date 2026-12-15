@@ -11,15 +11,15 @@ Components use the tokens, never raw hex values.
 
 | Token | Value | Role |
 |---|---|---|
-| `--bg` | `#0F1B33` | page background (60%) |
-| `--s1` | `#172A4D` | card surface (30%) |
-| `--s2` | `#1E3459` | raised / inner surface, inputs |
-| `--s3` | `#284070` | pressed, selected rows |
-| `--ln` | `#2B4573` | hairline borders |
-| `--ln2` | `#3B5A8C` | stronger border, input focus base |
+| `--bg` | `#0F172A` | page background (60%) |
+| `--s1` | `#1E293B` | card surface (30%) |
+| `--s2` | `#273449` | raised / inner surface, inputs |
+| `--s3` | `#334155` | pressed, selected rows |
+| `--ln` | `#2F3B50` | hairline borders |
+| `--ln2` | `#475569` | stronger border, input focus base |
 | `--t` | `#FFFFFF` | main text (15:1 on card) |
-| `--m` | `#C3D0E6` | secondary text (7:1) |
-| `--m2` | `#A9B9D6` | tertiary text, captions (≥4.5:1 on card) |
+| `--m` | `#CBD5E1` | secondary text (7:1) |
+| `--m2` | `#94A3B8` | tertiary text, captions (≥4.5:1 on card) |
 | `--acc` | `#60A5FA` | accent text, links, active icons (6.8:1) |
 | `--accf` | `#2563EB` | accent fill: primary buttons, selected pill (white text 5.3:1) |
 | `--ok` | `#34D399` | paid, profit, success |
