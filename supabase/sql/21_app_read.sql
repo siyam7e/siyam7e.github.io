@@ -102,7 +102,7 @@ create or replace function private.pay_mon(p public.payments) returns text langu
 -- ---------- পুরো তথ্য ----------
 create or replace function public.app_data() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
-declare a public.profiles := private.actor(); y int := private.cur_year();
+declare a public.profiles := private.reader(); y int := private.cur_year();
         adm boolean := a.role = 'admin'; stf boolean := a.role in ('admin','cashier'); d jsonb; x jsonb; me text := a.member_id;
 begin
   if not public.can_read() then perform private.fail('login_required'); end if;
@@ -210,7 +210,6 @@ begin
       'Logins', (select coalesce(jsonb_agg(jsonb_build_array(private.t_bd(h.at), coalesce(p.username, ''), coalesce(p.display_name, ''), h.kind, coalesce(h.device, '')) order by h.at), '[]')
                  from public.login_history h left join public.profiles p on p.user_id = h.user_id where h.at > now() - interval '30 days'),
       'Srv', jsonb_build_object('ver', 'supabase', 'sha', '', 'prev', '', 'prevVer', '', 'fail', '', 'loader', false),
-      'NfSent', (select coalesce(jsonb_agg(jsonb_build_array(n.id, private.t_bd(n.at), n.title, n.body, n.people, n.devices)), '[]') from public.nf_sent() n),
       'Tfa', jsonb_build_object('on', private.has_mfa(a.user_id), 'bk', 0, 'at', ''),
       'Users', (select coalesce(jsonb_agg(jsonb_build_array(p.display_name, p.username, p.role, case when p.active then 'চালু' else 'বন্ধ' end,
                   private.t_bd(p.last_seen), case when p.must_change_pw then '1' else '' end,
@@ -219,6 +218,10 @@ begin
                        else '""'::jsonb end,
                   (select count(*) from auth.sessions s where s.user_id = p.user_id), case when private.has_mfa(p.user_id) then 1 else 0 end)
                   order by p.created_at, p.username), '[]') from public.profiles p));
+    begin
+      d := d || jsonb_build_object('NfSent', (select coalesce(jsonb_agg(jsonb_build_array(n.id, private.t_bd(n.at), n.title, n.body, n.people, n.devices)), '[]') from public.nf_sent() n));
+    exception when others then null;
+    end;
     begin
       x := public.backup_status();
       d := d || jsonb_build_object('Backup', jsonb_build_object('last', coalesce(x->'last'->>'at', ''), 'url', '', 'auto', coalesce((x->>'on')::boolean, false),
