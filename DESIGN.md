@@ -71,7 +71,8 @@ Weights: 400 body, 600 headings and numbers. No weight above 600.
 | `--ease-spring` | `cubic-bezier(.34,1.56,.64,1)` | release after press, small pops |
 
 - Press: scale .96 on `:active` in 100ms, spring back.
-- Cards cascade in on page change (70ms apart, first 6 only).
+- Cards cascade in on page change (70ms apart, capped at 350ms, 320ms each).
+- Touch light: tappable `.gl` elements show a soft white radial light under the finger (7.5% white, 22% on filled buttons), in 100ms on press and out in 250ms on release. No colored glow or ring; the border only lifts to 16% white. Plain cards never light.
 - Only `transform` and `opacity` animate. No animation loops, except loading spinners while loading.
 - `prefers-reduced-motion: reduce`: no movement, 150ms fades only.
 
