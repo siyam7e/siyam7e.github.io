@@ -58,7 +58,7 @@ UIF অ্যাপের সার্ভার Google Apps Script + Sheets (স
 
 1. ✅ হয়ে গেছে: আসল প্রজেক্টে `sql/01`…`20` চালানো।
 2. ✅ হয়ে গেছে: Edge Functions deploy করা। Verify JWT বন্ধ রাখতে হবে: login, push, storage-clean, backup। Verify JWT চালু থাকবে: change-password, admin-users। তারপর `select private.push_setup('https://<ref>.supabase.co');` চালান।
-3. Supabase সেটিং: Auth-এ টোকেন হুক, TOTP (2FA), email-এর সেটিং (README-র ধাপ ২, ৪, ৫)।
+3. Supabase সেটিং: টোকেন হুক ✅ চালু হয়েছে (১৫-১২-২০২৬, `public.uif_token_hook`; শুধু supabase_auth_admin এটা চালাতে পারে)। বাকি: TOTP (2FA) আর email-এর সেটিং (README-র ধাপ ৪, ৫)।
 4. `FCM_SERVICE_ACCOUNT` secret বসানো হয়েছে (১৫-১২-২০২৬)। push ফাংশন এটা পড়তে পারে, আর এতে project_id, client_email ও private_key আছে। Google থেকে আসল চাবি নেওয়া আর ফোনে পুশ পৌঁছানো এখনো পরীক্ষা হয়নি। বাকি: অ্যাডমিন সেটিংয়ে Firebase web config দেওয়া।
 5. `backup/UIFBackup.gs` ব্যবহারকারীর Google অ্যাকাউন্টে বসানো, আর ব্যাকআপের চাবি বানানো (README-র ধাপ ৮)।
 6. আসল শিট থেকে প্রথমবার ডাটা আনা (`import/` পাতা)। এরপর সতর্কবার্তা আর সংখ্যা পুরনো অ্যাপের সঙ্গে মেলানো।
