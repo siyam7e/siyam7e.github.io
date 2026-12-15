@@ -91,6 +91,22 @@ begin
   return cardinality(gone);
 end $$;
 
+-- আপলোড হয়েছে কিন্তু কোনো রশিদে লাগেনি (সার্ভার রিকোয়েস্ট ফিরিয়ে দিলে): ১ দিন পর মোছার তালিকায়
+create or replace function private.rc_orphans() returns int
+language plpgsql security definer set search_path = '' as $$
+declare n int;
+begin
+  if to_regclass('storage.objects') is null then return 0; end if;
+  execute $q$
+    insert into private.storage_trash (bucket, path, why)
+    select 'receipts', o.name, 'orphan' from storage.objects o
+     where o.bucket_id = 'receipts' and o.created_at < now() - interval '1 day' and o.name not like '%/.emptyFolderPlaceholder'
+       and not exists (select 1 from public.receipts r where r.path = o.name)
+    on conflict do nothing$q$;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
 -- প্রতি ঘণ্টায়: রাত ৩টার পর দিনে একবার বাছাই; মোছার তালিকায় কিছু থাকলে Edge Function জাগানো
 create or replace function private.rc_hourly() returns text
 language plpgsql security definer set search_path = '' as $$
@@ -99,6 +115,7 @@ begin
   if extract(hour from bd) >= 3 and private.js_get(dk) is null then
     perform private.js_set(dk, '1');
     n := private.rc_clean();
+    perform private.rc_orphans();
   end if;
   select count(*) into w from private.storage_trash where tries < 10;
   if w = 0 then return case when n = 0 then 'কিছু নেই' else n || 'টি' end; end if;

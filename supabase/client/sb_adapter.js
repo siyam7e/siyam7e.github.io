@@ -63,6 +63,9 @@ case"tfa_init":{tk=await sbTok();if(!tk)return SB_OUT;for(f of await sbUser(tk))
  return{ok:true,secret:r.j.totp.secret,uri:r.j.totp.uri}}
 case"tfa_on":{tk=await sbTok();if(!tk)return SB_OUT;if(!SBS.f)return{ok:false,error:"আবার প্রথম থেকে শুরু করুন"};j=await sbVerify(tk,SBS.f,p.code);
  if(!j)return{ok:false,error:"tf_wrong"};sbSet(sbSess(j,null));return{ok:true,codes:null}}
+case"push_sched":return{ok:true};/* Supabase-এ সময়সূচি নিজে চলে */
+case"push_cfg":delete p.sa;break;/* Firebase-এর গোপন ফাইল সার্ভারের গোপন ঘরে থাকে; অ্যাপ থেকে পাঠানো হয় না */
+case"backup_now":return{ok:false,error:"হাতে ব্যাকআপ: script.google.com → UIF Backup → backupNow Run করুন"};
 case"tfa_codes":return{ok:false,error:"নতুন ব্যবস্থায় ব্যাকআপ কোড নেই। ফোন হারালে অন্য অ্যাডমিন 2FA রিসেট করবেন।"};
 case"photo_get":{j=await sbRpc("photo_get",{names:p.names||[]});if(!j.ok)return j;const photos={};
  await Promise.all((j.list||[]).map(async x=>{const img=await sbImg("photos",x.path).catch(()=>"");if(img)photos[x.name]={img,v:x.v}}));return{ok:true,photos}}
