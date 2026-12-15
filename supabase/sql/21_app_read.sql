@@ -224,8 +224,8 @@ begin
     end;
     begin
       x := public.backup_status();
-      d := d || jsonb_build_object('Backup', jsonb_build_object('last', coalesce(x->'last'->>'at', ''), 'url', '', 'auto', coalesce((x->>'on')::boolean, false),
-               'n', coalesce((x->'last'->>'tables')::int, 0), 'daily', true, 'err', coalesce(x->'error'->>'msg', x->>'error', ''), 'info', x->'last'));
+      d := d || jsonb_build_object('Backup', jsonb_build_object('last', private.t_bd(nullif(x->'last'->>'at', '')::timestamptz), 'url', '', 'auto', coalesce((x->>'on')::boolean, false),
+               'n', coalesce((x->'last'->>'tables')::int, 0), 'daily', true, 'err', coalesce(x->'error'->>'msg', x->>'error', ''), 'info', x->'last' || jsonb_build_object('rc', coalesce((x->'last'->>'files')::int, 0))));
     exception when others then null;
     end;
     d := d || jsonb_build_object('Push', jsonb_build_object(
