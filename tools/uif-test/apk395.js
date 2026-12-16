@@ -19,12 +19,12 @@ async function run(b,{newVer=6,twa=true,q='',lang=null,shot=null,click=false}){
  if(lang)await ctx.addInitScript(l=>{try{localStorage.setItem('uif_lang',l)}catch(e){}},lang);
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
  await p.goto('http://uif.test/index.html'+q);await p.waitForTimeout(1500);
- const shown=await p.$('#apku')!=null;let dl=null;
- if(shown&&shot){await p.waitForTimeout(600);await p.screenshot({path:path.join(__dirname,shot)})}
- if(shown&&click){const w=p.waitForEvent('download',{timeout:4000}).catch(()=>null);await p.click('#apku .akgo');const d=await w;dl=d&&d.url();await p.waitForTimeout(300);
-  dl={url:dl,btn:await p.textContent('#apku .akgo'),note:await p.textContent('#apku .akn'),noteShown:await p.isVisible('#apku .akn'),still:await p.$('#apku')!=null}}
+ const shown=await p.$('#apku')!=null;let dl=null;const btn=shown?await p.$eval('#apku .ok',e=>({svg:!!e.querySelector('svg'),text:e.textContent.trim(),label:e.getAttribute('aria-label')})):null;
+ if(shown&&shot)await p.screenshot({path:path.join(__dirname,shot)});
+ if(shown&&click){const w=p.waitForEvent('download',{timeout:4000}).catch(()=>null);await p.click('#apku .ok');const d=await w;dl=d&&d.url();await p.waitForTimeout(300);
+  dl={url:dl,note:await p.textContent('#apku .nt'),noteShown:await p.isVisible('#apku .nt'),still:await p.$('#apku')!=null}}
  const esc=shown?(await p.keyboard.press('Escape'),await p.mouse.click(5,5),await p.$('#apku')!=null):null;
- await ctx.close();return {shown,dl,esc,errs}}
+ await ctx.close();return {shown,dl,esc,errs,btn}}
 (async()=>{const b=await chromium.launch();
  let r=await run(b,{newVer:6});ok(!r.shown&&!r.errs.length,'আজ (APK_NEW=6): পুরনো APK-এ জানালা আসে না, কোনো ত্রুটি নেই '+r.errs.join('|'));
  r=await run(b,{newVer:7,twa:false});ok(!r.shown,'ব্রাউজারে (referrer নেই) কখনো আসে না');
@@ -34,7 +34,8 @@ async function run(b,{newVer=6,twa=true,q='',lang=null,shot=null,click=false}){
  ok(r.shown,'পুরনো APK (?apk নেই = 6), APK_NEW=7: জানালা আসে');
  ok(r.esc===true,'Escape বা বাইরে চাপলে বন্ধ হয় না (বাধ্যতামূলক)');
  ok(r.dl&&/UIF\.apk\?v=7$/.test(r.dl.url||''),'বোতামে UIF.apk?v=7 নামে: '+(r.dl&&r.dl.url));
- ok(r.dl&&r.dl.noteShown&&/UIF\.apk/.test(r.dl.note)&&/আবার/.test(r.dl.btn),'বোতাম চাপার পর এক লাইনে পরের কাজ, বোতাম "আবার ডাউনলোড"');
+ ok(r.dl&&r.dl.noteShown&&/ডাউনলোড শুরু/.test(r.dl.note),'বোতাম চাপার পর বার্তা দেখায়');
+ ok(r.btn&&r.btn.svg&&!r.btn.text&&/আপডেট ডাউনলোড/.test(r.btn.label),'v396: বোতামে শুধু ডাউনলোড চিহ্ন, লেখা নেই, aria-label আছে');
  ok(!r.errs.length,'কোনো ত্রুটি নেই '+r.errs.join('|'));
  r=await run(b,{newVer:7,lang:'en',shot:'apk395-en.png'});ok(r.shown,'ইংরেজিতেও জানালা আসে');
  await b.close();console.log(`\n${pass} পাস, ${fail} ব্যর্থ`);process.exit(fail?1:0)})();
