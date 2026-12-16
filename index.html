@@ -2573,6 +2573,8 @@ function flSync(){["lu","lp"].forEach(id=>{const i=document.getElementById(id);i
    আগে বাড়ালে সবাই পুরনো APK নামিয়ে আটকে যাবে। নতুন APK-এর start URL-এ ঠিক "?apk=<সংখ্যা>" আছে কিনা আগে যাচাই করুন।
    v396: বোতামে লেখার বদলে শুধু ডাউনলোড চিহ্ন (সিয়ামের অনুরোধ); স্ক্রিন-রিডারের জন্য aria-label-এ লেখা থাকে। */
 (()=>{const APK_NEW=6,PKG="io.github.siyam7e.twa";
+/* v399: APK শুধু Android-এর — iPhone/iPad বা অন্য কোনো ফোন/কম্পিউটারে কোনো অবস্থাতেই এই জানালা আসবে না (সিয়ামের অনুরোধ) */
+if(!/Android/i.test(navigator.userAgent)){try{sessionStorage.removeItem("uif_apkv")}catch(e){}return}
 let v=0;try{if(String(document.referrer).indexOf("android-app://"+PKG)==0){const q=parseInt(new URLSearchParams(location.search).get("apk"),10);v=q>0?q:6;sessionStorage.setItem("uif_apkv",String(v))}else v=+(sessionStorage.getItem("uif_apkv")||0)}catch(e){}
 if(!v||v>=APK_NEW)return;
 const en=typeof L!="undefined"&&L=="en",d=document.createElement("div");d.id="apku";
