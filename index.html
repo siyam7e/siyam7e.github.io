@@ -2651,7 +2651,14 @@ html body #tf2 #tf2g.vfy{box-shadow:none!important}
 #side .spt .spu{min-width:0;overflow:hidden;text-overflow:ellipsis;direction:ltr}
 /* v405: @ নীল (হীরার রঙে), ইউজারনেম "2 Shares"-এর মতো হালকা সাদাটে (সিয়ামের অনুরোধ) */
 #side .spt .spu{color:#C9D3E6;font-weight:500}
-#side .spt .spat{font-style:normal;color:#5CC8F2;font-weight:600;margin-right:1px}
+#side .spt .spat{font-style:normal;color:#FF8FB1;font-weight:600;margin-right:1px}
+/* v405: তারিখ ও "অনলাইন"-এর মতো জোড়া পিল — বাইরের পিলে @ইউজারনেম, ভেতরের রঙিন পিলে 💎 Shares (সিয়ামের অনুরোধ) */
+#side .spt small:has(.spu,.spd){align-self:flex-start;max-width:100%;box-sizing:border-box;gap:8px;margin-top:3px;padding:3px 3px 3px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:12px;line-height:1.2}
+#side .spt small:has(.spd):not(:has(.spu)){padding:3px}
+#side .spt small:has(.spu):not(:has(.spd)){padding:4px 10px}
+#side .spt .spdot{display:none}
+#side .spt .spd{padding:4px 9px 4px 7px;border-radius:999px;background:rgba(92,200,242,.12);border:1px solid rgba(92,200,242,.38);color:#E6F6FD!important;font-weight:600!important}
+#side .spt .spd svg{width:13px!important;height:13px!important}
 #side .spt .spd{flex:none;display:inline-flex;align-items:center;gap:5px;color:#C9D3E6;font-weight:500;direction:ltr}
 #side .spt .spd svg{width:15px;height:15px;flex:none;fill:none;stroke:#5CC8F2;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 #side .spt .spdot{flex:none;opacity:.5}
