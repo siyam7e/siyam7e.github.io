@@ -2190,7 +2190,7 @@ let TFS=null,TFC=null,TF2=null;
 const must2fa=()=>!!(API_URL&&USER&&USER.role=="admin"&&USER.tfa===false),asciiD=s=>String(s||"").replace(/[০-৯]/g,c=>"০১২৩৪৫৬৭৮৯".indexOf(c));
 async function tfCall(a,p){const bz=document.getElementById("busy");bz.innerHTML=`<div class="bzc"><div class="spin"></div><div>${t("wt")}</div></div>`;bz.style.display="flex";try{return await api(a,p)}catch(e){if(e.message!="auth")toast(t("e_"+e.message)||e.message,1);return null}finally{bz.style.display="none"}}
 function tf2Show(tf){TF2=tf;let d=document.getElementById("tf2");if(!d){d=document.createElement("div");d.id="tf2";document.body.appendChild(d)}
-d.innerHTML=`<div class="tf2b"><div class="tf2i">🔐</div><b>${t("tf_t")}</b><p>${t("tf_d")}</p><input id="tf2c" class="tfin" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="000000"><div id="tf2e" class="tf2e"></div><button class="b p" id="tf2g" onclick="tf2Go()">${t("tf_go")}</button><button class="b" onclick="tf2Close()">${t("cancel")}</button><small>${t("tf_bk")}</small></div>`;d.classList.add("on");
+d.innerHTML=`<div class="tf2b" role="dialog" aria-modal="true" aria-labelledby="tf2h"><div class="tf2i" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/></svg></div><span class="tf2s">${L=="en"?"Step 2":"দ্বিতীয় ধাপ"}</span><b id="tf2h">${L=="en"?"Authenticator code":"Authenticator কোড"}</b><p>${L=="en"?"Enter the 6-digit code under UIF in your Authenticator app.":"Authenticator অ্যাপে UIF-এর ৬ অঙ্কের কোডটি লিখুন"}</p><input id="tf2c" class="tfin" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="000000"><div id="tf2e" class="tf2e"></div><button class="b p" id="tf2g" onclick="tf2Go()">${t("tf_go")}</button><button class="b tf2x" onclick="tf2Close()">${t("cancel")}</button><small>${t("tf_bk")}</small></div>`;d.classList.add("on");
 const i=document.getElementById("tf2c");i.addEventListener("keydown",e=>{if(e.key=="Enter")tf2Go()});setTimeout(()=>i.focus(),120)}
 function tf2Close(){TF2=null;const d=document.getElementById("tf2");if(d)d.remove()}
 async function tf2Go(){const c=asciiD(document.getElementById("tf2c").value).replace(/[\s-]/g,""),er=document.getElementById("tf2e"),b=document.getElementById("tf2g");er.textContent="";
@@ -2609,5 +2609,38 @@ lwaSet()})()</script>
 #upd .ub{padding:0 13px!important;font-size:13.5px!important;min-height:38px!important}
 #upd .ux{display:none!important} /* v400: ✕ নেই — আপডেট করতেই হবে */
 @media (max-width:350px){#upd .ui{display:none!important}}
+</style>
+<style>/* v401: সব ছোট বার্তা (toast) এক লাইনে (সিয়ামের অনুরোধ) — আগে left:50%-এর কারণে বার্তার প্রস্থ পর্দার অর্ধেকে আটকে যেত, তাই ছোট লেখাও দুই লাইনে ভাঙত।
+   এখন লেখার মাপে চওড়া হয় (পর্দার দুই পাশে ১২px ফাঁক রেখে); না আঁটলে লেখা একটু ছোট হয় (১৪→১২px); তাতেও না আঁটলে তবেই ভাঙে, যাতে লেখা কাটা না পড়ে */
+#toast{width:max-content!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important;white-space:nowrap!important;text-wrap:nowrap}
+#toast.tw{white-space:normal!important;text-wrap:balance}
+#toast:not(.tw){white-space:nowrap!important}
+#toast.tw.tl{white-space:pre-line!important;text-align:left}
+</style><script>
+(()=>{const o=window.toast;if(typeof o!="function")return;
+const fit=e=>{e.classList.remove("tw");let z=parseFloat(getComputedStyle(e).fontSize)||14;while(e.scrollWidth>e.clientWidth+1&&z>12){z-=.5;e.style.fontSize=z+"px"}return e.scrollWidth<=e.clientWidth+1};
+/* কয়েক লাইনের বার্তা (\n) আগে " · " দিয়ে এক লাইনে জুড়ে দেখা হয়; তাতে না আঁটলে (যেমন ধাপে ধাপে নির্দেশ) আসল সাজানো লাইনেই দেখায় */
+window.toast=function(m,b){const s=typeof m=="string"?m:String(m),j=s.replace(/\s*\n+\s*/g," · ");o(j,b);
+const e=document.getElementById("toast");if(!e||fit(e))return;
+if(j!=s){o(s,b);e.style.fontSize="";e.classList.add("tw","tl");return}
+e.style.fontSize="";e.classList.add("tw")}})();
+</script>
+<style>/* v401: লগইনের দ্বিতীয় ধাপ (2FA) পপআপ — সাদা কার্ডের বদলে অ্যাপের গাঢ় নীল-সোনালি রঙে (APK আপডেট পপআপের মতো); লেখা ছোট ও গোছানো (সিয়ামের অনুরোধ) */
+#tf2{background:rgba(4,10,28,.62)!important;backdrop-filter:blur(6px)!important}
+#tf2 .tf2b{background:#0B1F4D;color:#fff;border:1px solid rgba(212,165,55,.35);border-radius:20px;padding:22px 18px 16px;max-width:380px;gap:0;box-shadow:0 24px 60px -12px rgba(0,0,0,.7);animation:spIn .3s ease backwards}
+#tf2 .tf2i{width:56px;height:56px;margin:0 auto 12px;border-radius:16px;display:grid;place-items:center;background:rgba(212,165,55,.12);border:1px solid rgba(212,165,55,.3);font-size:0}
+#tf2 .tf2i svg{width:28px;height:28px;fill:none;stroke:#F0CD6E;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#tf2 .tf2i>:not(svg){display:none!important}
+#tf2 .tf2s{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;color:#D4A537;margin:0 0 2px}
+#tf2 .tf2b>b{display:block;font-size:18px;line-height:1.35;font-weight:700;color:#fff}
+#tf2 .tf2b>p{margin:6px 0 16px;font-size:13.5px;line-height:1.55;color:#A9B7D6;text-wrap:balance}
+#tf2 .tfin{background:rgba(255,255,255,.06)!important;color:#fff!important;border:1.5px solid rgba(212,165,55,.55)!important;border-radius:14px!important;font-size:26px!important;letter-spacing:10px;text-indent:10px;padding:12px!important;caret-color:#F0CD6E;box-shadow:none!important;outline:none}
+#tf2 .tfin:focus{border-color:#F0CD6E!important;box-shadow:0 0 0 3px rgba(212,165,55,.18)!important}
+#tf2 .tfin::placeholder{color:rgba(255,255,255,.22)}
+#tf2 .tf2e{color:#FF8A80;font-size:13px;min-height:18px;margin:8px 0 6px;line-height:1.4}
+#tf2 .tf2b>.b{width:100%;min-height:50px;margin:0;border-radius:12px}
+html body #tf2 #tf2g.vfy{box-shadow:none!important}
+#tf2 .tf2x{margin-top:10px!important;background:transparent!important;color:#C9D3E6!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
+#tf2 .tf2b>small{display:block;margin:14px 0 0;font-size:12.5px;line-height:1.5;color:#8D9AB8;text-wrap:balance}
 </style>
 </body></html>
