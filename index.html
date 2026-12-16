@@ -1203,7 +1203,7 @@ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(UPDC)updBar(
 const chk=()=>{if(Date.now()-UPDT<6e5)return;UPDT=Date.now();reg.update().catch(()=>{})};
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")chk()});setInterval(chk,36e5)}
 function updBar(){if(document.getElementById("upd"))return;const d=document.createElement("div");d.id="upd";
-d.innerHTML=L=="en"?`<i class="ui" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3.9M4 4v4h4M4 13a8 8 0 0 0 14.9 3.9M20 20v-4h-4"/></svg></i><span class="ut"><b>Server update available</b><small>The new version starts in one tap</small></span><button class="ub" onclick="updGo()">Update</button><button class="ux" onclick="const u=this.parentNode;u.classList.add('out');setTimeout(()=>u.remove(),220)" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`:`<i class="ui" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3.9M4 4v4h4M4 13a8 8 0 0 0 14.9 3.9M20 20v-4h-4"/></svg></i><span class="ut"><b>সার্ভার আপডেট এসেছে</b><small>এক চাপেই নতুন সংস্করণ চালু হবে</small></span><button class="ub" onclick="updGo()">আপডেট করুন</button><button class="ux" onclick="const u=this.parentNode;u.classList.add('out');setTimeout(()=>u.remove(),220)" aria-label="বন্ধ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`;document.body.appendChild(d);const sp=d.querySelector("span"),fit=()=>{let z=14;sp.style.fontSize="";while(sp.scrollWidth>sp.clientWidth&&z>12){z-=.5;sp.style.fontSize=z+"px"}};fit();try{document.fonts.ready.then(fit)}catch(e){}}
+d.innerHTML=L=="en"?`<i class="ui" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3.9M4 4v4h4M4 13a8 8 0 0 0 14.9 3.9M20 20v-4h-4"/></svg></i><span class="ut"><b>Server update available</b><small>The new version starts in one tap</small></span><button class="ub" onclick="updGo()">Update</button>`:`<i class="ui" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3.9M4 4v4h4M4 13a8 8 0 0 0 14.9 3.9M20 20v-4h-4"/></svg></i><span class="ut"><b>সার্ভার আপডেট এসেছে</b><small>এক চাপেই নতুন সংস্করণ চালু হবে</small></span><button class="ub" onclick="updGo()">আপডেট করুন</button>`;document.body.appendChild(d);const sp=d.querySelector("span"),fit=()=>{let z=14;sp.style.fontSize="";while(sp.scrollWidth>sp.clientWidth&&z>12){z-=.5;sp.style.fontSize=z+"px"}};fit();try{document.fonts.ready.then(fit)}catch(e){}}
 function updGo(){const b=document.querySelector("#upd .ub");if(b){b.disabled=true;b.textContent="…"}location.reload()}
 /* ---- iPhone: "Add to Home Screen" ধাপে ধাপে ---- */
 const IOS=(()=>{try{const u=navigator.userAgent;return(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))&&!(navigator.standalone||matchMedia("(display-mode: standalone)").matches)}catch(e){return false}})();
@@ -2599,4 +2599,15 @@ s.textContent=en?"Contact on WhatsApp":"WhatsApp-এ যোগাযোগ";
 a.href="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(en?"Assalamu alaikum, I need help logging in to the UIF app.":"আসসালামু আলাইকুম, UIF অ্যাপে লগইন নিয়ে সাহায্য দরকার।")}
 if(typeof showLogin=="function"){const o=showLogin;showLogin=function(){const r=o.apply(this,arguments);lwaSet();return r}}
 lwaSet()})()</script>
+<style>/* v400: সার্ভার আপডেট বার্তার লেখা এক লাইনে — শিরোনাম ও ছোট লেখা দুটোই ভাঙবে না (সিয়ামের অনুরোধ); জায়গা বাঁচাতে ফাঁক, চিহ্ন ও বোতাম একটু ছোট */
+#upd{gap:8px!important;padding:10px!important}
+#upd .ui{width:34px!important;height:34px!important;border-radius:11px!important}
+#upd .ui svg{width:18px!important;height:18px!important}
+#upd .ut b,#upd .ut small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis}
+#upd .ut b{font-size:14px!important}
+#upd .ut small{font-size:11.5px!important}
+#upd .ub{padding:0 13px!important;font-size:13.5px!important;min-height:38px!important}
+#upd .ux{display:none!important} /* v400: ✕ নেই — আপডেট করতেই হবে */
+@media (max-width:350px){#upd .ui{display:none!important}}
+</style>
 </body></html>
