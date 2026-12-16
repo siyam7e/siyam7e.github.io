@@ -2555,82 +2555,43 @@ function flSync(){["lu","lp"].forEach(id=>{const i=document.getElementById(id);i
 </script><script>/* v393: হোম পেজ এক স্ক্রিনে — জায়গা কম পড়লে "মনোযোগ দরকার"-এর সারিগুলো একটু চাপা হয় (সিয়ামের অনুরোধ) */function hmFit(){const m=document.getElementById("m"),n=document.getElementById("bnav");if(!m)return;const home=!!m.querySelector(":scope>.hgr");m.classList.toggle("hv393",home);const rows=[...m.querySelectorAll(".attc .atr")];rows.forEach(e=>{e.style.minHeight="";e.style.paddingTop=e.style.paddingBottom=""});if(!home||!n||!n.offsetHeight||!rows.length)return;const last=[...m.children].filter(e=>e.offsetHeight).pop(),over=last.getBoundingClientRect().bottom+scrollY-(n.getBoundingClientRect().top-12);if(over<=0)return;const h0=rows[0].offsetHeight,h=Math.max(38,Math.floor(h0-over/rows.length));rows.forEach(e=>{e.style.minHeight=h+"px";e.style.paddingTop=e.style.paddingBottom="2px"})}
 /* v390: প্লেনের অংশ নামের পরের খালি জায়গা অনুযায়ী বড়/বামে — নাম কখনো ঢাকবে না */function hplFit(){const g=document.querySelector(".hgr"),t=g&&g.querySelector(".hgt"),p=g&&g.querySelector(".hpl");if(!p)return;p.style.cssText="display:none";t.style.flex="none";const tw=t.getBoundingClientRect().width;t.style.flex="";const av=g.clientWidth-tw-8,sc=Math.max(.6,Math.min(1.15,av/140)),W=140,H=64,v=(-(H*(1-sc))/2).toFixed(1);p.style.cssText=`transform:scale(${sc.toFixed(3)});transform-origin:100% 50%;margin:${v}px 0 ${v}px ${(-(W*(1-sc))).toFixed(1)}px`}addEventListener("resize",()=>window.hplFit&&hplFit());document.fonts&&document.fonts.ready.then(()=>hplFit());
 (function(){const n=document.getElementById("bnav");if(!n)return;const f=()=>{if(!n.offsetHeight)return;/* v392: ভাসমান মেনু — স্ক্রিনের নিচ থেকে মেনুর উপর পর্যন্ত পুরো জায়গা */const h=Math.round(innerHeight-n.getBoundingClientRect().top);if(h>0)document.documentElement.style.setProperty("--bnh",h+"px");window.hmFit&&hmFit()};if(window.ResizeObserver)new ResizeObserver(f).observe(n,{box:"border-box"});addEventListener("resize",f);f()})()</script>
-<style>/* v395 (নকশা v396): পুরনো APK-এ বাধ্যতামূলক "নতুন অ্যাপ" জানালা — লগইনের আলো, সোনালি বোতাম, ধাপের রেখা (সিয়ামের অনুরোধ: সার্ভার আপডেটের বার্তা থেকে আলাদা ও আরও যত্নের) */
-#apku{position:fixed;inset:0;z-index:9999;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:max(28px,env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(circle at 25% 10%,#1E4A9E,#0B1F4D 55%,#071433);color:#fff}
-#apku::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(42% 32% at 50% 18%,rgba(232,193,92,.18),transparent 70%),radial-gradient(50% 40% at 15% 85%,rgba(59,111,209,.22),transparent 75%)}
-#apku .akw{outline:none;position:relative;width:100%;max-width:400px;text-align:center;display:block;margin:auto 0}
-#apku .akl{position:relative;width:88px;height:88px;margin:0 auto 14px}
-#apku .akl::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(circle,rgba(232,193,92,.42),rgba(232,193,92,.1) 45%,transparent 70%)}
-#apku .akl img{position:relative;width:88px;height:88px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(232,193,92,.4),0 14px 34px -10px rgba(0,0,0,.7)}
-#apku .akb{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:5px 12px;border-radius:999px;background:rgba(232,193,92,.14);border:1px solid rgba(232,193,92,.35);color:#F0CD6E;font-size:12.5px;font-weight:600;letter-spacing:.2px}
-#apku .akb i{width:6px;height:6px;border-radius:50%;background:#F0CD6E;box-shadow:0 0 8px #F0CD6E}
-#apku h2{margin:0 0 6px;font-size:22px;line-height:1.3;font-weight:700;color:#fff;-webkit-text-fill-color:#fff;background:none;letter-spacing:0;text-align:center}
-#apku .aks{margin:0 auto 14px;max-width:340px;color:#C9D3E6;font-size:14.5px;line-height:1.6}
-#apku .akv{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 16px}
-#apku .akv span{display:flex;flex-direction:column;gap:1px;min-width:92px;padding:6px 14px;border-radius:14px;font-size:11.5px;color:#9FB0D0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
-#apku .akv b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
-#apku .akv span.aknw{background:linear-gradient(145deg,rgba(246,215,126,.2),rgba(212,165,55,.12));border-color:rgba(232,193,92,.45);color:#F0CD6E}
-#apku .akv span.aknw b{color:#F6D77E}
-#apku .akv svg{width:20px;height:20px;flex:none;fill:none;stroke:#F0CD6E;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#apku .akc{background:linear-gradient(180deg,rgba(18,36,82,.88),rgba(11,26,62,.92));border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:18px 16px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 48px -20px rgba(0,0,0,.7);text-align:left}
-#apku ol{list-style:none;margin:0 0 14px;padding:0}
-#apku li{position:relative;display:flex;gap:14px;padding:0 0 12px;margin:0;text-align:left}
-#apku li:last-child{padding-bottom:4px}
-#apku li:not(:last-child)::after{content:"";position:absolute;left:17px;top:38px;bottom:2px;width:2px;border-radius:2px;background:rgba(255,255,255,.1)}
-#apku li.akdn:not(:last-child)::after{background:linear-gradient(#D4A537,rgba(212,165,55,.25))}
-#apku .aki{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#9FB0D0;transition:background .25s,color .25s,border-color .25s}
-#apku .aki svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#apku li.akac .aki{background:linear-gradient(145deg,#F6D77E,#D4A537);border-color:transparent;color:#0B1736;box-shadow:0 0 0 4px rgba(232,193,92,.16)}
-#apku li.akdn .aki{background:rgba(52,199,123,.16);border-color:rgba(52,199,123,.45);color:#5BD99A}
-#apku .akx{padding-top:6px;min-width:0;flex:1}
-#apku .akx b{display:block;font-size:15px;line-height:1.35;color:#fff}
-#apku li:not(.akac):not(.akdn) .akx b{color:#DCE3F2}
-#apku .akx small{display:block;margin-top:3px;font-size:13px;line-height:1.5;color:#9FB0D0}
-#apku .akx em{font-style:normal;color:#F0CD6E;font-weight:600}
-#apku .akgo{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:16px;padding:0 18px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;color:#0B1736;background:linear-gradient(145deg,#F6D77E,#D4A537);box-shadow:0 12px 26px -12px rgba(232,193,92,.9),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .12s}
-#apku .akgo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+<style>/* v395 (নকশা v397): পুরনো APK-এ বাধ্যতামূলক আপডেট — সরল পপআপ: লোগো, শিরোনাম, এক লাইন, একটি বোতাম; অ্যাপের নেভি-সোনালি রং (সিয়ামের অনুরোধ: সিম্পল, মডার্ন, পপআপ) */
+#apku{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px 20px calc(20px + env(safe-area-inset-bottom));background:rgba(4,10,28,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:akFd .25s ease backwards}
+#apku .akw{position:relative;width:100%;max-width:340px;padding:30px 22px 22px;border-radius:24px;background:#0B1F4D;border:1px solid rgba(212,165,55,.35);box-shadow:0 30px 60px -20px rgba(0,0,0,.75);color:#fff;text-align:center;outline:none;animation:akIn .35s cubic-bezier(.2,.9,.3,1.15) backwards}
+#apku .akw::before{content:"";position:absolute;left:50%;top:0;width:160px;height:120px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(232,193,92,.18),transparent);pointer-events:none}
+#apku .akl{position:relative;width:76px;height:76px;border-radius:50%;margin:0 auto 18px;display:block;box-shadow:0 0 0 6px rgba(212,165,55,.1),0 10px 26px -8px rgba(232,193,92,.5)}
+#apku h2{position:relative;margin:0 0 6px;font-size:20px;line-height:1.35;font-weight:700;color:#fff;-webkit-text-fill-color:#fff;background:none;letter-spacing:0}
+#apku .aks{margin:0 0 22px;color:#A9B6D3;font-size:14.5px;line-height:1.6}
+#apku .akgo{width:100%;min-height:50px;border:0;border-radius:14px;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;color:#0B1736;background:linear-gradient(145deg,#F6D77E,#D4A537);box-shadow:0 10px 24px -12px rgba(232,193,92,.9);transition:transform .12s,background .2s,color .2s}
 #apku .akgo:active{transform:scale(.97)}
-#apku .akgo.akag{background:transparent;color:#F0CD6E;box-shadow:inset 0 0 0 1.5px rgba(232,193,92,.6);min-height:48px;font-size:15px}
-#apku .akn{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(52,199,123,.1);border:1px solid rgba(52,199,123,.3);color:#BFEBD3;font-size:13px;line-height:1.5}
+#apku .akgo.akag{background:rgba(255,255,255,.07);color:#F0CD6E;box-shadow:inset 0 0 0 1px rgba(212,165,55,.45)}
+#apku .akn{margin:-8px 0 16px;padding:10px 12px;border-radius:12px;background:rgba(212,165,55,.1);color:#E6EBF5;font-size:13.5px;line-height:1.55}
+#apku .akn b{color:#F0CD6E;font-weight:600}
 #apku .akn[hidden]{display:none}
-#apku .akn svg{flex:none;width:16px;height:16px;margin-top:2px;fill:none;stroke:#5BD99A;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#apku .akf{margin:14px 0 0;padding:0;border:0;background:none;color:#7F8FB0;font-size:12.5px;line-height:1.6;text-align:center}
-#apku .akf svg{width:13px;height:13px;vertical-align:-2px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#apku .akw>*{animation:apUp .45s cubic-bezier(.2,.8,.2,1) backwards}
-#apku .akw>:nth-child(2){animation-delay:.05s}#apku .akw>:nth-child(3){animation-delay:.1s}#apku .akw>:nth-child(4){animation-delay:.15s}#apku .akw>:nth-child(5){animation-delay:.2s}#apku .akw>:nth-child(6){animation-delay:.25s}#apku .akw>:nth-child(7){animation-delay:.3s}
-@keyframes apUp{from{opacity:0;transform:translateY(12px)}}
-@media (prefers-reduced-motion:reduce){#apku .akw>*{animation:none}#apku .aki,#apku .akgo{transition:none}}
+#apku .akn:not([hidden]){animation:akUp .3s ease backwards}
+@keyframes akFd{from{opacity:0}}
+@keyframes akIn{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes akUp{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){#apku,#apku *{animation:none!important;transition:none!important}}
 </style><script>/* v395: পুরনো APK থেকে খুললে বাধ্যতামূলক আপডেট (সিয়ামের অনুরোধ) — বন্ধ করার বোতাম নেই।
    APK চেনা: অ্যাপ (TWA) খোলার সময় document.referrer = "android-app://io.github.siyam7e.twa"। ব্রাউজার/আইফোনে এটা থাকে না, তাই সেখানে কখনো আসে না।
    APK-এর সংস্করণ: APK 7 থেকে PWABuilder-এর start URL-এ "?apk=7" (version code) দেওয়া থাকে; না থাকলে ধরা হয় 6 (প্রথম APK)।
    APK_NEW = সাইটে রাখা UIF.apk-এর version code। নতুন UIF.apk সাইটে তোলার পরেই এটা বাড়াতে হবে —
    আগে বাড়ালে সবাই পুরনো APK নামিয়ে আটকে যাবে। নতুন APK-এর start URL-এ ঠিক "?apk=<সংখ্যা>" আছে কিনা আগে যাচাই করুন।
-   v396: নকশা নতুন — সার্ভার আপডেটের ছোট বার্তা ("নতুন সংস্করণ এসেছে") থেকে আলাদা কথা ও চেহারা; বোতাম চাপলে ধাপ ১ ✓, ধাপ ২ উজ্জ্বল। */
+   v397: নকশা সরল পপআপ — পেছনে অ্যাপ ঝাপসা; শুরুতে শুধু লোগো, শিরোনাম, এক লাইন, বোতাম; চাপার পরে এক লাইনে পরের কাজ। বাইরে চাপলে বন্ধ হয় না। */
 (()=>{const APK_NEW=6,PKG="io.github.siyam7e.twa";
 let v=0;try{if(String(document.referrer).indexOf("android-app://"+PKG)==0){const q=parseInt(new URLSearchParams(location.search).get("apk"),10);v=q>0?q:6;sessionStorage.setItem("uif_apkv",String(v))}else v=+(sessionStorage.getItem("uif_apkv")||0)}catch(e){}
 if(!v||v>=APK_NEW)return;
-const en=typeof L!="undefined"&&L=="en",n2=x=>en?String(x):String(x).replace(/\d/g,c=>"০১২৩৪৫৬৭৮৯"[c]),ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,
-IDL=ic('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),IFL=ic('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),IUP=ic('<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>'),
-ICK=ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),IAR=ic('<path d="M5 12h14M13 6l6 6-6 6"/>'),ISH=ic('<path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/>'),
-d=document.createElement("div");d.id="apku";
+const en=typeof L!="undefined"&&L=="en",d=document.createElement("div");d.id="apku";
 d.innerHTML=`<div class="akw" role="dialog" aria-modal="true" aria-labelledby="apkuh" aria-describedby="apkus" tabindex="-1">
-<div class="akl"><img src="logo.png" alt=""></div>
-<div><span class="akb"><i></i>${en?"New app available":"নতুন অ্যাপ প্রস্তুত"}</span></div>
-<h2 id="apkuh">${en?"Install the new UIF app":"নতুন UIF অ্যাপ ইনস্টল করুন"}</h2>
-<p class="aks" id="apkus">${en?"The app on this phone is out of date. Install the new app once to continue — you get the new icon, and your login and data stay exactly as they are.":"এই ফোনের অ্যাপটি পুরনো হয়ে গেছে। চালিয়ে যেতে নতুন অ্যাপটি একবার ইনস্টল করে নিন — নতুন আইকন পাবেন, আর আপনার লগইন ও সব তথ্য যেমন আছে তেমনই থাকবে।"}</p>
-<div class="akv"><span>${en?"Current":"বর্তমান"}<b>${n2(v)}.${n2(0)}</b></span>${IAR}<span class="aknw">${en?"New":"নতুন"}<b>${n2(APK_NEW)}.${n2(0)}</b></span></div>
-<div class="akc"><ol>
-<li class="akac"><span class="aki">${IDL}</span><span class="akx"><b>${en?"Download the new app":"নতুন অ্যাপ ডাউনলোড করুন"}</b><small>${en?"Tap the gold button below":"নিচের সোনালি বোতামটি চাপুন"}</small></span></li>
-<li><span class="aki">${IFL}</span><span class="akx"><b>${en?"Open the file":"ফাইলটি খুলুন"}</b><small>${en?"When it finishes, tap <em>UIF.apk</em> in the notification":"ডাউনলোড শেষে নোটিফিকেশনে <em>UIF.apk</em> চাপুন"}</small></span></li>
-<li><span class="aki">${IUP}</span><span class="akx"><b>${en?"Tap Update":"\u201cআপডেট\u201d চাপুন"}</b><small>${en?"If asked the first time: <em>Settings</em> → turn on <em>Allow</em>, then come back":"প্রথমবার অনুমতি চাইলে <em>Settings</em> → <em>Allow</em> চালু করে ফিরে আসুন"}</small></span></li></ol>
-<button type="button" class="akgo">${IDL}<span>${en?"Download new app":"নতুন অ্যাপ ডাউনলোড করুন"}</span></button>
-<p class="akn" role="status" hidden></p></div>
-<p class="akf">${ISH}${en?"Downloads from UIF's own website. Need help? Contact the admin.":"ফাইলটি UIF-এর নিজস্ব সাইট থেকে আসে। সমস্যা হলে অ্যাডমিনের সঙ্গে যোগাযোগ করুন।"}</p></div>`;
-const show=()=>{document.body.appendChild(d);document.documentElement.style.overflow="hidden";const b=d.querySelector(".akgo"),n=d.querySelector(".akn"),li=d.querySelectorAll("li");
+<img class="akl" src="logo.png" alt="">
+<h2 id="apkuh">${en?"New app available":"নতুন অ্যাপ এসেছে"}</h2>
+<p class="aks" id="apkus">${en?"Update the app to continue":"চালিয়ে যেতে অ্যাপটি আপডেট করুন"}</p>
+<p class="akn" role="status" hidden>${en?"When the download finishes, open <b>UIF.apk</b> and tap <b>Update</b>":"ডাউনলোড শেষে <b>UIF.apk</b> খুলে <b>Update</b> চাপুন"}</p>
+<button type="button" class="akgo">${en?"Update":"আপডেট করুন"}</button></div>`;
+const show=()=>{document.body.appendChild(d);document.documentElement.style.overflow="hidden";const b=d.querySelector(".akgo"),n=d.querySelector(".akn");
 b.addEventListener("click",()=>{const a=document.createElement("a");a.href="UIF.apk?v="+APK_NEW;a.download="UIF.apk";document.body.appendChild(a);a.click();a.remove();
-li[0].className="akdn";li[0].querySelector(".aki").innerHTML=ICK;li[1].className="akac";
-n.hidden=false;n.innerHTML=ICK+`<span>${en?"Download started. Now open UIF.apk from the notification (step 2). If nothing happened, tap the button again.":"ডাউনলোড শুরু হয়েছে। এবার নোটিফিকেশন থেকে UIF.apk খুলুন (ধাপ ২)। কিছু না হলে বোতামটি আবার চাপুন।"}</span>`;
-b.classList.add("akag");b.querySelector("span").textContent=en?"Download again":"আবার ডাউনলোড করুন"});
+n.hidden=false;b.classList.add("akag");b.textContent=en?"Download again":"আবার ডাউনলোড করুন"});
 d.querySelector(".akw").focus({preventScroll:true})};
 document.body?show():addEventListener("DOMContentLoaded",show)})()</script>
 </body></html>

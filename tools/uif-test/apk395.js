@@ -22,7 +22,7 @@ async function run(b,{newVer=6,twa=true,q='',lang=null,shot=null,click=false}){
  const shown=await p.$('#apku')!=null;let dl=null;
  if(shown&&shot){await p.waitForTimeout(600);await p.screenshot({path:path.join(__dirname,shot)})}
  if(shown&&click){const w=p.waitForEvent('download',{timeout:4000}).catch(()=>null);await p.click('#apku .akgo');const d=await w;dl=d&&d.url();await p.waitForTimeout(300);
-  dl={url:dl,steps:await p.$$eval('#apku li',l=>l.map(x=>x.className).join(',')),note:await p.textContent('#apku .akn'),noteShown:await p.isVisible('#apku .akn'),still:await p.$('#apku')!=null}}
+  dl={url:dl,btn:await p.textContent('#apku .akgo'),note:await p.textContent('#apku .akn'),noteShown:await p.isVisible('#apku .akn'),still:await p.$('#apku')!=null}}
  const esc=shown?(await p.keyboard.press('Escape'),await p.mouse.click(5,5),await p.$('#apku')!=null):null;
  await ctx.close();return {shown,dl,esc,errs}}
 (async()=>{const b=await chromium.launch();
@@ -34,7 +34,7 @@ async function run(b,{newVer=6,twa=true,q='',lang=null,shot=null,click=false}){
  ok(r.shown,'পুরনো APK (?apk নেই = 6), APK_NEW=7: জানালা আসে');
  ok(r.esc===true,'Escape বা বাইরে চাপলে বন্ধ হয় না (বাধ্যতামূলক)');
  ok(r.dl&&/UIF\.apk\?v=7$/.test(r.dl.url||''),'বোতামে UIF.apk?v=7 নামে: '+(r.dl&&r.dl.url));
- ok(r.dl&&r.dl.noteShown&&/ডাউনলোড শুরু/.test(r.dl.note)&&r.dl.steps=='akdn,akac,','বোতাম চাপার পর বার্তা দেখায়');
+ ok(r.dl&&r.dl.noteShown&&/UIF\.apk/.test(r.dl.note)&&/আবার/.test(r.dl.btn),'বোতাম চাপার পর এক লাইনে পরের কাজ, বোতাম "আবার ডাউনলোড"');
  ok(!r.errs.length,'কোনো ত্রুটি নেই '+r.errs.join('|'));
  r=await run(b,{newVer:7,lang:'en',shot:'apk395-en.png'});ok(r.shown,'ইংরেজিতেও জানালা আসে');
  await b.close();console.log(`\n${pass} পাস, ${fail} ব্যর্থ`);process.exit(fail?1:0)})();
