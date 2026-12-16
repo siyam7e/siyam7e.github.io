@@ -14,7 +14,8 @@ await test('home','.k','স্ট্যাট কার্ড');
 await test('not','.nt p','নোটিশের লেখা');
 await test('rules','.rule p','নিয়মের লেখা');
 await test('pay','input','ইনপুট ঘর');
-// লোগোতে চাপলে হোমে ফেরে কিনা
-await p.evaluate(()=>go('me'));await p.waitForTimeout(800);await p.click('.top .avw');await p.waitForTimeout(800);
-console.log('লোগো চাপলে পেজ:',await p.evaluate(()=>tab));
+// v403: হেডারের পুরনো লোগো-বোতাম (.top .avw) আর নেই — নতুন হেডারের লোগো শুধু দেখানোর জন্য; হোমে ফেরা এখন নিচের "হোম" বোতামে
+await p.evaluate(()=>go('me'));await p.waitForTimeout(800);await p.click('#bnav button[onclick*="\'home\'"]');await p.waitForTimeout(800);
+console.log('নিচের হোম বোতাম চাপলে পেজ:',await p.evaluate(()=>tab));
+console.log('হেডারে লোগো দেখা যায়:',await p.evaluate(()=>{const e=document.querySelector('.top .tbrand .tlg');return!!e&&e.complete&&e.naturalWidth>0}));
 console.log('errs',errs);await b.close()})();
