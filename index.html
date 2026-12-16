@@ -2555,18 +2555,18 @@ function flSync(){["lu","lp"].forEach(id=>{const i=document.getElementById(id);i
 </script><script>/* v393: হোম পেজ এক স্ক্রিনে — জায়গা কম পড়লে "মনোযোগ দরকার"-এর সারিগুলো একটু চাপা হয় (সিয়ামের অনুরোধ) */function hmFit(){const m=document.getElementById("m"),n=document.getElementById("bnav");if(!m)return;const home=!!m.querySelector(":scope>.hgr");m.classList.toggle("hv393",home);const rows=[...m.querySelectorAll(".attc .atr")];rows.forEach(e=>{e.style.minHeight="";e.style.paddingTop=e.style.paddingBottom=""});if(!home||!n||!n.offsetHeight||!rows.length)return;const last=[...m.children].filter(e=>e.offsetHeight).pop(),over=last.getBoundingClientRect().bottom+scrollY-(n.getBoundingClientRect().top-12);if(over<=0)return;const h0=rows[0].offsetHeight,h=Math.max(38,Math.floor(h0-over/rows.length));rows.forEach(e=>{e.style.minHeight=h+"px";e.style.paddingTop=e.style.paddingBottom="2px"})}
 /* v390: প্লেনের অংশ নামের পরের খালি জায়গা অনুযায়ী বড়/বামে — নাম কখনো ঢাকবে না */function hplFit(){const g=document.querySelector(".hgr"),t=g&&g.querySelector(".hgt"),p=g&&g.querySelector(".hpl");if(!p)return;p.style.cssText="display:none";t.style.flex="none";const tw=t.getBoundingClientRect().width;t.style.flex="";const av=g.clientWidth-tw-8,sc=Math.max(.6,Math.min(1.15,av/140)),W=140,H=64,v=(-(H*(1-sc))/2).toFixed(1);p.style.cssText=`transform:scale(${sc.toFixed(3)});transform-origin:100% 50%;margin:${v}px 0 ${v}px ${(-(W*(1-sc))).toFixed(1)}px`}addEventListener("resize",()=>window.hplFit&&hplFit());document.fonts&&document.fonts.ready.then(()=>hplFit());
 (function(){const n=document.getElementById("bnav");if(!n)return;const f=()=>{if(!n.offsetHeight)return;/* v392: ভাসমান মেনু — স্ক্রিনের নিচ থেকে মেনুর উপর পর্যন্ত পুরো জায়গা */const h=Math.round(innerHeight-n.getBoundingClientRect().top);if(h>0)document.documentElement.style.setProperty("--bnh",h+"px");window.hmFit&&hmFit()};if(window.ResizeObserver)new ResizeObserver(f).observe(n,{box:"border-box"});addEventListener("resize",f);f()})()</script>
-<style>/* v395: পুরনো APK-এ বাধ্যতামূলক আপডেট জানালা — iPhone পপআপের (#iosp) ডিজাইনে। v396: ছোট ও সরল — শুধু শিরোনাম, ৩ ধাপ, চিহ্নের বোতাম (সিয়ামের অনুরোধ) */
+<style>/* v395: পুরনো APK-এ বাধ্যতামূলক আপডেট জানালা — iPhone পপআপের (#iosp) ডিজাইনে। v396: একটু ছোট (৩৯০px) ও সরল — শুধু শিরোনাম, ৩ ধাপ, চিহ্নের বোতাম (সিয়ামের অনুরোধ) */
 #apku{position:fixed;inset:0;z-index:9999;background:#071433;display:flex;align-items:center;justify-content:center;padding:16px 20px calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
-#apku .apc{outline:none;width:100%;max-width:340px;background:#0B1F4D;color:#fff;border-radius:20px;padding:20px 14px 14px;border:1px solid rgba(212,165,55,.35);text-align:center;animation:spIn .3s ease backwards}
-#apku img{width:56px;height:56px;display:block;margin:0 auto 10px}
-#apku h3{margin:0 0 14px;font-size:17px}
-#apku ol{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left}
-#apku li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px;font-size:13.5px;line-height:1.45}
-#apku li em{flex:none;width:22px;height:22px;border-radius:50%;background:#D4A537;color:#071433;font-style:normal;font-weight:600;font-size:12px;display:flex;align-items:center;justify-content:center}
+#apku .apc{outline:none;width:100%;max-width:390px;background:#0B1F4D;color:#fff;border-radius:20px;padding:22px 16px 16px;border:1px solid rgba(212,165,55,.35);text-align:center;animation:spIn .3s ease backwards}
+#apku img{width:66px;height:66px;display:block;margin:0 auto 10px}
+#apku h3{margin:0 0 16px;font-size:18px}
+#apku ol{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:9px;text-align:left}
+#apku li{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.06);border-radius:13px;padding:9px 12px;font-size:14px;line-height:1.5}
+#apku li em{flex:none;width:24px;height:24px;border-radius:50%;background:#D4A537;color:#071433;font-style:normal;font-weight:600;font-size:12.5px;display:flex;align-items:center;justify-content:center}
 #apku li b{color:#F0CD6E}
-#apku .ok{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border:0;border-radius:12px;padding:10px;cursor:pointer;background:#D4A537;color:#071433;transition:transform .12s}
+#apku .ok{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border:0;border-radius:12px;padding:10px;cursor:pointer;background:#D4A537;color:#071433;transition:transform .12s}
 #apku .ok:active{transform:scale(.97)}
-#apku .ok svg{width:24px;height:24px}
+#apku .ok svg{width:26px;height:26px}
 #apku .nt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
 </style><script>/* v395: পুরনো APK থেকে খুললে বাধ্যতামূলক আপডেট (সিয়ামের অনুরোধ) — বন্ধ করার বোতাম নেই।
    APK চেনা: অ্যাপ (TWA) খোলার সময় document.referrer = "android-app://io.github.siyam7e.twa"। ব্রাউজার/আইফোনে এটা থাকে না, তাই সেখানে কখনো আসে না।

@@ -36,7 +36,7 @@ async function run(b,{newVer=6,twa=true,q='',lang=null,shot=null,click=false}){
  ok(r.dl&&/UIF\.apk\?v=7$/.test(r.dl.url||''),'বোতামে UIF.apk?v=7 নামে: '+(r.dl&&r.dl.url));
  ok(r.dl&&!r.dl.noteShown&&/ডাউনলোড শুরু/.test(r.dl.note),'v396: চাপার পরে কোনো লেখা দেখায় না (শুধু স্ক্রিন-রিডারের জন্য লুকানো বার্তা)');
  ok(r.dl&&/^M5 12/.test(r.dl.tick)&&/^M12 4/.test(r.dl.back),'v396: চাপলে চিহ্ন ✓, ২ সেকেন্ড পরে আবার ⬇');
- ok(r.dl&&!r.dl.hasPara&&r.dl.w<=340,'v396: উপরের অনুচ্ছেদ নেই, পপআপ ৩৪০px-এর মধ্যে ('+(r.dl&&r.dl.w)+')');
+ ok(r.dl&&!r.dl.hasPara&&r.dl.w<=390,'v396: উপরের অনুচ্ছেদ নেই, পপআপ ৩৯০px-এর মধ্যে ('+(r.dl&&r.dl.w)+')');
  ok(r.btn&&r.btn.svg&&!r.btn.text&&/আপডেট ডাউনলোড/.test(r.btn.label),'v396: বোতামে শুধু ডাউনলোড চিহ্ন, লেখা নেই, aria-label আছে');
  ok(!r.errs.length,'কোনো ত্রুটি নেই '+r.errs.join('|'));
  r=await run(b,{newVer:7,lang:'en',shot:'apk395-en.png'});ok(r.shown,'ইংরেজিতেও জানালা আসে');
