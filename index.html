@@ -2649,13 +2649,23 @@ html body #tf2 #tf2g.vfy{box-shadow:none!important}
 <style>/* v404: মেনুর প্রোফাইল কার্ডে নামের নিচে ফাউন্ডেশনের নামের বদলে "@ইউজারনেম · 💎 2 Shares" — নীল রেখার হীরা, সংখ্যা সবসময় ইংরেজিতে (সিয়ামের অনুরোধ) */
 #side .spt small.sps,#side .spt small{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #side .spt .spu{min-width:0;overflow:hidden;text-overflow:ellipsis;direction:ltr}
+/* v405: @ নীল (হীরার রঙে), ইউজারনেম "2 Shares"-এর মতো হালকা সাদাটে (সিয়ামের অনুরোধ) */
+#side .spt .spu{color:#94A3C2;font-weight:500}
+#side .spt .spat{font-style:normal;color:#FF8FB1;font-weight:500;margin-right:1px;opacity:.75}
+/* v405: তারিখ ও "অনলাইন"-এর মতো জোড়া পিল — বাইরের পিলে @ইউজারনেম, ভেতরের রঙিন পিলে 💎 Shares (সিয়ামের অনুরোধ) */
+#side .spt small:has(.spu,.spd){align-self:flex-start;max-width:100%;box-sizing:border-box;gap:8px;margin-top:3px;padding:3px 3px 3px 10px;border-radius:999px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);font-size:11.5px;line-height:1.2}
+#side .spt small:has(.spd):not(:has(.spu)){padding:3px}
+#side .spt small:has(.spu):not(:has(.spd)){padding:4px 10px}
+#side .spt .spdot{display:none}
+#side .spt .spd{padding:3px 8px 3px 6px;border-radius:999px;background:rgba(92,200,242,.06);border:1px solid rgba(92,200,242,.2);color:#AFC3DD!important;font-weight:500!important}
+#side .spt .spd svg{width:12px!important;height:12px!important;opacity:.8}
 #side .spt .spd{flex:none;display:inline-flex;align-items:center;gap:5px;color:#C9D3E6;font-weight:500;direction:ltr}
 #side .spt .spd svg{width:15px;height:15px;flex:none;fill:none;stroke:#5CC8F2;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 #side .spt .spdot{flex:none;opacity:.5}
 </style><script>
 /* v404: নিজের অংশ (নাম) সংখ্যা — সদস্য তালিকায় না থাকলে (যেমন শুধু অ্যাডমিন) null */
 function spShares(){try{if(!USER||!D.members)return null;const n=String(USER.name||"").trim(),r=D.members.find(x=>String(x[0]).trim()==n);return r&&!r[3]&&r[1]>0?r[1]:null}catch(e){return null}}
-function spSub(){const u=USER&&USER.username?"@"+esc(USER.username):"",k=spShares();
+function spSub(){const u=USER&&USER.username?'<i class="spat">@</i>'+esc(USER.username):"",k=spShares();
 const dia='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11l4 5-9.5 11L2.5 9z"/><path d="M2.5 9h19M9 9l3 11 3-11M6.5 4L9 9l3-5 3 5 2.5-5"/></svg>';
 const sh=k==null?"":`<span class="spd">${dia}${k+(k==1?" Share":" Shares")}</span>`;
 return(u?`<span class="spu">${u}</span>`:"")+(u&&sh?'<span class="spdot">·</span>':"")+sh||"United Investments Foundation"}
