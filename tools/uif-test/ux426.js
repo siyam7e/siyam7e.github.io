@@ -10,4 +10,5 @@ const open=require('./app.js');let bad=0;const ok=(c,m,x)=>{console.log((c?'✓ 
  r=await E(async()=>{const f=await document.fonts.load('700 18px "UIF Serif"','ট');return f.length});ok(r==1,'বাংলা ফন্ট নামে',r);
  const c=()=>{const e=document.querySelector('.ats3,.mtl>.sgf'),s=getComputedStyle(e,'::before');return[s.backgroundImage,s.backgroundColor]};
  for(const t of['mem','home']){await p.evaluate(t=>go(t),t);await w(300);r=await E(c);ok(r[0]=='none'&&r[1]=='rgba(59, 111, 209, 0.22)',t+': ফিল্টারের রং',r)}
+ const nb=()=>{const s=q=>{const e=document.querySelector(q),c=getComputedStyle(e);return[c.backgroundImage,c.borderColor,c.boxShadow,c.color,c.stroke].join()};return s('.nxb')+s('.nxb .nxi')+s('.nxb .nxa')+s('.nxb small')};await E(()=>{PT='p';go('pay')});await w(300);r=await E(nb);await E(()=>go('me'));await w(300);ok(r==await E(nb),'"টাকা পাঠিয়েছেন" ও "অংশ ও জরিমানা" বোতাম একই রঙের',r);
  ok(!errs.length,'পেজে কোনো ভুল নেই',errs);await b.close()}process.exit(bad?1:0)})();
