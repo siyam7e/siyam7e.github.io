@@ -24,6 +24,8 @@ const run=async role=>{const {b,p,errs}=await open(role);const w=ms=>p.waitForTi
   await E(()=>{D.roles={};SET.msgr='';render(1)});r=await E(()=>[document.querySelector('.pask').textContent,document.querySelectorAll('.pask button').length]);ok(/অ্যাডমিনের কাছে/.test(r[0])&&!r[1],'কারও নাম্বার না থাকলেও লেখা থাকে',r);
   await E(()=>{SET.pay={type:'bk',num:'01900000000'};render(1)});r=await E(()=>[!!document.querySelector('.pask'),!!document.getElementById('pnum')]);ok(!r[0]&&r[1],'নাম্বার থাকলে আগের মতো নাম্বার',r)}
  else{r=await E(()=>[!!document.querySelector('.pask'),/নাম্বার দিন/.test(document.getElementById('m').textContent)]);ok(!r[0]&&r[1],'অ্যাডমিন "নাম্বার দিন" বোতাম পান',r)}
- await E(()=>{L='en';SET.pay={}});for(const t of['home','mem','pay']){await E(t=>go(t),t);await w(1300);r=await E(()=>document.getElementById('m').innerText.replace(/\d{2}-\d{2}-\d{4}/g,''));ok(!/[০-৯]/.test(r)&&await wide()<=0,'ইংরেজি: '+t,r.match(/.*[০-৯].*/g))}
+ r=await E(()=>[mLabel('ডিসে 2026'),yLbl('ডিসে 2026'),mLabel('ডিসে ২০২৫'),mLabel('ডিসে'),mLabel('পুরোনো'),mLabel('<b>x')]);ok(r[0]=='ডিসে ২০২৬'&&r[1]==r[0]&&r[2]=='ডিসে ২০২৫'&&r[3]=='ডিসে'&&!r[5].includes('<b'),'আগের বছরের মাসে সাল বাংলায়',r);
+ await E(()=>{L='en';SET.pay={}});
+ r=await E(()=>[mLabel('ডিসে 2026'),yLbl('ডিসে ২০২৬')]);ok(r[0]=='Dec 2026'&&r[1]==r[0],'ইংরেজিতে Dec 2026',r);for(const t of['home','mem','pay']){await E(t=>go(t),t);await w(1300);r=await E(()=>document.getElementById('m').innerText.replace(/\d{2}-\d{2}-\d{4}/g,''));ok(!/[০-৯]/.test(r)&&await wide()<=0,'ইংরেজি: '+t,r.match(/.*[০-৯].*/g))}
  ok(!errs.length,'পেজে কোনো ভুল নেই',errs);await b.close()};
 Promise.all([run('member'),run('admin')]);
