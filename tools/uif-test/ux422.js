@@ -4,7 +4,7 @@ const open=require('./app.js');
 const ok=(c,m,x)=>{console.log((c?'✓ ':'✗ ')+m+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
 (async()=>{const {b,p,errs}=await open('member');const w=ms=>p.waitForTimeout(ms),G=async t=>{await p.evaluate(t=>go(t),t);await w(300)};
  await p.evaluate(()=>{tourEnd();['uq','vpop','npp','iosp','hmv'].forEach(i=>document.getElementById(i)?.remove())});
- const H=()=>p.evaluate(()=>[!!document.querySelector('.tbrand .tw').offsetWidth,document.querySelector('.tpt').offsetWidth?document.querySelector('.tpt').textContent:'']);
+ const H=()=>p.evaluate(()=>[document.querySelector('.tbrand .tw').checkVisibility({visibilityProperty:true}),document.querySelector('.tpt').offsetWidth?document.querySelector('.tpt').textContent:'']);
  let r=await H();ok(r[0]&&!r[1],'হোমে ফাউন্ডেশনের নাম',r);
  await G('fin');r=await H();ok(!r[0]&&r[1]=='জরিমানা','অন্য পাতায় পাতার নাম',r);
  for(const t of['mon','fin','inv']){await G(t);r=await p.evaluate(()=>{const s=[...document.querySelectorAll('#m svg')].find(x=>x.querySelector('text')),k=s.getBoundingClientRect().width/320,T=[...s.querySelectorAll('text')].map(e=>e.getBoundingClientRect());return{px:Math.min(...[...s.querySelectorAll('text')].map(e=>e.getAttribute('font-size')*k)),hit:T.some((a,i)=>i&&a.left<T[i-1].right)}});ok(r.px>=12&&!r.hit,t+': চার্টের লেখা ১২px+, একটার গায়ে আরেকটা নয়',r)}
