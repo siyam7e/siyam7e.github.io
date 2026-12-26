@@ -1,4 +1,4 @@
-const C="uif-v431",A=["./","index.html","pn-en.js","manifest.json","logo.png","logo-120.png","logo-160.png","icon-192.png","badge-72.png","uif-serif-bn.woff2"];
+const C="uif-v432",A=["./","index.html","pn-en.js","manifest.json","logo.png","logo-120.png","logo-160.png","icon-192.png","badge-72.png","uif-serif-bn.woff2"];
 try{importScripts("pn-en.js")}catch(x){}
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});/* v420: সব ফাইল না নামলে নতুন সংস্করণ চালু হয় না, পুরোনোটাই চলে */
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C&&x!="uif-flag").map(x=>caches.delete(x)))));self.clients.claim()});
