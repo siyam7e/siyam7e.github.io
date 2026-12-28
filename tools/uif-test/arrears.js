@@ -32,7 +32,7 @@ const ans=async(p,v)=>{await p.waitForSelector('#uqy',{timeout:3000});if(v!=null
  const ina=await p.evaluate(n=>pkC(n),NS);ok(ina===null,"নিষ্ক্রিয় সদস্যের (নাসির, বাকি জরিমানা আছে) কাছে বকেয়া নেই");
  await p.evaluate(()=>{CTAB="cin";go("cash")});await p.waitForTimeout(900);
  const k=await p.evaluate(n=>{const s=document.getElementById("k_who");if(!s)return null;s.value=n;s.dispatchEvent(new Event("change"));return 1},NS);await p.waitForTimeout(300);
- if(k){const g=await p.evaluate(()=>({grid:!!document.getElementById('k_mg'),rows:document.querySelectorAll('#k_mw .pkr').length}));ok(g.grid&&!g.rows,"ক্যাশ জমায় নাসির: বকেয়ার তালিকা নয়, আগের মতো মাসের ছক")}else ok(true,"ক্যাশ জমার তালিকায় নিষ্ক্রিয় নাসির নেই");
+ if(k){const g=await p.evaluate(()=>({grid:!!document.getElementById('k_mn'),rows:document.querySelectorAll('#k_mw .pkr').length}));ok(g.grid&&!g.rows,"ক্যাশ জমায় নাসির: বকেয়ার তালিকা নয়, সাধারণ মাসের ঘর")}else ok(true,"ক্যাশ জমার তালিকায় নিষ্ক্রিয় নাসির নেই");
  await p.evaluate(()=>{ATAB="acc";FIXO=1;go("admin")});await p.waitForTimeout(1000);
  const list=await p.evaluate(()=>{const fx=document.querySelector("details.fixw");return {card:fx?/আগের বছরের বকেয়া চাঁদা/.test(fx.innerHTML):null,fn:typeof arrEdit+"/"+typeof arrBox}});
  ok(list.card===false&&list.fn=="undefined/undefined","v327: অ্যাডমিনের সংশোধন অংশে বকেয়া কার্ড নেই (সিয়ামের সিদ্ধান্ত): "+JSON.stringify(list));

@@ -42,11 +42,11 @@ const send=async(p,id)=>{await p.evaluate(i=>document.getElementById(i).click(),
  const ps=sent.find(x=>x.action=="pay_set");ok(ps&&ps.id=="PG1"&&en(q2).includes("6200"),"একটি pay_set দলের আইডি দিয়ে, প্রশ্নে মোট ৬২০০ ৳");
  await p.evaluate(()=>{CTAB="cin";render(1)});await p.waitForTimeout(700);
  const pick=async n=>{await p.evaluate(n=>{const s=document.getElementById("k_who");s.value=n;s.dispatchEvent(new Event("change"))},n);await p.waitForTimeout(300);
-  return p.evaluate(()=>({grid:!!document.getElementById('k_mg'),rows:document.querySelectorAll('#k_mw .pkr').length,amt:document.getElementById('k_av').textContent}))};
- let k=await pick("জামাল মিয়া");ok(k.grid&&!k.rows,"বকেয়া নেই এমন সদস্য (জামাল): আগের মতো মাসের ছক ("+k.amt+")");
+  return p.evaluate(()=>({grid:!!document.getElementById('k_mn'),rows:document.querySelectorAll('#k_mw .pkr').length,amt:document.getElementById('k_av').textContent}))};
+ let k=await pick("জামাল মিয়া");ok(k.grid&&!k.rows,"বকেয়া নেই এমন সদস্য (জামাল): অ্যাপ নিজে মাস বসায় ("+k.amt+")");
  k=await pick("সাকিব আহমেদ");ok(!k.grid&&k.rows==box.pk.length+1&&en(k.amt).includes(String(tot)),"বকেয়া থাকা সদস্য (সাকিব): ভাগের তালিকা, মোট "+k.amt);
  await p.evaluate(()=>document.getElementById('k_mw').scrollIntoView({block:"start"}));await p.screenshot({path:'dues-3-cash.png'});
  await send(p,'k_send');const pc=sent.find(x=>x.action=="pay_cash");ok(pc&&pc.type=="all"&&pc.amount==tot&&pc.member=="সাকিব আহমেদ","ক্যাশ জমা সার্ভারে: "+JSON.stringify(pc&&{type:pc.type,amount:pc.amount,member:pc.member}));
- k=await pick("জামাল মিয়া");ok(k.grid,"আবার জামাল: ছক ফিরে আসে");
+ k=await pick("জামাল মিয়া");ok(k.grid,"আবার জামাল: মাসের ঘর ফিরে আসে");
  ok(!errs.length,"ক্যাশিয়ারের পেজে JS ত্রুটি নেই "+JSON.stringify(errs));await b.close();
 })();
