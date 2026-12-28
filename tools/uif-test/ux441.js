@@ -1,0 +1,15 @@
+// অ্যাপ v441: সদস্য তালিকায় খোলা সদস্য আলাদা কার্ড
+// চালান: node ux441.js [ছবির ফোল্ডার]
+const open=require('./app.js'),O=process.argv[2];
+const ok=(c,m,x)=>{console.log((c?'✓ ':'✗ ')+m+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
+(async()=>{const {b,p,errs}=await open('member'),w=t=>p.waitForTimeout(t),E=(f,a)=>p.evaluate(f,a);let r;
+await E(()=>{tourEnd();tourStart=welcomeCheck=()=>{};['uq','vpop','npp','iosp','hmv'].forEach(i=>document.getElementById(i)?.remove());D.members.forEach((m,i)=>{m[2]=m[2].map((_,k)=>k<(i%2?11:12)?tex(m,k)/1000:0);m.sp=m[2].map(()=>0)});D.pay=[];D.arr=[];D.fines=D.members.filter((m,i)=>i%2).map(m=>[m[0],400,'due','ডিসে','']);go('mem')});await w(600);
+const g=()=>E(()=>[...document.querySelectorAll('#mls .mc')].map(e=>{const c=getComputedStyle(e),q=e.getBoundingClientRect();return{on:e.classList.contains('on'),bg:getComputedStyle(e.querySelector('.mrb')).backgroundImage,bc:c.borderTopColor,t:q.top,b:q.bottom}}));
+await p.locator('#mls .mrb').nth(1).click();await w(400);r=await g();ok(r[1].on&&/gradient/.test(r[1].bg)&&r.filter(x=>x.on).length==1&&r.every((x,i)=>i==1||x.bg=='none'),'শুধু খোলা সদস্যের নামের অংশ নীল',r);
+ok(r[1].t-r[0].b>=8&&r[2].t-r[1].b>=8,'উপর ও নিচের সারি থেকে ফাঁকা',r);
+await E(()=>{MOP=new Set([D.members[1][0]]);render(1)});await w(200);r=await E(()=>{const lum=c=>{const a=c.match(/\d+/g).slice(0,3).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2]},L2=lum('rgb(33,71,154)');return[...document.querySelectorAll('#mls .mc.on .mrb :is(.mn>b,.mid2,.msh2,.mst small,.mst b)')].map(e=>[e.className||e.tagName,+((lum(getComputedStyle(e).color)+.05)/(L2+.05)).toFixed(1)])});ok(r.length>=6&&r.every(x=>x[1]>=4.5),'নীলের উপর সব লেখা স্পষ্ট (৪.৫:১+)',r);
+for(const l of ['bn','en'])for(const W of [320,360,412]){await p.setViewportSize({width:W,height:839});await E(([l])=>{L=l;MOP=new Set([D.members[1][0],D.members[2][0]]);render(1)},[l]);await w(250);
+r=await E(()=>[document.documentElement.scrollWidth-innerWidth,[...document.querySelectorAll('#mls .mc.on .mbd :is(b,li,.mgh,summary),#mls .mc.on .midb,#mls .mc.on .mst,#mls .mc.on .mn>b')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent),[...document.querySelectorAll('#mls .mc.on')].filter(e=>e.querySelector('.mn').getBoundingClientRect().right>e.querySelector('.mst').getBoundingClientRect().left+1).length]);ok(r[0]<=0&&!r[1].length&&!r[2],`${l} ${W}px: কিছু কাটা বা চাপা নেই`,r);
+if(O&&l=='bn'&&W!=360){await E(()=>{MOP=new Set([D.members[1][0]]);render(1);const e=document.querySelector('#mls .mc.on');scrollTo(0,e.getBoundingClientRect().top+scrollY-(document.querySelector('header').offsetHeight+110))});await w(400);await p.screenshot({path:`${O}/o_${W}.png`})}}
+await E(()=>{L='bn';MOP.clear();render(1)});await w(200);const bt=p.locator('#mls .mrb').nth(1);for(let i=0;i<6;i++)await bt.click();await w(300);r=await g();ok(r.every(x=>!x.on&&x.bg=='none'),'বারবার চাপার পর বন্ধ হলে আগের চেহারা',r);
+ok(!errs.length,'JS ত্রুটি নেই',errs);await b.close()})();
