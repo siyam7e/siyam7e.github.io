@@ -15,7 +15,7 @@ const ok=(c,m)=>{if(!c){console.log("✗ "+m);process.exitCode=1}else console.lo
  const {b,p,errs}=await open();
  await p.evaluate(()=>{document.documentElement.classList.add("dark");go("fin")});await p.waitForTimeout(1200);
  const r=await p.evaluate(()=>{const n=s=>+String(s).replace(/[^0-9]/g,"");const pd=D.fines.filter(x=>x[2]=="paid").reduce((a,x)=>a+x[1],0),du=D.fines.filter(x=>x[2]!="paid").reduce((a,x)=>a+x[1],0);
-  const P=document.getElementById("f_pd"),U=document.getElementById("f_du"),T=P&&P.previousElementSibling;
+  const P=document.getElementById("f_pd"),U=document.getElementById("f_du"),T=document.getElementById("f_tot");
   return {pd,du,P:P&&[P.textContent,n(P.querySelector("b").textContent)],U:U&&[U.textContent,n(U.querySelector("b").textContent)],T:T&&[T.textContent,n(T.querySelector("b").textContent)]}});
  ok(r.T&&/মোট জরিমানা/.test(r.T[0])&&r.T[1]==r.pd+r.du,"মোট জরিমানা = পরিশোধিত + বাকি ("+(r.T&&r.T[1])+")");
  ok(r.P&&/পরিশোধিত জরিমানা/.test(r.P[0])&&r.P[1]==r.pd&&r.pd>0,"পরিশোধিত জরিমানা "+r.pd);

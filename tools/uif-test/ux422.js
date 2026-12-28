@@ -9,7 +9,7 @@ const ok=(c,m,x)=>{console.log((c?'✓ ':'✗ ')+m+(c?'':' '+JSON.stringify(x)))
  await G('fin');r=await H();ok(!r[0]&&r[1]=='জরিমানা','অন্য পাতায় পাতার নাম',r);
  for(const t of['mon','fin','inv']){await G(t);r=await p.evaluate(()=>{const s=[...document.querySelectorAll('#m svg')].find(x=>x.querySelector('text')),k=s.getBoundingClientRect().width/320,T=[...s.querySelectorAll('text')].map(e=>e.getBoundingClientRect());return{px:Math.min(...[...s.querySelectorAll('text')].map(e=>e.getAttribute('font-size')*k)),hit:T.some((a,i)=>i&&a.left<T[i-1].right)}});ok(r.px>=12&&!r.hit,t+': চার্টের লেখা ১২px+, একটার গায়ে আরেকটা নয়',r)}
  await p.evaluate(()=>{const m=D.members;m.forEach((x,i)=>{x[2]=x[2].slice();x[2][1]=i<7?tex(x,1)/1000:i<9?tex(x,1)/2000:0})});await G('mon');
- r=await p.evaluate(()=>document.querySelectorAll('.mtx small')[1].textContent);ok(r=='৭ জন দিয়েছেন · ৩ জন বাকি','মাসে কতজন দিয়েছেন ও বাকি',r);
+ r=await p.evaluate(()=>document.querySelectorAll('.mtx small')[1].textContent.replace(/\s/g,' '));ok(r=='৭ জন দিয়েছেন · ৩ জনের 3,000 ৳ বাকি','মাসে কতজন দিয়েছেন ও বাকি',r);
  await G('me');r=await p.evaluate(()=>[document.querySelector('.nxb b').textContent,document.querySelector('.nxb').offsetHeight,document.querySelector('.nxb').click(),MET]);ok(r[0]=='অংশ ও জরিমানা'&&r[1]>=44&&r[3]==1,'পরের পাতার বোতাম কাজ করে',r);
  await p.evaluate(()=>{PT='';go('pay')});await w(300);await p.click('.nxb');r=await p.evaluate(()=>PT);ok(r=='f','"টাকা পাঠিয়েছেন?" চাপলে তথ্যের ফর্ম',r);
  r=[];for(const t of['mem','mon','me']){await G(t);r.push(await p.evaluate(()=>/আংশিক/.test(document.getElementById('m').textContent)))}ok(!r.some(x=>x),'কোথাও "আংশিক" নেই',r);
