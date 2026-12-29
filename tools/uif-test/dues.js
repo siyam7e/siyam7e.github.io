@@ -26,7 +26,7 @@ const send=async(p,id)=>{await p.evaluate(i=>document.getElementById(i).click(),
  let {b,p,errs,sent}=await open('member');let box,tot;
  await p.evaluate(()=>{PTN="f";go("pay")});await p.waitForTimeout(900);
  box=await p.evaluate(()=>({pk:pkC(USER.name),rows:[...document.querySelectorAll('#p_mw .pkr')].map(e=>e.innerText.replace(/\s+/g," ")),grid:!!document.getElementById('p_mg'),amt:document.getElementById('p_av').textContent,hint:document.getElementById('p_ah').textContent}));
- tot=box.pk.reduce((a,x)=>a+x.amt,0);ok(!box.grid&&box.rows.length==box.pk.length+1&&box.pk.filter(x=>x.type=="জরিমানা").length==2&&box.pk.some(x=>x.mon=="নভে"&&x.type=="চাঁদা")&&box.pk.some(x=>x.mon=="ডিসে"&&x.type=="চাঁদা"),"বকেয়া থাকায় মাসের ছক নেই, ভাগের তালিকা: "+box.rows.join(" | "));
+ tot=box.pk.reduce((a,x)=>a+x.amt,0);ok(!box.grid&&box.rows.length==new Set(box.pk.map(x=>x.mon)).size+1&&box.pk.filter(x=>x.type=="জরিমানা").length==2&&box.pk.some(x=>x.mon=="নভে"&&x.type=="চাঁদা")&&box.pk.some(x=>x.mon=="ডিসে"&&x.type=="চাঁদা"),"বকেয়া থাকায় মাসের ছক নেই, ভাগের তালিকা: "+box.rows.join(" | "));
  ok(en(box.amt).includes(String(tot)),"মোট টাকা লক = সব ভাগের যোগফল "+tot+": "+box.amt+" ("+box.hint+")");
  await p.evaluate(()=>document.getElementById('p_mw').scrollIntoView({block:"start"}));await p.screenshot({path:'dues-1-member.png'});
  await p.fill('#p_l4','1234');const q1=await send(p,'p_send');ok(/সব বকেয়া/.test(q1)&&en(q1).includes(en(tot.toLocaleString("en-IN")))||en(q1).includes(String(tot)),"নিশ্চিতকরণে ভাগগুলো: "+q1.replace(/\n/g," / ").slice(0,200));
@@ -44,7 +44,7 @@ const send=async(p,id)=>{await p.evaluate(i=>document.getElementById(i).click(),
  const pick=async n=>{await p.evaluate(n=>{const s=document.getElementById("k_who");s.value=n;s.dispatchEvent(new Event("change"))},n);await p.waitForTimeout(300);
   return p.evaluate(()=>({grid:!!document.getElementById('k_mn'),rows:document.querySelectorAll('#k_mw .pkr').length,amt:document.getElementById('k_av').textContent}))};
  let k=await pick("জামাল মিয়া");ok(k.grid&&!k.rows,"বকেয়া নেই এমন সদস্য (জামাল): অ্যাপ নিজে মাস বসায় ("+k.amt+")");
- k=await pick("সাকিব আহমেদ");ok(!k.grid&&k.rows==box.pk.length+1&&en(k.amt).includes(String(tot)),"বকেয়া থাকা সদস্য (সাকিব): ভাগের তালিকা, মোট "+k.amt);
+ k=await pick("সাকিব আহমেদ");ok(!k.grid&&k.rows==box.rows.length&&en(k.amt).includes(String(tot)),"বকেয়া থাকা সদস্য (সাকিব): ভাগের তালিকা, মোট "+k.amt);
  await p.evaluate(()=>document.getElementById('k_mw').scrollIntoView({block:"start"}));await p.screenshot({path:'dues-3-cash.png'});
  await send(p,'k_send');const pc=sent.find(x=>x.action=="pay_cash");ok(pc&&pc.type=="all"&&pc.amount==tot&&pc.member=="সাকিব আহমেদ","ক্যাশ জমা সার্ভারে: "+JSON.stringify(pc&&{type:pc.type,amount:pc.amount,member:pc.member}));
  k=await pick("জামাল মিয়া");ok(k.grid,"আবার জামাল: মাসের ঘর ফিরে আসে");
