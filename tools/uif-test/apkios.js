@@ -1,10 +1,10 @@
 // আইফোনে কখনো APK ডাউনলোড করতে বলা হয় না — নিশ্চিত করার পরীক্ষা (সিয়ামের অনুরোধ)।
-// "নতুন APK এসেছে" অবস্থা নকল করতে অ্যাপের একটা কপিতে APK_NEW=7 বসানো হয় (সবচেয়ে খারাপ অবস্থা)।
+// "নতুন APK এসেছে" অবস্থা নকল করতে অ্যাপের আসল কোডেই APK_NEW=7 আছে (সবচেয়ে খারাপ অবস্থা)।
 // আইফোনের তিন রকম খোলা: Safari, হোম স্ক্রিনের অ্যাপ, আর জোর করে পুরনো APK-এর চিহ্ন (uif_apkv=6) রেখে।
 // চালান: node apkios.js
 const fs=require('fs'),path=require('path');const {chromium,devices}=require('playwright');
 const ROOT=path.resolve(__dirname,'../..');
-const HTML=fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace('const APK_NEW=6,','const APK_NEW=7,');
+const HTML=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
 let pass=0,fail=0;const ok=(c,m)=>{c?pass++:fail++;console.log((c?'✓ ':'✗ ')+m)};
 async function run(b,{dev,standalone=false,fakeOld=false,lang=null}){
  const ctx=await b.newContext({...devices[dev],acceptDownloads:true});const asked=[];

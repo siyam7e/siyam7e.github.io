@@ -1595,7 +1595,7 @@ act("poll_edit",{id:ev.id,question:q,desc:fv("v_d"),options:opts,rule:+fv("v_r")
 function pollAdd(){const q=fv("v_q");if(!q)return toast(t("vq")+"?",1);const opts=VK=="yn"?[t("vyes"),t("vno")]:fv("v_o").split("\n").map(x=>x.trim()).filter(Boolean);if(opts.length<2)return toast(t("vopts")+"?",1);act("poll_add",{question:q,desc:fv("v_d"),options:opts,rule:+fv("v_r"),end:dmy(fv("v_e"))})}
 function pollClose(id,open){act("poll_close",{id,open})}
 async function pollDel(id){if(await ask(t("vq2"),1))act("poll_del",{id},t("delm"))}
-let APPV="446"/* v407: sw.js-এর C-এর সঙ্গে মিলিয়ে বাড়াতে হবে — আগে "301" ছিল বলে ক্যাশ না পেলে পুরোনো সংখ্যা দেখাত */;/* v235: ফোনে চালু থাকা sw.js-এর সংস্করণ (C="uif-vNNN") থেকে নিজে পড়ে নেয় — হাতে বাড়াতে ভুলে গেলেও মেনুতে সঠিক সংখ্যা দেখায় */try{caches.keys().then(k=>{const v=k.map(x=>(String(x).match(/^uif-v(\d+)$/)||[])[1]).filter(Boolean).sort((a,b)=>b-a)[0];if(v&&+v>+APPV){APPV=v;document.querySelectorAll(".vern").forEach(e=>e.textContent=verTxt());document.querySelectorAll(".abv").forEach(e=>e.textContent=abVer())}}).catch(()=>{})}catch(e){}const verTxt=()=>t("ver")+" · v"+(L=="bn"?bnD(APPV):APPV);
+let APPV="447"/* v407: sw.js-এর C-এর সঙ্গে মিলিয়ে বাড়াতে হবে — আগে "301" ছিল বলে ক্যাশ না পেলে পুরোনো সংখ্যা দেখাত */;/* v235: ফোনে চালু থাকা sw.js-এর সংস্করণ (C="uif-vNNN") থেকে নিজে পড়ে নেয় — হাতে বাড়াতে ভুলে গেলেও মেনুতে সঠিক সংখ্যা দেখায় */try{caches.keys().then(k=>{const v=k.map(x=>(String(x).match(/^uif-v(\d+)$/)||[])[1]).filter(Boolean).sort((a,b)=>b-a)[0];if(v&&+v>+APPV){APPV=v;document.querySelectorAll(".vern").forEach(e=>e.textContent=verTxt());document.querySelectorAll(".abv").forEach(e=>e.textContent=abVer())}}).catch(()=>{})}catch(e){}const verTxt=()=>t("ver")+" · v"+(L=="bn"?bnD(APPV):APPV);
 (function(){try{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;if(!ios||sa)return;const f=()=>{const e=document.getElementById("ioshint");if(!e)return;e.innerHTML=L=="en"?"📱 To install on iPhone: click <b>Share ⬆️</b> below → <b>Add to Home Screen</b>":"📱 আইফোনে অ্যাপ বসাতে নিচের <b>Share ⬆️</b> → <b>Add to Home Screen</b> ক্লিক করুন";e.classList.add("on")};document.readyState=="loading"?document.addEventListener("DOMContentLoaded",f):f()}catch(e){}})();/* v357: কোনার লোগো ও তার রিফ্রেশ বাদ; শুধু সাইড মেনুর নাম চাপলে হোমে যায় */function logoHome(){if(TOUR)tourEnd();hsClose();vpClose();const pv=document.getElementById("pv");if(pv&&pv.classList.contains("on"))closePV();if(tab!="home")go("home");else mn(0)}
 function openMsgr(x){/* v409: x দিলে সেই লিংক (অ্যাপ সম্পর্কে পাতার নির্মাতার Messenger) */const u=String(x||SET.msgr||"").trim();if(!u)return;if(/Android/i.test(navigator.userAgent)&&/^https:\/\/(m\.me|(www\.)?messenger\.com)\//i.test(u)){location.href="intent://"+u.replace(/^https:\/\//i,"")+"#Intent;scheme=https;package=com.facebook.orca;S.browser_fallback_url="+encodeURIComponent(u)+";end";return}window.open(u,"_blank","noopener")}
 /* v406: "অ্যাপ সম্পর্কে" পাতা — নাম, সংস্করণ, APK, সার্ভার কীভাবে কাজ করে, নিরাপত্তা, নির্মাতা (সিয়ামের অনুরোধ) */
@@ -2801,40 +2801,74 @@ function flSync(){["lu","lp"].forEach(id=>{const i=document.getElementById(id);i
 </script><script>/* v393: হোম পেজ এক স্ক্রিনে — জায়গা কম পড়লে "মনোযোগ দরকার"-এর সারিগুলো একটু চাপা হয় (সিয়ামের অনুরোধ) */function hmFit(){const m=document.getElementById("m"),n=document.getElementById("bnav");if(!m)return;const home=!!m.querySelector(":scope>.hgr");m.classList.toggle("hv393",home);const rows=[...m.querySelectorAll(".attc .atr")];rows.forEach(e=>{e.style.minHeight="";e.style.paddingTop=e.style.paddingBottom=""});if(!home||!n||!n.offsetHeight||!rows.length)return;const last=[...m.children].filter(e=>e.offsetHeight).pop(),over=last.getBoundingClientRect().bottom+scrollY-(n.getBoundingClientRect().top-12);if(over<=0)return;const h0=rows[0].offsetHeight,h=Math.max(38,Math.floor(h0-over/rows.length));rows.forEach(e=>{e.style.minHeight=h+"px";e.style.paddingTop=e.style.paddingBottom="2px"})}
 /* v390: প্লেনের অংশ নামের পরের খালি জায়গা অনুযায়ী বড়/বামে — নাম কখনো ঢাকবে না */function hplFit(){const g=document.querySelector(".hgr"),t=g&&g.querySelector(".hgt"),p=g&&g.querySelector(".hpl");if(!p)return;p.style.cssText="display:none";t.style.flex="none";const tw=t.getBoundingClientRect().width;t.style.flex="";const av=g.clientWidth-tw-8,sc=Math.max(.6,Math.min(1.15,av/140)),W=140,H=64,v=(-(H*(1-sc))/2).toFixed(1);p.style.cssText=`transform:scale(${sc.toFixed(3)});transform-origin:100% 50%;margin:${v}px 0 ${v}px ${(-(W*(1-sc))).toFixed(1)}px`}addEventListener("resize",()=>window.hplFit&&hplFit());document.fonts&&document.fonts.ready.then(()=>hplFit());
 (function(){const n=document.getElementById("bnav");if(!n)return;const f=()=>{if(!n.offsetHeight)return;/* v392: ভাসমান মেনু — স্ক্রিনের নিচ থেকে মেনুর উপর পর্যন্ত পুরো জায়গা */const h=Math.round(innerHeight-n.getBoundingClientRect().top);if(h>0)document.documentElement.style.setProperty("--bnh",h+"px");window.hmFit&&hmFit()};if(window.ResizeObserver)new ResizeObserver(f).observe(n,{box:"border-box"});addEventListener("resize",f);f()})()</script>
-<style>/* v395: পুরনো APK-এ বাধ্যতামূলক আপডেট জানালা — iPhone পপআপের (#iosp) ডিজাইনে। v396: একটু ছোট (৩৯০px) ও সরল — শুধু শিরোনাম, ৩ ধাপ, চিহ্নের বোতাম (সিয়ামের অনুরোধ) */
-#apku{position:fixed;inset:0;z-index:9999;background:#071433;display:flex;align-items:center;justify-content:center;padding:16px 20px calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
-#apku .apc{outline:none;width:100%;max-width:390px;background:#0B1F4D;color:#fff;border-radius:20px;padding:22px 16px 16px;border:1px solid rgba(212,165,55,.35);text-align:center;animation:spIn .3s ease backwards}
-#apku img{width:66px;height:66px;display:block;margin:0 auto 10px}
-#apku h3{margin:0 0 16px;font-size:18px}
-#apku ol{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:9px;text-align:left}
-#apku li{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.06);border-radius:13px;padding:9px 12px;font-size:14px;line-height:1.5}
-#apku li em{flex:none;width:24px;height:24px;border-radius:50%;background:#D4A537;color:#071433;font-style:normal;font-weight:600;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+<style>/* v447: পুরনো APK-এর বাধ্যতামূলক আপডেট জানালা — ডাউনলোড, অগ্রগতি ও ইনস্টলের নির্দেশ */
+#apku{position:fixed;inset:0;z-index:9999;background:radial-gradient(90% 55% at 50% 38%,#14306F 0,#0A1C47 55%,#071433 100%);display:flex;align-items:center;justify-content:center;padding:16px 20px calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
+#apku .apc{outline:none;margin:auto;width:100%;max-width:390px;background:linear-gradient(180deg,#16295C,#0F1E49);color:#fff;border-radius:24px;padding:24px 16px 16px;border:1px solid rgba(212,165,55,.35);box-shadow:0 24px 60px rgba(0,0,0,.45);text-align:center;animation:spIn .3s ease backwards}
+#apku .aps.in{animation:apkin .28s cubic-bezier(.22,1,.36,1)}
+@keyframes apkin{from{opacity:0;transform:translateY(8px)}}
+#apku .aps>img{width:88px;height:88px;display:block;margin:0 auto 14px}
+#apku h3{margin:0 0 8px;font-size:21px;line-height:1.4}
+#apku .tx{margin:0 0 20px;padding:0 6px;font-size:15px;line-height:1.6;color:#C5D0EC;text-wrap:balance}
+#apku .ok{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:0;border-radius:14px;padding:10px 14px;cursor:pointer;background:#D4A537;color:#071433;font:inherit;font-size:16px;font-weight:700;touch-action:manipulation;transition:transform .12s}
+#apku .ok:active,#apku .ag:active{transform:scale(.97)}
+#apku .ok svg{width:22px;height:22px;flex:none}
+#apku .ok small{font-size:13px;font-weight:600;opacity:.8}
+#apku button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#apku .pg{height:12px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin:20px 4px 10px}
+#apku .pg i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#D4A537,#F0CD6E);transform:scaleX(0);transform-origin:0 0;transition:transform .2s linear}
+#apku .pg.f i{background:#1C9A60}
+#apku .pt{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 12px;font-size:14px;color:#C5D0EC;font-variant-numeric:tabular-nums}
+#apku .pt b{font-size:20px;color:#F0CD6E}
+#apku ol{list-style:none;margin:14px 0 10px;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left}
+#apku li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.5}
+#apku li em{flex:none;width:26px;height:26px;border-radius:50%;background:#D4A537;color:#071433;font-style:normal;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
 #apku li b{color:#F0CD6E}
-#apku .ok{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border:0;border-radius:12px;padding:10px;cursor:pointer;background:#D4A537;color:#071433;transition:transform .12s}
-#apku .ok:active{transform:scale(.97)}
-#apku .ok svg{width:26px;height:26px}
+#apku .ag{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:none;color:#AFC3F5;font:inherit;font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation;transition:transform .12s}
+#apku .phn{position:relative;height:132px;margin:-4px auto 16px;width:236px;border:3px solid #35508F;border-bottom:0;border-radius:26px 26px 0 0;background:#0A1840;overflow:hidden;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+#apku .phn .bar{position:absolute;left:50%;top:8px;width:44px;height:6px;margin-left:-22px;border-radius:3px;background:#35508F}
+#apku .phn .ln{position:absolute;left:14px;top:92px;width:150px;height:10px;border-radius:5px;background:#1A2D61}#apku .phn .ln.s{top:110px;width:100px}
+#apku .ntf{position:absolute;left:10px;right:10px;top:24px;z-index:1;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:#fff;color:#0B1A3E;text-align:left;animation:apkntf 3.2s cubic-bezier(.22,1,.36,1) infinite}
+#apku .ntf img{width:34px;height:34px;border-radius:50%}#apku .ntf b{display:block;font-size:14px;line-height:1.3}#apku .ntf small{font-size:12px;line-height:1.3;color:#4A5878}
+#apku .tap{position:absolute;right:26px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:rgba(47,98,201,.35);border:2px solid #2F62C9;animation:apktap 3.2s ease infinite}
+@keyframes apkntf{0%{transform:translateY(-90px)}16%,100%{transform:none}}
+@keyframes apktap{0%,30%{opacity:0;transform:scale(1.7)}42%{opacity:1;transform:scale(1)}50%{opacity:1;transform:scale(.8)}60%,88%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#apku .apc,#apku .aps.in,#apku .ntf,#apku .tap{animation:none}#apku .pg i{transition:none}}
 #apku .nt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
-</style><script>/* v395: পুরনো APK থেকে খুললে বাধ্যতামূলক আপডেট (সিয়ামের অনুরোধ) — বন্ধ করার বোতাম নেই।
-   APK চেনা: অ্যাপ (TWA) খোলার সময় document.referrer = "android-app://io.github.siyam7e.twa"। ব্রাউজার/আইফোনে এটা থাকে না, তাই সেখানে কখনো আসে না।
-   APK-এর সংস্করণ: APK 7 থেকে PWABuilder-এর start URL-এ "?apk=7" (version code) দেওয়া থাকে; না থাকলে ধরা হয় 6 (প্রথম APK)।
-   APK_NEW = সাইটে রাখা UIF.apk-এর version code। নতুন UIF.apk সাইটে তোলার পরেই এটা বাড়াতে হবে —
-   আগে বাড়ালে সবাই পুরনো APK নামিয়ে আটকে যাবে। নতুন APK-এর start URL-এ ঠিক "?apk=<সংখ্যা>" আছে কিনা আগে যাচাই করুন।
-   v396: বোতামে লেখার বদলে শুধু ডাউনলোড চিহ্ন (সিয়ামের অনুরোধ); স্ক্রিন-রিডারের জন্য aria-label-এ লেখা থাকে। */
-(()=>{const APK_NEW=6,PKG="io.github.siyam7e.twa";
+</style><script>/* v447: পুরনো APK থেকে খুললে বাধ্যতামূলক আপডেট — বন্ধ করার বোতাম নেই (সিয়ামের অনুরোধ)।
+   ধাপ: "ডাউনলোড করুন" → জানালার ভেতরেই অগ্রগতি → "এবার ইনস্টল করুন" (ছবিসহ)। ইনস্টলের জানালা ওয়েবপেজ থেকে খোলা যায় না, তাই ফাইলে সদস্যকেই চাপতে হয়।
+   APK চেনা: অ্যাপ (TWA) খোলার সময় document.referrer = "android-app://io.github.siyam7e.twa"। ব্রাউজারে এটা থাকে না।
+   সংস্করণ: start URL-এর "?apk=N"; প্রথম APK (6) খোলে হুবহু "/index.html"। নোটিফিকেশন বা লিংক থেকে খুললে (?go=…, "/") সংস্করণ জানা যায় না, তখন জানালা আসে না —
+   নইলে নতুন APK-এর সদস্যও আটকে যেতেন। আসল ঠিকানা নেওয়া হয় navigation entry থেকে, কারণ ?go= আগেই মুছে ফেলা হয়।
+   নতুন APK এলে একসাথে বদলান: UIF.apk, APK_NEW (version code), APK_SIZE (ফাইলের ঠিক বাইট)। */
+(()=>{const APK_NEW=7,APK_SIZE=2743854,PKG="io.github.siyam7e.twa";
 /* v399: APK শুধু Android-এর — iPhone/iPad বা অন্য কোনো ফোন/কম্পিউটারে কোনো অবস্থাতেই এই জানালা আসবে না (সিয়ামের অনুরোধ) */
 if(!/Android/i.test(navigator.userAgent)){try{sessionStorage.removeItem("uif_apkv")}catch(e){}return}
-let v=0;try{if(String(document.referrer).indexOf("android-app://"+PKG)==0){const q=parseInt(new URLSearchParams(location.search).get("apk"),10);v=q>0?q:6;sessionStorage.setItem("uif_apkv",String(v))}else v=+(sessionStorage.getItem("uif_apkv")||0)}catch(e){}
+let v=0;try{const k="uif_apkv",o=sessionStorage.getItem(k);if(String(document.referrer).indexOf("android-app://"+PKG)==0){const n=performance.getEntriesByType("navigation")[0],u=new URL(n&&/^http/.test(n.name)?n.name:location.href),q=parseInt(u.searchParams.get("apk"),10);
+v=q>0?q:o!=null&&n&&n.type!="navigate"?+o:/\/index\.html$/.test(u.pathname)&&!u.search?6:+(o||0);sessionStorage.setItem(k,String(v))}else v=+(o||0)}catch(e){}
 if(!v||v>=APK_NEW)return;
-const en=typeof L!="undefined"&&L=="en",d=document.createElement("div");d.id="apku";
-d.innerHTML=`<div class="apc" role="dialog" aria-modal="true" aria-labelledby="apkuh" tabindex="-1"><img src="logo.png" alt=""><h3 id="apkuh">${en?"Please update the app":"অ্যাপ আপডেট করুন"}</h3>
-<ol><li><em>${en?"1":"১"}</em><span>${en?"Tap the <svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='vertical-align:-3px;color:#F0CD6E'><path d='M12 4v11M7 10.5l5 5 5-5M5 20h14'/></svg> button below":"নিচের <svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='vertical-align:-3px;color:#F0CD6E'><path d='M12 4v11M7 10.5l5 5 5-5M5 20h14'/></svg> বোতামটি চাপুন"}</span></li>
-<li><em>${en?"2":"২"}</em><span>${en?"When the download finishes, open <b>UIF.apk</b> from the notification":"ডাউনলোড শেষ হলে নোটিফিকেশন থেকে <b>UIF.apk</b> খুলুন"}</span></li>
-<li><em>${en?"3":"৩"}</em><span>${en?"Tap <b>Update</b>. If asked the first time, tap <b>Settings</b> → turn on <b>Allow</b>, then come back and tap Update":"<b>Update / আপডেট</b> চাপুন। প্রথমবার অনুমতি চাইলে <b>Settings</b> → <b>Allow</b> চালু করে ফিরে এসে আবার চাপুন"}</span></li></ol>
-<button type="button" class="ok" aria-label="${en?"Download update":"আপডেট ডাউনলোড করুন"}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button><p class="nt" role="status" hidden></p></div>`;
-const show=()=>{document.body.appendChild(d);document.documentElement.style.overflow="hidden";const b=d.querySelector(".ok"),n=d.querySelector(".nt");
-b.addEventListener("click",()=>{const a=document.createElement("a");a.href="UIF.apk?v="+APK_NEW;a.download="UIF.apk";document.body.appendChild(a);a.click();a.remove();
-/* চাপার পরে লেখা নয় — বোতামের চিহ্ন ২ সেকেন্ড ✓, তারপর আবার ⬇ (আবার চাপা যায়); স্ক্রিন-রিডার লুকানো বার্তা শোনে */
-n.hidden=false;n.textContent=en?"Download started":"ডাউনলোড শুরু হয়েছে";const sv=b.querySelector("path");sv.setAttribute("d","M5 12.5l4.5 4.5L19 7.5");clearTimeout(b._t);b._t=setTimeout(()=>sv.setAttribute("d","M12 4v11M7 10.5l5 5 5-5M5 20h14"),2000)});d.querySelector(".apc").focus({preventScroll:true})};
+const en=typeof L!="undefined"&&L=="en",T=(b,e)=>en?e:b,N=x=>en?String(x):String(x).replace(/\d/g,c=>"০১২৩৪৫৬৭৮৯"[c]),MB=x=>N((x/1e6).toFixed(1)),F="UIF.apk?v="+APK_NEW,
+I=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`,DL=I("M12 4v11M7 10.5l5 5 5-5M5 20h14"),OK=I("M5 12.5l4.5 4.5L19 7.5"),d=document.createElement("div");d.id="apku";
+d.innerHTML=`<div class="apc" role="dialog" aria-modal="true" aria-labelledby="apkuh" tabindex="-1"><div class="aps"></div><p class="nt" role="status"></p></div>`;
+const box=d.firstChild,B=box.firstChild,say=x=>{d.querySelector(".nt").textContent=x};let busy=0;
+const put=(st,h)=>{d.dataset.s=st;B.innerHTML=h;B.classList.remove("in");void B.offsetWidth;B.classList.add("in")};
+const save=(href)=>{const a=document.createElement("a");a.href=href;a.download="UIF.apk";document.body.appendChild(a);a.click();a.remove()};
+const ask=()=>{put("ask",`<img src="logo.png" alt=""><h3 id="apkuh">${T("নতুন অ্যাপ এসেছে","A new app is here")}</h3><p class="tx">${T("চালিয়ে যেতে আপডেট করুন। আপনার লগইন ও সব তথ্য আগের মতোই থাকবে।","Update to continue. Your login and all your data stay as they are.")}</p><button type="button" class="ok">${DL}<span>${T("ডাউনলোড করুন","Download")}</span><small>${MB(APK_SIZE)} MB</small></button>`);B.querySelector(".ok").onclick=load};
+const fail=()=>{put("fail",`<img src="logo.png" alt=""><h3 id="apkuh">${T("ডাউনলোড হয়নি","Download failed")}</h3><p class="tx">${T("ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।","Check your internet connection and try again.")}</p><button type="button" class="ok"><span>${T("আবার চেষ্টা করুন","Try again")}</span></button>`);const b=B.querySelector(".ok");b.onclick=load;b.focus({preventScroll:true});say(T("ডাউনলোড হয়নি","Download failed"))};
+const done=()=>{put("done",`<div class="phn" aria-hidden="true"><i class="bar"></i><div class="ntf"><img src="logo-120.png" alt=""><span><b>UIF.apk</b><small>${T("ডাউনলোড শেষ","Download complete")}</small></span><i class="tap"></i></div><i class="ln"></i><i class="ln s"></i></div><h3 id="apkuh">${T("এবার ইনস্টল করুন","Now install it")}</h3>
+<ol><li><em>${N(1)}</em><span>${T("ওপর থেকে নোটিফিকেশন নামিয়ে <b>UIF.apk</b> চাপুন। <b>Open / খুলুন</b> দেখালে সেটিও চাপতে পারেন","Pull down the notifications and tap <b>UIF.apk</b>. If you see <b>Open</b>, you can tap that instead")}</span></li><li><em>${N(2)}</em><span>${T("<b>Update / আপডেট</b> চাপুন","Tap <b>Update</b>")}</span></li><li><em>${N(3)}</em><span>${T("প্রথমবার অনুমতি চাইলে <b>Settings</b> থেকে <b>Allow</b> চালু করে ফিরে আসুন","If asked for permission the first time, open <b>Settings</b>, turn on <b>Allow</b> and come back")}</span></li></ol>
+<button type="button" class="ag">${T("ফাইল পাচ্ছেন না? আবার ডাউনলোড করুন","Can't find the file? Download again")}</button>`);B.querySelector(".ag").onclick=()=>{save(F);say(T("আবার ডাউনলোড শুরু হয়েছে","Download started again"))};box.focus({preventScroll:true});say(T("ডাউনলোড শেষ। এবার ইনস্টল করুন","Download complete. Now install it"))};
+async function load(){if(busy)return;busy=1;
+put("load",`<img src="logo.png" alt=""><h3 id="apkuh">${T("ডাউনলোড হচ্ছে","Downloading")}</h3><div class="pg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="apkuh"><i></i></div><div class="pt"><b>${N(0)}%</b><span></span></div>`);box.focus({preventScroll:true});
+const g=B.querySelector(".pg"),bar=g.firstChild,pc=B.querySelector(".pt b"),mb=B.querySelector(".pt span"),up=n=>{const r=Math.min(1,n/APK_SIZE),k=Math.floor(r*100);bar.style.transform=`scaleX(${r})`;pc.textContent=N(k)+"%";g.setAttribute("aria-valuenow",k);mb.textContent=MB(n)+" / "+MB(APK_SIZE)+" MB"};up(0);
+const c=new AbortController();let w=0;const live=()=>{clearTimeout(w);w=setTimeout(()=>c.abort(),20000)};/* ২০ সেকেন্ড কিছু না এলে থামে */
+try{live();const r=await fetch(F,{cache:"no-store",signal:c.signal});if(!r.ok)throw 0;const a=[];let n=0;
+if(r.body&&r.body.getReader){const x=r.body.getReader();for(;;){const y=await x.read();if(y.done)break;live();a.push(y.value);n+=y.value.length;up(n)}}else{const y=new Uint8Array(await r.arrayBuffer());a.push(y);up(n=y.length)}
+/* পুরো ফাইল না এলে বা অন্য কিছু এলে (যেমন ওয়াইফাইয়ের লগইন পাতা) সেটি দেওয়া হয় না */
+if(n!=APK_SIZE||a[0][0]!=80||a[0][1]!=75)throw 0;
+const u=URL.createObjectURL(new Blob(a,{type:"application/vnd.android.package-archive"}));save(u);setTimeout(()=>URL.revokeObjectURL(u),6e4);
+g.classList.add("f");await new Promise(z=>setTimeout(z,450));done()}catch(e){c.abort();fail()}clearTimeout(w);busy=0}
+ask();const show=()=>{document.body.appendChild(d);document.documentElement.style.overflow="hidden";box.focus({preventScroll:true});
+/* পেছনের অ্যাপে ফোকাস যায় না */addEventListener("focusin",e=>{if(!d.contains(e.target))box.focus({preventScroll:true})})};
 document.body?show():addEventListener("DOMContentLoaded",show)})()</script>
 <style>/* v398: লগইন পেজে অ্যাডমিনের WhatsApp বোতাম — আগের "Developed by"-এর জায়গায়, কাচের মতো পিল */
 .lwa{position:relative;z-index:1;display:inline-flex;align-items:center;gap:10px;margin:22px 0 0;min-height:46px;padding:0 20px 0 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#E6EBF5;font-size:14px;font-weight:600;text-decoration:none;transition:transform .12s,background .2s}
