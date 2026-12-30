@@ -1595,7 +1595,7 @@ act("poll_edit",{id:ev.id,question:q,desc:fv("v_d"),options:opts,rule:+fv("v_r")
 function pollAdd(){const q=fv("v_q");if(!q)return toast(t("vq")+"?",1);const opts=VK=="yn"?[t("vyes"),t("vno")]:fv("v_o").split("\n").map(x=>x.trim()).filter(Boolean);if(opts.length<2)return toast(t("vopts")+"?",1);act("poll_add",{question:q,desc:fv("v_d"),options:opts,rule:+fv("v_r"),end:dmy(fv("v_e"))})}
 function pollClose(id,open){act("poll_close",{id,open})}
 async function pollDel(id){if(await ask(t("vq2"),1))act("poll_del",{id},t("delm"))}
-let APPV="447"/* v407: sw.js-এর C-এর সঙ্গে মিলিয়ে বাড়াতে হবে — আগে "301" ছিল বলে ক্যাশ না পেলে পুরোনো সংখ্যা দেখাত */;/* v235: ফোনে চালু থাকা sw.js-এর সংস্করণ (C="uif-vNNN") থেকে নিজে পড়ে নেয় — হাতে বাড়াতে ভুলে গেলেও মেনুতে সঠিক সংখ্যা দেখায় */try{caches.keys().then(k=>{const v=k.map(x=>(String(x).match(/^uif-v(\d+)$/)||[])[1]).filter(Boolean).sort((a,b)=>b-a)[0];if(v&&+v>+APPV){APPV=v;document.querySelectorAll(".vern").forEach(e=>e.textContent=verTxt());document.querySelectorAll(".abv").forEach(e=>e.textContent=abVer())}}).catch(()=>{})}catch(e){}const verTxt=()=>t("ver")+" · v"+(L=="bn"?bnD(APPV):APPV);
+let APPV="448"/* v407: sw.js-এর C-এর সঙ্গে মিলিয়ে বাড়াতে হবে — আগে "301" ছিল বলে ক্যাশ না পেলে পুরোনো সংখ্যা দেখাত */;/* v235: ফোনে চালু থাকা sw.js-এর সংস্করণ (C="uif-vNNN") থেকে নিজে পড়ে নেয় — হাতে বাড়াতে ভুলে গেলেও মেনুতে সঠিক সংখ্যা দেখায় */try{caches.keys().then(k=>{const v=k.map(x=>(String(x).match(/^uif-v(\d+)$/)||[])[1]).filter(Boolean).sort((a,b)=>b-a)[0];if(v&&+v>+APPV){APPV=v;document.querySelectorAll(".vern").forEach(e=>e.textContent=verTxt());document.querySelectorAll(".abv").forEach(e=>e.textContent=abVer())}}).catch(()=>{})}catch(e){}const verTxt=()=>t("ver")+" · v"+(L=="bn"?bnD(APPV):APPV);
 (function(){try{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;if(!ios||sa)return;const f=()=>{const e=document.getElementById("ioshint");if(!e)return;e.innerHTML=L=="en"?"📱 To install on iPhone: click <b>Share ⬆️</b> below → <b>Add to Home Screen</b>":"📱 আইফোনে অ্যাপ বসাতে নিচের <b>Share ⬆️</b> → <b>Add to Home Screen</b> ক্লিক করুন";e.classList.add("on")};document.readyState=="loading"?document.addEventListener("DOMContentLoaded",f):f()}catch(e){}})();/* v357: কোনার লোগো ও তার রিফ্রেশ বাদ; শুধু সাইড মেনুর নাম চাপলে হোমে যায় */function logoHome(){if(TOUR)tourEnd();hsClose();vpClose();const pv=document.getElementById("pv");if(pv&&pv.classList.contains("on"))closePV();if(tab!="home")go("home");else mn(0)}
 function openMsgr(x){/* v409: x দিলে সেই লিংক (অ্যাপ সম্পর্কে পাতার নির্মাতার Messenger) */const u=String(x||SET.msgr||"").trim();if(!u)return;if(/Android/i.test(navigator.userAgent)&&/^https:\/\/(m\.me|(www\.)?messenger\.com)\//i.test(u)){location.href="intent://"+u.replace(/^https:\/\//i,"")+"#Intent;scheme=https;package=com.facebook.orca;S.browser_fallback_url="+encodeURIComponent(u)+";end";return}window.open(u,"_blank","noopener")}
 /* v406: "অ্যাপ সম্পর্কে" পাতা — নাম, সংস্করণ, APK, সার্ভার কীভাবে কাজ করে, নিরাপত্তা, নির্মাতা (সিয়ামের অনুরোধ) */
@@ -2807,7 +2807,8 @@ function flSync(){["lu","lp"].forEach(id=>{const i=document.getElementById(id);i
 #apku .apc{outline:none;box-sizing:border-box;min-height:100%;max-width:430px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));display:flex;transition:opacity .2s ease,transform .2s ease}
 #apku .apc.out{opacity:0;transform:scale(.97)}
 #apku .ap-v1,#apku .ap-v2{flex:1;min-width:0;display:flex;flex-direction:column}
-#apku .ap-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 0 24px;transition:transform .5s var(--e)}
+#apku .ap-v1{justify-content:center}
+#apku .ap-hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 0 28px;transition:transform .5s var(--e)}
 #apku .ap-rg{position:relative;width:clamp(148px,27vh,216px);aspect-ratio:1;margin-bottom:24px;animation:apkup .5s var(--e) backwards}
 #apku .ap-rg>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);opacity:0;transition:opacity .3s}
 #apku .ap-rg circle{fill:none;stroke-width:7}#apku .ap-rg .ap-tr{stroke:rgba(255,255,255,.12)}#apku .ap-rg .ap-fl{stroke:url(#apkg);stroke-linecap:round;transition:stroke-dashoffset .3s linear,stroke .3s}
@@ -2818,14 +2819,14 @@ function flSync(){["lu","lp"].forEach(id=>{const i=document.getElementById(id);i
 #apku .ap-rg u svg{width:70%;height:70%;stroke-width:3}#apku .ap-rg u path{stroke-dasharray:1;stroke-dashoffset:1}
 #apku[data-s=ok] .ap-rg u{opacity:1;transform:none;transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .15s}#apku[data-s=ok] .ap-rg u path{stroke-dashoffset:0;transition:stroke-dashoffset .25s .2s ease-in-out}
 #apku h3{margin:0;font-weight:700;font-size:28px;line-height:1.35;text-wrap:balance}
-#apku .ap-tx{margin:6px 0 0;font-size:15px;line-height:1.6;color:#B9C7EA}#apku .ap-tx:empty{display:none}
-#apku .ap-pt{display:none;flex-direction:column;align-items:center;gap:4px;margin-top:10px;font-variant-numeric:tabular-nums}#apku[data-s=load] .ap-pt{display:flex}
+#apku .ap-tx{margin:6px 0 0;font-size:15px;line-height:1.6;color:#B9C7EA}#apku .ap-tx{min-height:24px}
+#apku .ap-pt{display:none;position:absolute;left:0;right:0;top:calc(100% - 46px);flex-direction:column;align-items:center;gap:4px;font-variant-numeric:tabular-nums}#apku[data-s=load] .ap-pt{display:flex}
 #apku .ap-pt b{font-size:44px;line-height:1.15;font-weight:700;color:#F5D67E}#apku .ap-pt span{font-size:15px;color:#B9C7EA}
 #apku .ap-nw{list-style:none;margin:0 0 20px;padding:4px 16px;border-radius:18px;background:rgba(255,255,255,.07);transition:opacity .25s,transform .35s var(--e);animation:apkup .5s .08s var(--e) backwards}
 #apku .ap-nw li{display:flex;align-items:center;gap:14px;min-height:48px;font-size:15px;line-height:1.4}#apku .ap-nw li+li{border-top:1px solid rgba(255,255,255,.08)}
 #apku .ap-nw svg{flex:none;width:22px;height:22px;color:#F0CD6E}
-#apku:not([data-s=ask]) .ap-nw{opacity:0;transform:translateY(16px);visibility:hidden}
-#apku:is([data-s=load],[data-s=ok]) .ap-hero{transform:translateY(56px)}
+#apku:is([data-s=load],[data-s=ok]) .ap-nw{opacity:0;transform:translateY(16px);visibility:hidden}
+#apku:is([data-s=load],[data-s=ok]) .ap-hero{transform:translateY(36px)}
 #apku .ap-ft{position:relative;animation:apkup .5s .16s var(--e) backwards}
 #apku .ok{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:16px;padding:12px 16px;cursor:pointer;background:linear-gradient(180deg,#EBC765,#D4A537);color:#071433;font:inherit;font-size:17px;font-weight:700;touch-action:manipulation;box-shadow:0 10px 24px rgba(0,0,0,.28);transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
 #apku .ok:active{transform:scale(.96);transition-duration:.1s}#apku .ok svg{width:22px;height:22px;stroke-width:2.4}
@@ -2867,7 +2868,7 @@ function flSync(){["lu","lp"].forEach(id=>{const i=document.getElementById(id);i
 @keyframes apkkn{from{transform:none}}
 @keyframes apktp{0%{opacity:0;transform:scale(1.8)}35%{opacity:1;transform:none}50%{opacity:1;transform:scale(.75)}65%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.35)}}
 @keyframes apkbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media(max-height:700px){#apku .ap-hero{padding:0 0 14px}#apku .ap-rg{margin-bottom:14px}#apku h3{font-size:25px}#apku .ap-nw{margin-bottom:14px}#apku .ap-nw li{min-height:42px}#apku .ap-v2 h3{font-size:22px;margin-bottom:10px}#apku .ap-st{min-height:54px;padding:6px 10px}#apku .ap-v2 ol{margin:10px 0 6px}#apku .apc{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}#apku .ap-gh{display:none}}
+@media(max-height:700px){#apku .ap-hero{padding:0 0 18px}#apku .ap-rg{margin-bottom:14px}#apku h3{font-size:25px}#apku .ap-nw{margin-bottom:14px}#apku .ap-nw li{min-height:42px}#apku .ap-v2 h3{font-size:22px;margin-bottom:10px}#apku .ap-st{min-height:54px;padding:6px 10px}#apku .ap-v2 ol{margin:10px 0 6px}#apku .apc{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}#apku .ap-gh{display:none}}
 @media(prefers-reduced-motion:reduce){#apku *,#apku *::before,#apku *::after{animation:none!important;transition:none!important}#apku .ap-ph q{opacity:1}}
 #apku .ap-nt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
 </style><script>/* v447: পুরনো APK থেকে খুললে বাধ্যতামূলক আপডেট — বন্ধ করার বোতাম নেই (সিয়ামের অনুরোধ)।
