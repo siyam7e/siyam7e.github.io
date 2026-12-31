@@ -26,7 +26,7 @@ ok(await rows([{}])==1,'হয়নি, টাকা বাকি: বোতা
 ok(await rows([{oth:1}])==0,'অন্যের রিকোয়েস্টে নেই');ok(await rows([{st:'a'},{st:'p'},{st:'c'}])==0,'জমা/পেন্ডিং/বাতিলে নেই');
 r=await E(()=>{D.pay=[];const e=monLeft(USER.name,2).e;return e});ok(await rows([{},{st:'p',amt:r}])==0,'আবার পাঠানো হয়ে গেলে বোতাম সরে যায়',r);
 await rows([{}]);await p.locator('.rag .b').click();await w(300);r=await E(()=>[tab,PT,pmVal(),fv('p_l4'),fv('p_d'),+fv('p_a')]);ok(r[1]=='f'&&r[2]=='নগদ'&&r[3]=='4821'&&r[4]=='2026-12-26'&&r[5]>0,'আগের তথ্য বসে, টাকা এখনকার হিসাবে',r);
-await rows([{meth:'ব্যাংক',l4:'',rc:'1'}]);await p.locator('.rag .b').click();await w(300);r=await E(()=>[pmVal(),getComputedStyle(document.getElementById('p_l4w')).display,getComputedStyle(document.getElementById('p_rcw')).display]);ok(r[0]=='ব্যাংক'&&r[1]=='none'&&r[2]!='none','ব্যাংকে রশিদের ঘর খোলে',r);
+await rows([{meth:'ব্যাংক',l4:'',rc:'1'}]);await p.locator('.rag .b').click();await w(300);r=await E(()=>[pmVal(),getComputedStyle(document.getElementById('p_l4w')).display,getComputedStyle(document.getElementById('p_rcw')).display]);ok(r[0]=='ব্যাংক'&&r[1]=='none'&&r[2]!='none','ব্যাংকে রসিদের ঘর খোলে',r);
 await rows([{meth:'ক্যাশ',l4:''}]);await p.locator('.rag .b').click();await w(300);r=await E(()=>pmVal());ok(r=='ক্যাশ','ক্যাশ',r);
 // পেন্ডিং ও পরিশোধিত
 r=await E(()=>{D.fines=[];D.arr=[];D.pay=[];D.members.find(m=>m[0]==USER.name)[2].fill(20);PT='w';render(1);return document.querySelector('.dm1').innerText});ok(/কোনো বাকি নেই/.test(r),'সব দেওয়া',r);

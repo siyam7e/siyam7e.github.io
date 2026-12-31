@@ -1,6 +1,6 @@
 // v432: টেনে রিফ্রেশ করলে নতুন তথ্য ও অ্যাপের নতুন সংস্করণ একসাথে (আসল service worker দিয়ে, http-তে)
 const fs=require('fs'),os=require('os'),path=require('path'),http=require('http');const R=path.resolve(__dirname,'../..');let bad=0;const ok=(c,m,x)=>{console.log((c?'✓ ':'✗ ')+m+(c?'':' '+JSON.stringify(x)));if(!c)bad++};
-const F=['index.html','sw.js','pn-en.js','manifest.json','logo.png','logo-120.png','logo-160.png','icon-192.png','badge-72.png','uif-serif-bn.woff2'];
+const F=['index.html','sw.js','pn-en.js','manifest.json','logo.png','logo-120.png','logo-160.png','icon-192.png','badge-72.png','uif-bn.woff2'];
 (async()=>{const D=fs.mkdtempSync(path.join(os.tmpdir(),'uif432-'));F.forEach(f=>fs.copyFileSync(path.join(R,f),path.join(D,f)));let slow=0,brk=0,hits=0,lag=0;
 const S=http.createServer((q,r)=>{const f=q.url.split('?')[0].slice(1)||'index.html',p=path.join(D,path.basename(f));if(f=='sw.js')hits++;const go=()=>{if(!fs.existsSync(p)||(brk&&f=='logo.png')){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':/html$/.test(f)?'text/html':/js$/.test(f)?'text/javascript':/json$/.test(f)?'application/json':'application/octet-stream'});r.end(fs.readFileSync(p))};slow&&f=='logo-160.png'?setTimeout(go,slow):lag&&f=='sw.js'?setTimeout(go,lag):go()});await new Promise(z=>S.listen(0,'127.0.0.1',z));
 process.env.APP='http://127.0.0.1:'+S.address().port+'/index.html';let v=+/APPV="(\d+)"/.exec(fs.readFileSync(D+'/index.html','utf8'))[1];const v0=v;

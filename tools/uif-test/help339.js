@@ -26,7 +26,7 @@ async function steps(role){const {b,p,errs}=await open(role);
   ok(!r.ids.includes("a_ref")&&!r.ids.includes("a_rtpl"),"পুরোনো বিষয় নেই: সারাংশের হিসাব দিয়ে ফেরত, রিমাইন্ডারের বার্তা বদলানো");
   ok(!r.len.length,"প্রতিটি বিষয়ে বাংলা ও English ধাপ সমান "+r.len.join(","));
   ok(!r.ctx.length,"পাতার সাহায্যে (HCTX) সব বিষয় আছে "+r.ctx.join(","));
-  ok(/নাম প্রতি ২০০ ৳/.test(r.fine)&&!/১০%/.test(r.fine),"জরিমানা: নাম প্রতি ২০০ ৳, শতাংশ নেই");
+  ok(/নাম প্রতি 200 ৳/.test(r.fine)&&!/১০%/.test(r.fine),"জরিমানা: নাম প্রতি ২০০ ৳, শতাংশ নেই");
   ok(!/"➕ অতিরিক্ত চাঁদা" বাছাই/.test(r.spm),"সদস্যের ফর্মে অতিরিক্ত চাঁদা বাছাইয়ের পুরোনো কথা নেই");
   ok(r.stmt=="g","বার্ষিক বিবরণীর সাহায্য সবার জন্য");
   ok(r.hb==r.nv&&r.he==r.nv&&/[a-z]/i.test(r.ent),"সাহায্য পাতা বাংলা ও English-এ সব "+r.nv+"টি বিষয়সহ খোলে");
