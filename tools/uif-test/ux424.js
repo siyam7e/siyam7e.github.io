@@ -4,7 +4,7 @@ const open=require('./app.js');
 const ok=(c,m,x)=>{console.log((c?'✓ ':'✗ ')+m+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
 const run=async role=>{const {b,p,errs}=await open(role);const w=ms=>p.waitForTimeout(ms),E=(f,a)=>p.evaluate(f,a),names=()=>E(()=>[...document.querySelectorAll('#mls .mn>b')].map(e=>e.textContent.trim()));let r;
  const wide=()=>E(()=>document.documentElement.scrollWidth-innerWidth);
- await E(()=>{tourEnd();['uq','vpop','npp','iosp','hmv'].forEach(i=>document.getElementById(i)?.remove());D.fines=[];D.pay=[];D.members.forEach((x,k)=>{x.ex=x[2].map(()=>x[1]*1000);x[2]=x[2].map((v,i)=>[3,6,8].includes(k)&&i>9?0:x[1])});go('home');render(1)});await w(300);
+ await E(()=>{tourEnd();['uq','vpop','npp','iosp','hmv'].forEach(i=>document.getElementById(i)?.remove());D.fines=[];D.pay=[];D.inv.forEach(x=>x[8]='');D.members.forEach((x,k)=>{x.ex=x[2].map(()=>x[1]*1000);x[2]=x[2].map((v,i)=>[3,6,8].includes(k)&&i>9?0:x[1])});go('home');render(1)});await w(300);
  const A=()=>E(()=>[...document.querySelectorAll('.atr')].map(e=>e.querySelector('em').textContent+'='+e.querySelector('b').textContent.replace(/\s/g,' ')));
  r=await A();ok(role=='member'?r[0]=='চাঁদা বাকি=4,000 ৳'&&r[1]=='জরিমানা বাকি=✓'&&r[3].startsWith('আমার পেন্ডিং'):r[0]=='চাঁদা বাকি=✓'&&r[3].startsWith('দেরি হওয়া'),role+': "আমার" ভাগে নিজের হিসাব',r);
  if(role=='member'){await E(()=>{D.pay.push({m:USER.name,st:'p',type:'চাঁদা',mon:MN[10],amt:2000,at:'',id:'z'});render(1)});r=await A();ok(r[0]=='চাঁদা বাকি=2,000 ৳','যাচাইয়ের অপেক্ষার টাকা বাকিতে ধরা হয় না',r)}
