@@ -2066,7 +2066,7 @@ function unseenR(){const m=rseen();return D.rules.filter(x=>rState(x,m)).length}
 function readR(i){const x=D.rules[i];if(!x)return;const m=rseen();m[String(x[0]).trim()]=hh(x[1]);lss(rseenK(),JSON.stringify(m));toast(t("thx"));render(1)}
 /* v451: নিয়মকানুনের ওপরে প্রতিষ্ঠার মাস — সেটিং → "প্রতিষ্ঠিত" (০২ | ২০২৫) থেকে */
 function estCard(){const bn=L=="bn",m=asciiD(String(SET.est||"")).match(/(\d{1,2})\s*\|\s*(\d{4})/),i=m&&+m[1]>=1&&+m[1]<=12?+m[1]-1:1,y=m?+m[2]:2025,mo=bn?MFB[i]:new Date(2000,i,1).toLocaleString("en-GB",{month:"long"});
-return`<section class="estc" aria-label="${bn?"প্রতিষ্ঠিত":"Established"}: ${mo} ${bn?bnD(y):y}"><img src="logo-160.png" alt="" width="64" height="64" decoding="async"><div class="estl"><i></i><span>${bn?"প্রতিষ্ঠিত":"Established"}</span><i></i></div><b>${mo} <em>${bn?bnD(y):y}</em></b><small>United Investments Foundation</small></section>`}
+return`<section class="estc" aria-label="${bn?"প্রতিষ্ঠিত":"Established"}: ${mo} ${bn?bnD(y):y}"><div class="estl"><i></i><span>${bn?"প্রতিষ্ঠিত":"Established"}</span><i></i></div><b>${mo} <em>${bn?bnD(y):y}</em></b><small>${(bn?String(SET.slogan||"ঐক্য • বিনিয়োগ • উন্নয়ন"):"Unity • Investment • Development").split("•").map(x=>`<span>${esc(x.trim())}</span>`).join("<i></i>")}</small></section>`}
 function readAllR(){const m=rseen();D.rules.forEach(x=>m[String(x[0]).trim()]=hh(x[1]));lss(rseenK(),JSON.stringify(m));toast(t("thx"));render(1)}
 function unseenN(){const s=seenSet();return D.notices.filter(x=>!s.has(nKey(x))).length}
 function readN(i){const x=D.notices[i];if(!x)return;const st=seenSet();st.add(nKey(x));lss(seenK(),JSON.stringify([...st]));toast(t("thx"));render(1)}
@@ -3099,10 +3099,9 @@ html body button.bsd{background:none!important;color:transparent!important;borde
 .rlall{display:flex;width:100%;min-height:48px;align-items:center;justify-content:center;gap:6px;margin:14px 0 0}.rlall small{font-size:13px;font-weight:400}
 .estc{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 14px;padding:20px 16px 18px;border-radius:20px;border:1px solid rgba(212,165,55,.42);background:radial-gradient(75% 90% at 50% 0,rgba(212,165,55,.2),rgba(212,165,55,0) 70%),linear-gradient(170deg,#1B2F68,#0C1A42 75%)}
 .estc::before{content:"";position:absolute;inset:6px;border-radius:15px;border:1px solid rgba(212,165,55,.16);pointer-events:none}
-.estc img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 1px rgba(240,205,110,.5),0 0 0 6px rgba(212,165,55,.1),0 10px 24px -8px rgba(212,165,55,.55)}
-.estl{display:flex;align-items:center;gap:10px;margin:16px 0 2px;color:#D9C48A;font-size:14px;font-weight:600}.estl i{width:44px;height:1px;background:linear-gradient(90deg,rgba(212,165,55,0),#D4A537)}.estl i:last-child{transform:scaleX(-1)}
-.estc>b{font-size:26px;line-height:1.45;font-weight:700;color:#fff}.estc>b em{font-style:normal;color:#F0CD6E}
-.estc>small{margin-top:2px;font-size:13px;letter-spacing:.3px;color:#B4C0DB}
+.estl{display:flex;align-items:center;gap:12px;color:#E3CD8F;font-size:14px;font-weight:600}.estl i{position:relative;width:64px;height:1px;background:linear-gradient(90deg,rgba(212,165,55,0),#D4A537)}.estl i:last-child{transform:scaleX(-1)}.estl i::after{content:"";position:absolute;right:-3px;top:-2.5px;width:6px;height:6px;background:#D4A537;transform:rotate(45deg)}
+.estc>b{margin:4px 0 6px;font-size:30px;line-height:1.45;font-weight:700;color:#fff}.estc>b em{font-style:normal;color:#F0CD6E}
+.estc>small{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px;font-size:14px;color:#C3CDE6}.estc>small i{width:4px;height:4px;border-radius:50%;background:#D4A537}
 .dtw{position:relative;display:block}.dtw input{width:100%;color:transparent!important}.dtw input::-webkit-datetime-edit{opacity:0}.dtx{position:absolute;left:0;right:44px;top:0;bottom:0;display:flex;align-items:center;padding-left:13px;font-style:normal;font-size:16px;font-weight:400;color:var(--t);pointer-events:none;white-space:nowrap;overflow:hidden}.dtx.no{color:#93A2C4}
 @media(prefers-reduced-motion:reduce){.hgp[open]>.hgb{animation:none}}
 /* v450: খুব সরু পর্দায় "ফেরত দিয়ে নিষ্ক্রিয়" নিজের সারিতে */
