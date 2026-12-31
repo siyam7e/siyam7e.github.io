@@ -39,7 +39,7 @@ const ok=(c,m)=>{if(!c){console.log("✗ "+m);process.exitCode=1}else console.lo
  // ২. নতুন বছর শুরু, ২০২৬ বন্ধ হয়নি (৩ জানুয়ারি ২০২৭)
  {const {b,p,errs}=await open('admin',new Date(Date.UTC(2027,0,3,6,0)));
   const t=await p.evaluate(()=>{const e=document.querySelector(".mntbar");return e?e.innerText:""});
-  ok(/বছর শেষ করুন/.test(t),"১ জানুয়ারির পর অ্যাডমিনের পর্দায় বছর-বন্ধের সতর্কতা: "+t.slice(0,60));
+  ok(!/বছর শেষ করুন/.test(t),"v453: বছর-বন্ধের লাল ব্যানার আর নেই (মালিকের সিদ্ধান্ত)");
   ok(errs.length===0,"JS ত্রুটি নেই "+JSON.stringify(errs));await b.close()}
  {const {b,p}=await open('member',new Date(Date.UTC(2027,0,3,6,0)));
   ok(!(await p.evaluate(()=>!!document.querySelector(".mntbar"))),"সাধারণ সদস্য সতর্কতা দেখেন না");await b.close()}
