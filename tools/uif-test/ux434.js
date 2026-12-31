@@ -2,7 +2,7 @@
 const open=require('./app.js');const O=process.env.SHOT||'';let bad=0;const ok=(c,m,x)=>{if(!c)bad=1;console.log((c?'✓ ':'✗ ')+m+(c?'':' '+JSON.stringify(x)))};
 (async()=>{const {b,p,errs}=await open('admin');const w=n=>p.waitForTimeout(n),E=(f,a)=>p.evaluate(f,a);let r;
 await E(()=>{tourEnd();tourStart=welcomeCheck=()=>{};['uq','vpop','npp','iosp','hmv'].forEach(i=>document.getElementById(i)?.remove());SET.pay={num:'01711223344',type:'both'};go('pay')});await w(500);
-r=await E(()=>[...document.querySelectorAll('.ptb button')].map(x=>x.innerText.replace(/\s+/g,' ').trim()));ok(/^১ টাকা পাঠান/.test(r[0])&&/^২ তথ্য দিন/.test(r[1])&&/^৩ অবস্থা দেখুন/.test(r[2]),'ট্যাব তিনটি ধাপ',r);
+r=await E(()=>[...document.querySelectorAll('.ptb button')].map(x=>x.innerText.replace(/\s+/g,' ').trim()));ok(/^টাকা পাঠান/.test(r[0])&&/^তথ্য দিন/.test(r[1])&&/^অবস্থা দেখুন/.test(r[2]),'ট্যাব তিনটি',r);
 await p.locator('.ptb button').nth(1).click();await w(600);
 const am=()=>E(()=>({a:+fv('p_a'),box:document.querySelector('.pamt').offsetHeight,tot:document.querySelector('.pkt b')?.textContent.replace(/\D/g,''),h:document.documentElement.scrollHeight,dis:document.getElementById('p_send').disabled,pk:!!pkC(USER.name)}));
 r=await am();ok(r.pk&&r.a>0&&r.tot==String(r.a)&&!r.box&&!r.dis,'বকেয়া থাকলে মোট একবারই',r);
