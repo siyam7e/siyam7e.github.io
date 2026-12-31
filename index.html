@@ -2064,6 +2064,9 @@ function rseen(){try{return JSON.parse(lsg(rseenK())||"{}")||{}}catch(e){return{
 function rState(x,m){const k=String(x[0]).trim();return m[k]===undefined?"new":m[k]!==hh(x[1])?"chg":""}
 function unseenR(){const m=rseen();return D.rules.filter(x=>rState(x,m)).length}
 function readR(i){const x=D.rules[i];if(!x)return;const m=rseen();m[String(x[0]).trim()]=hh(x[1]);lss(rseenK(),JSON.stringify(m));toast(t("thx"));render(1)}
+/* v451: নিয়মকানুনের ওপরে প্রতিষ্ঠার মাস — সেটিং → "প্রতিষ্ঠিত" (০২ | ২০২৫) থেকে */
+function estCard(){const bn=L=="bn",m=asciiD(String(SET.est||"")).match(/(\d{1,2})\s*\|\s*(\d{4})/),i=m&&+m[1]>=1&&+m[1]<=12?+m[1]-1:1,y=m?+m[2]:2025,mo=bn?MFB[i]:new Date(2000,i,1).toLocaleString("en-GB",{month:"long"});
+return`<section class="estc" aria-label="${bn?"প্রতিষ্ঠিত":"Established"}: ${mo} ${bn?bnD(y):y}"><img src="logo-160.png" alt="" width="64" height="64" decoding="async"><div class="estl"><i></i><span>${bn?"প্রতিষ্ঠিত":"Established"}</span><i></i></div><b>${mo} <em>${bn?bnD(y):y}</em></b><small>United Investments Foundation</small></section>`}
 function readAllR(){const m=rseen();D.rules.forEach(x=>m[String(x[0]).trim()]=hh(x[1]));lss(rseenK(),JSON.stringify(m));toast(t("thx"));render(1)}
 function unseenN(){const s=seenSet();return D.notices.filter(x=>!s.has(nKey(x))).length}
 function readN(i){const x=D.notices[i];if(!x)return;const st=seenSet();st.add(nKey(x));lss(seenK(),JSON.stringify([...st]));toast(t("thx"));render(1)}
@@ -2667,7 +2670,7 @@ if(tab=="inv")h=`<div class="grid">${kp("📈","#fdf0dc",f(k.inv),t("inv2"))}${k
 if(tab=="not"){const st=seenSet(),un=D.notices.filter(x=>!st.has(nKey(x))).length;
 h=`<section class="card"><div class="ch">📣 <span style="flex:1">${t("not")}</span>${un>1?`<button class="qb chb" onclick="readAllN()">${t("rda")}</button>`:""}</div><div class="w">`+(D.notices.length?D.notices.map((x,i)=>{const nw=!st.has(nKey(x));return`<div class="nt${nw?" new":""}">${nw?`<em class="nwb">${t("nw")}</em>`:""}<small>${esc(x[0])}</small><br><b>${esc(x[1])}</b><p>${esc(x[2])}</p>${nw?`<button class="qb rdb" onclick="readN(${i})">${t("rd")}</button>`:""}</div>`}).join(""):`<div class="ems">${t("nn")}</div>`)+`</div></section>`}
 if(tab=="rules"){const m=rseen(),un=unseenR();
-h=/* v372: শিরোনাম কার্ড সরানো (সিয়ামের অনুরোধ); v451: "সব পড়েছি" শুধু তালিকার নিচে, একাধিক না-পড়া থাকলে */(D.rules.length?D.rules.map((x,i)=>{const st=rState(x,m);return`<section class="card gl rule${st?" new":""}"><div class="rlh"><span class="rno">${(i+1).toLocaleString(L=="bn"?"bn-BD":"en-US")}</span><b>${esc(x[0])}</b>${st?`<em class="nwb">${st=="new"?t("nw"):t("chgd")}</em>`:""}</div><p>${esc(x[1]).replace(/\n/g,"<br>")}</p>${st?`<button class="qb rdb" onclick="readR(${i})">${t("rd")}</button>`:""}</section>`}).join("")+(un>1?`<button class="b rlall" onclick="readAllR()">${t("rda")} <small>(${L=="bn"?bnD(un)+"টি":un})</small></button>`:""):`<section class="card"><div class="ems">${t("norules")}</div></section>`)}
+h=/* v372: শিরোনাম কার্ড সরানো (সিয়ামের অনুরোধ); v451: "সব পড়েছি" শুধু তালিকার নিচে, একাধিক না-পড়া থাকলে */estCard()+(D.rules.length?D.rules.map((x,i)=>{const st=rState(x,m);return`<section class="card gl rule${st?" new":""}"><div class="rlh"><span class="rno">${(i+1).toLocaleString(L=="bn"?"bn-BD":"en-US")}</span><b>${esc(x[0])}</b>${st?`<em class="nwb">${st=="new"?t("nw"):t("chgd")}</em>`:""}</div><p>${esc(x[1]).replace(/\n/g,"<br>")}</p>${st?`<button class="qb rdb" onclick="readR(${i})">${t("rd")}</button>`:""}</section>`}).join("")+(un>1?`<button class="b rlall" onclick="readAllR()">${t("rda")} <small>(${L=="bn"?bnD(un)+"টি":un})</small></button>`:""):`<section class="card"><div class="ems">${t("norules")}</div></section>`)}
 if(tab=="old")h=oldPage();
 if(tab=="led")h=ledPage();if(tab=="fund")h=fundPage(); if(tab=="bank")h=bankPage(kp);
 if(tab=="vote")h=votePage();
@@ -3094,6 +3097,12 @@ html body button.bsd{background:none!important;color:transparent!important;borde
 .hgp[open]>summary>.hch{transform:rotate(180deg)}.hgp[open]>summary{background:rgba(255,255,255,.04)}.hgp>summary:active,.hi>summary:active{background:rgba(255,255,255,.06)}
 .hgb{background:rgba(4,12,34,.35);border-top:1px solid var(--l)}.hgp[open]>.hgb{animation:afin .25s cubic-bezier(.22,1,.36,1)}.hgp>summary:focus-visible,.hi>summary:focus-visible{outline:2px solid #F0CD6E;outline-offset:-2px}
 .rlall{display:flex;width:100%;min-height:48px;align-items:center;justify-content:center;gap:6px;margin:14px 0 0}.rlall small{font-size:13px;font-weight:400}
+.estc{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 14px;padding:20px 16px 18px;border-radius:20px;border:1px solid rgba(212,165,55,.42);background:radial-gradient(75% 90% at 50% 0,rgba(212,165,55,.2),rgba(212,165,55,0) 70%),linear-gradient(170deg,#1B2F68,#0C1A42 75%)}
+.estc::before{content:"";position:absolute;inset:6px;border-radius:15px;border:1px solid rgba(212,165,55,.16);pointer-events:none}
+.estc img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 1px rgba(240,205,110,.5),0 0 0 6px rgba(212,165,55,.1),0 10px 24px -8px rgba(212,165,55,.55)}
+.estl{display:flex;align-items:center;gap:10px;margin:16px 0 2px;color:#D9C48A;font-size:14px;font-weight:600}.estl i{width:44px;height:1px;background:linear-gradient(90deg,rgba(212,165,55,0),#D4A537)}.estl i:last-child{transform:scaleX(-1)}
+.estc>b{font-size:26px;line-height:1.45;font-weight:700;color:#fff}.estc>b em{font-style:normal;color:#F0CD6E}
+.estc>small{margin-top:2px;font-size:13px;letter-spacing:.3px;color:#B4C0DB}
 .dtw{position:relative;display:block}.dtw input{width:100%;color:transparent!important}.dtw input::-webkit-datetime-edit{opacity:0}.dtx{position:absolute;left:0;right:44px;top:0;bottom:0;display:flex;align-items:center;padding-left:13px;font-style:normal;font-size:16px;font-weight:400;color:var(--t);pointer-events:none;white-space:nowrap;overflow:hidden}.dtx.no{color:#93A2C4}
 @media(prefers-reduced-motion:reduce){.hgp[open]>.hgb{animation:none}}
 /* v450: খুব সরু পর্দায় "ফেরত দিয়ে নিষ্ক্রিয়" নিজের সারিতে */
