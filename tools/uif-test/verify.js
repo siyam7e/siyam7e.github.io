@@ -1,7 +1,7 @@
 // বোতামের মাপ (অদৃশ্য চাপার জায়গাসহ) ও সাহায্য বোতাম কোনো লেখা ঢাকে কিনা
 const open=require('./app.js');
 (async()=>{const {b,p,errs}=await open(process.argv[2]||'admin');await p.evaluate(()=>tourEnd());
-const tabs=["home","mem","me","mon","fin","inv","led","bank","not","rules","vote","rep","jrn","ntf","log","admin","cash"];
+const tabs=["home","mem","me","mon","fin","inv","led","bank","inbox","rules","vote","rep","jrn","ntf","log","admin","cash"];
 let small={},cover=[];
 for(const t of tabs){await p.evaluate(x=>{vpClose();go(x)},t);await p.waitForTimeout(1300);
  const r=await p.evaluate(()=>{const o=[];document.querySelectorAll('button,a,input:not([type=checkbox]):not([type=radio]),select,summary,[onclick]').forEach(e=>{if(e.closest('svg,#side'))return;const s=getComputedStyle(e),rc=e.getBoundingClientRect();if(s.display=='none'||s.visibility=='hidden'||!rc.width)return;let w=rc.width,h=rc.height;const a=getComputedStyle(e,'::after');if(a.content!='none'&&a.position=='absolute'){const t=-parseFloat(a.top)||0,l=-parseFloat(a.left)||0;h+=2*Math.max(0,t);w+=2*Math.max(0,l)}if(h<44||w<44)o.push((e.innerText||e.getAttribute('aria-label')||e.className||e.tagName).toString().trim().slice(0,16).replace(/\n/g,' ')+' '+Math.round(w)+'x'+Math.round(h))});return o});

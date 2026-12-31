@@ -1,7 +1,7 @@
 // চেপে ধরার আচরণ (v240):
 // - contextmenu কোথাও আটকানো হয় না (আটকালে ব্রাউজার চাপকে "কাজে লেগেছে" ধরে ফোন কাঁপায়)
 // - ছবি আঙুলের চাপ নেয় না (চাপ নিচের অংশে যায়), তাই ব্রাউজারের ছবি-মেনু আসে না
-// - লেখা বাছাই শুধু নোটিশ, নিয়ম ও ইনপুটে
+// - লেখা বাছাই শুধু স্থায়ী বার্তা, নিয়ম ও ইনপুটে
 const open=require('./app.js');
 (async()=>{const {b,p,errs}=await open('admin');await p.evaluate(()=>{try{tourEnd();vpClose()}catch(e){}});
 const test=async(tab,sel,label)=>{await p.evaluate(x=>{try{vpClose()}catch(e){};mn(0);go(x)},tab);await p.waitForTimeout(1000);
@@ -11,7 +11,7 @@ await test('home','.top .av','উপরের লোগো');
 await test('me','.mhc .av','আমার ছবি');
 await test('home','main h1','হোম শিরোনাম');
 await test('home','.k','স্ট্যাট কার্ড');
-await test('not','.nt p','নোটিশের লেখা');
+await test('inbox','.nfp p','স্থায়ী বার্তার লেখা');
 await test('rules','.rule p','নিয়মের লেখা');
 await test('pay','input','ইনপুট ঘর');
 // v403: হেডারের পুরনো লোগো-বোতাম (.top .avw) আর নেই — নতুন হেডারের লোগো শুধু দেখানোর জন্য; হোমে ফেরা এখন নিচের "হোম" বোতামে

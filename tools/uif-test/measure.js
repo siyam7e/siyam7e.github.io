@@ -16,7 +16,7 @@ const MEAS=()=>{const res=[];const seen={};
  return res};
 (async()=>{const all={};for(const role of ['admin','member']){
  const {b,p,errs}=await open(role);await p.evaluate(()=>{try{tourEnd();hsClose()}catch(e){}});
- const tabs=role=='admin'?["home","mem","me","mon","fin","pay","inv","led","bank","not","rules","vote","rep","admin","cash","jrn","help","ntf","log"]:["home","me","mon","fin","pay"];
+ const tabs=role=='admin'?["home","mem","me","mon","fin","pay","inv","led","bank","inbox","rules","vote","rep","admin","cash","jrn","help","ntf","log"]:["home","me","mon","fin","pay"];
  for(const t of tabs){await p.evaluate(x=>{try{vpClose()}catch(e){};go(x)},t);await p.waitForTimeout(1300);await p.evaluate(()=>{try{vpClose();document.querySelectorAll('#vpop,#gqv,#hmv').forEach(e=>e.remove())}catch(e){}});
   all[role+':'+t]=await p.evaluate(MEAS);if(shots)await p.screenshot({path:`${shots}/${role}-${t}.png`,fullPage:true});}
  // side menu

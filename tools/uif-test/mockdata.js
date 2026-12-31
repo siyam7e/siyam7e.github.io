@@ -4,7 +4,8 @@ const Contributions=names.map((n,i)=>{const sh=i%3==0?2:1;const row=[n,sh];for(l
 const Fines=[["নাসির খান",200,"due","সেপ্টেম্বর জমা দেরি","","2026","09"],["নাসির খান",200,"due","অক্টোবর জমা দেরি","","2026","10"],["মাহবুব রহমান",200,"paid","অক্টোবর আংশিক","","2026","10"],["করিম হোসেন",200,"paid","জুলাই দেরি","","2026","07"]];
 const Summary=[["prev",45000],["jisan",0],["profit",6200],["tax",300],["irr",0]];
 const Investments=[["গরু পালন প্রকল্প",60000,"05-02-2026",64500,"চলমান","INV1","তানভীর ইসলাম","","05-02-2027","",""],["দোকান বাকি ব্যবসা",25000,"10-06-2026",26800,"চলমান","INV2","রাশেদ আলী","","10-12-2026","",""]];
-const Notices=[["01-11-2026","নভেম্বরের মিটিং","১৫ নভেম্বর শুক্রবার বিকাল ৪টায় মাসিক সভা হবে।\nসবাইকে উপস্থিত থাকার অনুরোধ।"],["20-10-2026","নতুন বিনিয়োগ প্রস্তাব","দোকান ব্যবসার লাভের হিসাব আপডেট করা হয়েছে।"]];
+const Notifs=[[102,"01-11-2026 10:00","📢 নভেম্বরের মিটিং","১৫ নভেম্বর শুক্রবার বিকাল ৪টায় মাসিক সভা হবে।\nসবাইকে উপস্থিত থাকার অনুরোধ।","inbox",0,1],[101,"20-10-2026 09:30","📢 নতুন বিনিয়োগ প্রস্তাব","দোকান ব্যবসার লাভের হিসাব আপডেট করা হয়েছে।","inbox",0,1]];
+const NfSent=Notifs.map(x=>[x[0],x[1],x[2],x[3],10,9,1]);
 const Members=names.map((n,i)=>[n,"০১৭০০-০০০০"+String(i).padStart(2,"0"),"গ্রাম: দক্ষিণপাড়া","01-01-2025"]);
 const MemberIDs=names.map((n,i)=>["UIF-"+String(i+1).padStart(2,"0"),n,""]);
 const Ledger=[["L1","15-10-2026","in","লাভ",1800,"","hand","দোকান ব্যবসার লাভ","রহিম উদ্দিন","15-10-2026 18:20","INV2"],["L2","02-10-2026","out","ট্যাক্স/চার্জ",120,"bank","","ব্যাংক চার্জ","রহিম উদ্দিন","02-10-2026 11:05",""],["L3","20-09-2026","in","অনুদান",2000,"","hand","শুভাকাঙ্ক্ষীর অনুদান","রহিম উদ্দিন","20-09-2026 10:00",""]];
@@ -14,6 +15,6 @@ const Polls=[["V1","নতুন প্রকল্পে ৫০,০০০ ট�
 const Rules=[["মাসিক চাঁদা প্রতি শেয়ার ১,০০০ টাকা, প্রতি মাসের ১০ তারিখের মধ্যে জমা দিতে হবে।"],["দেরিতে জমা দিলে ২০০ টাকা জরিমানা।"],["বিনিয়োগের সিদ্ধান্ত ভোটে সংখ্যাগরিষ্ঠের মতে হবে।"]];
 const Users=names.map((n,i)=>["user"+(i+1),n,i==0?"admin":i==1?"cashier":"member","active"]);
 const Roles=[["রহিম উদ্দিন","সভাপতি"],["করিম হোসেন","ক্যাশিয়ার"],["জামাল মিয়া","সেক্রেটারি"]];
-const data={Contributions,Fines,Summary,Investments,Notices,Members,MemberIDs,Ledger,BankDeposits,Payments,Polls,Rules,Users,Roles,Images:[],Transfers:[],Special:[],Notifs:[],Seen:[],VoteCounts:{V1:[4,2,1]},MyVotes:{}};
+const data={Contributions,Fines,Summary,Investments,Members,MemberIDs,Ledger,BankDeposits,Payments,Polls,Rules,Users,Roles,Images:[],Transfers:[],Special:[],Notifs,NfSent,Seen:[],VoteCounts:{V1:[4,2,1]},MyVotes:{}};
 function user(role){const n=role=="member"?"সাকিব আহমেদ":"রহিম উদ্দিন";return{username:role=="member"?"user4":"user1",name:n,role,adminSet:false,tfa:true}}
 module.exports=(role)=>({ok:true,token:"demo-token",user:user(role||"admin"),data,cashOn:true,settings:{year:2026}});

@@ -20,7 +20,7 @@ const num=c=>(c.match(/[\d.]+/g)||[]).map(Number),red=c=>{const[r,g,b]=num(c);re
 const chk=pg=>{document.querySelectorAll('#m details').forEach(d=>d.open=true);document.querySelectorAll('#m button,#side button,#uq button').forEach(e=>{if(!e.offsetWidth||e.disabled)return;const T=(e.getAttribute('aria-label')||'')+' '+e.textContent,oc=e.getAttribute('onclick')||'',s=getComputedStyle(e);
 if(/মুছ|বাতিল|সরান|স্থগিত|সাময়িক বন্ধ|রিসেট|প্রত্যাখ্যান|বের কর|লগআউট/.test(T)&&!/cancelEdit|Close|আবার|setTimeout|hsClose/.test(oc)&&e.tagName=='BUTTON'&&!e.matches('.afh,.uqn,.on,[role=tab],.lgc button,.hsr')){seen.r++;if(!red(s.color)&&!red(s.borderTopColor))bad.add('মোছা লাল নয় | '+pg+' | '+T.trim().slice(0,30)+' | '+oc.slice(0,30)+' | '+s.color)}
 if(gold(s.backgroundImage)){seen.g++;if(!/সংরক্ষণ|সেভ|বদলান|হালনাগাদ|আপডেট/.test(T))bad.add('সোনালি অথচ সংরক্ষণ নয় | '+pg+' | '+T.trim().slice(0,30)+' | '+oc.slice(0,30))}})};
-for(const x of ['home','me','fund','fin','pay','mon','mem','led','bank','not','rules','vote','inv','help','inbox','ntf','log','rep','pw','tfa']){go(x);await w(260);chk(x)}
+for(const x of ['home','me','fund','fin','pay','mon','mem','led','bank','rules','vote','inv','help','inbox','ntf','log','rep','pw','tfa']){go(x);await w(260);chk(x)}
 for(const x of ['acc','mem','not','set','sys']){ATAB=x;go('admin');await w(320);chk('admin/'+x)}
 for(const u of D.users.slice(1,2))for(const k of ['us','ud','u']){try{uEdit(k,u[1]);await w(250);chk('admin/'+k);cancelEdit()}catch(e){}}
 for(const x of ['req','cin','bd','oth']){CTAB=x;go('cash');await w(300);chk('cash/'+x)}
