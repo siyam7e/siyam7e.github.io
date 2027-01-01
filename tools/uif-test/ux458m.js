@@ -11,3 +11,8 @@ r=await drag([[220,600],[150,545],[90,400]]);ok(r.minX==0&&r.maxY>50&&r.open,'�
 r=await drag([[200,500],[150,498],[130,350],[150,600]]);ok(r.maxY==0&&r.minX<-20&&r.open&&!r.st&&!r.drg,'পাশে শুরু করে ওপর-নিচে: স্ক্রল হয় না, ছাড়লে ফিরে আসে',r);
 r=await drag([[260,500],[80,495]]);ok(r.maxY==0&&!r.open&&!r.st,'বাঁয়ে টানলে বন্ধ হয়',r);
 ok(!errs.length,'কোনো ত্রুটি নেই',errs);await b.close()})();
+// মেনু খোলা: পুরোটা ভরা অবস্থায় একটানে আসে, পেছনে ফেরে না, ভেতরের অংশ আলাদা ফোটে না
+(async()=>{const {b,p}=await open('admin');await p.evaluate(()=>{tourEnd();tourStart=()=>{};['vpop','uq','hs','npp'].forEach(i=>document.getElementById(i)?.remove())});await p.waitForTimeout(400);
+const r=await p.evaluate(async()=>{const s=document.getElementById('side'),X=()=>{const t=getComputedStyle(s).transform;return t=='none'?0:new DOMMatrix(t).m41};const o=[],F=async o1=>{mn(o1);const t0=performance.now(),q=[];while(performance.now()-t0<700){await new Promise(requestAnimationFrame);q.push([performance.now()-t0,X(),Math.min(...[...s.querySelectorAll('.sgx')].map(e=>+getComputedStyle(e).opacity)),getComputedStyle(s).visibility])}return q};
+const a=await F(1),c=await F(0);return{n:s.querySelectorAll('.sgx').length,op:Math.min(...a.map(v=>v[2])),mono:a.every((v,i)=>!i||v[1]>=a[i-1][1]-.1),end:a.at(-1)[1],t:Math.round(a.find(v=>v[1]>-1)[0]),over:Math.max(...a.map(v=>v[1])),back:c.every((v,i)=>!i||v[1]<=c[i-1][1]+.1),vis:c.at(-1)[3]}});
+ok(r.n>2&&r.op==1&&r.mono&&r.end==0&&r.over<=0&&r.t<650&&r.back&&r.vis=='hidden','মেনু এক টানে খোলে ও বন্ধ হয়',r);await b.close()})();
