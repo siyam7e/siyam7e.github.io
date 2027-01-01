@@ -3393,8 +3393,8 @@ html.dark button:not(:where(#bnav *,.bsd)){transition:transform .28s cubic-bezie
 .smx{isolation:isolate}.smx:not(.mgc){position:relative}.smg{position:absolute!important;z-index:-1!important;display:block!important;box-sizing:border-box;border-radius:inherit;pointer-events:none;margin:0!important}
 /* রঙিন ঘরের নিচে ভরাট রং, তাই সরার সময় নিচের ঘরের দাগ দেখা যায় না */
 html.dark.dark.dark #m :is(.ptb,.atabs).sgk{--gw:0 0 14px 0 rgba(70,135,255,.5),0 6px 18px -6px rgba(47,106,240,.9)}html.dark.dark.dark #m .ptb.sgk::before,html.dark.dark.dark #m .atabs.sgk::after{box-shadow:var(--gw)}
-/* v459: "সব/আমার/পেন্ডিং" এক বর্ডারের ভেতরে গায়ে গায়ে, প্রতিটির নিজের বর্ডারসহ (সিয়ামের অনুরোধ) */
-html.dark.dark.dark #m .rql>.sgf.sgk{--sg:2px;padding:3px;border:1px solid var(--bb);border-radius:16px;background:var(--well)}html.dark.dark.dark #m .rql>.sgf.sgk>.sgc{inset:3px}html.dark.dark.dark #m .rql>.sgf.sgk::before{top:3px;bottom:3px;left:3px;width:calc((100% - 6px - var(--sg)*(var(--n) - 1))/var(--n));border-radius:12px}html.dark.dark.dark #m .rql>.sgf.sgk :is(button,.sgc>i){border-radius:12px}
+/* v459: "সব/আমার/পেন্ডিং" একটাই লম্বা ঘরে; যেটি বাছাই করা শুধু তার বর্ডার দেখা যায় (সিয়ামের অনুরোধ) */
+html.dark.dark.dark #m .rql>.sgf.sgk{--sg:0px;padding:3px;border:1px solid var(--bb);border-radius:16px;background:var(--well)}html.dark.dark.dark #m .rql>.sgf.sgk>.sgc{inset:3px;opacity:0}html.dark.dark.dark #m .rql>.sgf.sgk::before{top:3px;bottom:3px;left:3px;width:calc((100% - 6px - var(--sg)*(var(--n) - 1))/var(--n));border-radius:12px}html.dark.dark.dark #m .rql>.sgf.sgk button{border-radius:12px}
 .sgk{--pb:#0c1c4c}.card .sgk{--pb:#1b2e68}html.dark.dark.dark #m .sgf.sgk:not(.ats3)::before{background:var(--act),var(--pb)}html.dark.dark.dark #m .sgf.sgk:not(.ats3):not(.ptb)::before,.seg2.sgk::after{background:var(--su),var(--pb)}html.dark #m .atabs.sgk::after{background:var(--act),var(--pb);box-shadow:0 6px 16px -8px #3B6FD1}#side .seg2.sgk::after,.mkr .seg2.sgk::after{border:0;background:var(--su)}
 @media(prefers-reduced-motion:reduce){html.dark button{transition:none!important}}
 </style><script>
