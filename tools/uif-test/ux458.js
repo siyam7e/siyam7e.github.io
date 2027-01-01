@@ -1,0 +1,16 @@
+// v458: পাতার ভেতরের কার্ড চাপলেও মসৃণ বদল: আগের লেখা মিলিয়ে সরে যায়, নতুনটা পাশ থেকে আসে, ওপরের বোতামে আলো ঘোরে; শেষে কিছু আটকে থাকে না
+const open=require('./app.js');const ok=(c,m,x)=>{console.log((c?'✓ ':'✗ ')+m,x===undefined?'':JSON.stringify(x));if(!c)process.exitCode=1};
+(async()=>{const {b,p,errs}=await open('admin');const w=ms=>p.waitForTimeout(ms);
+await p.evaluate(()=>{['vpop','uq','hs','npp'].forEach(i=>document.getElementById(i)?.remove());
+window.run=async(sel,tb,two)=>{const W=ms=>new Promise(r=>setTimeout(r,ms));scrollTo(0,99999);await W(60);const e=document.querySelector(sel);if(!e)return{miss:sel};const t0=performance.now(),o=[],x=[];let rg=0,ov=0,old=document.querySelector(tb),sw=0;e.click();if(two)e.click();
+while(performance.now()-t0<1300){await new Promise(requestAnimationFrame);const c=getComputedStyle((document.querySelector(tb).closest('.ptw')||document.querySelector(tb)).nextElementSibling);if(!sw&&!old.isConnected)sw=Math.round(performance.now()-t0);o.push([sw?1:0,+c.opacity]);x.push([sw?1:0,c.transform=='none'?0:Math.round(new DOMMatrix(c.transform).m41)]);rg=Math.max(rg,document.querySelectorAll(tb+'>.rgl').length);ov=Math.max(ov,document.documentElement.scrollWidth-innerWidth)}
+const A=o.filter(q=>!q[0]).map(q=>q[1]),B=o.filter(q=>q[0]).map(q=>q[1]);return{sw,outMin:Math.min(...A),inMin:Math.min(...B),outX:Math.min(...x.filter(q=>!q[0]).map(q=>q[1])),inX:Math.max(...x.filter(q=>q[0]).map(q=>q[1])),rg,ov,end:B.at(-1),endX:x.at(-1)[1],sy:scrollY,stuck:document.querySelectorAll('.rgl,.sgo').length,on:[...document.querySelectorAll(tb+'>button')].findIndex(q=>q.classList.contains('on')),PT,MET}}});
+const good=r=>!r.miss&&r.sw>100&&r.sw<450&&r.outMin<.35&&r.inMin<.35&&r.outX<-8&&r.inX>8&&r.rg==1&&r.ov<=0&&r.end==1&&r.endX==0&&r.sy==0&&!r.stuck;
+await p.evaluate(()=>{go('pay')});await w(800);let r=await p.evaluate(()=>run('.nxb','.ptb'));ok(good(r)&&r.PT=='f'&&r.on==1,'"টাকা পাঠিয়েছেন?" কার্ড',r);
+await p.evaluate(()=>{PT='w';render(1)});await w(300);r=await p.evaluate(()=>run('.nxb','.ptb',1));ok(good(r)&&r.PT=='f'&&r.on==1,'দুবার চাপলেও ঠিক',r);
+await p.evaluate(()=>{const m=D.members.find(x=>x[0]==USER.name);D.arr=[];D.fines=[];D.pay=[];m[2]=m[2].map((_,k)=>(tex(m,k)-((m.sp||[])[k]||0))/1000);if(m.sp)m.sp=m.sp.map((v,k)=>v||0);PT='f';render(1)});await w(300);r=await p.evaluate(()=>run('#m section button.b','.ptb'));ok(good(r)&&r.PT=='r'&&r.on==2,'"অবস্থা দেখুন" বোতাম',r);
+await p.evaluate(()=>{go('me')});await w(800);r=await p.evaluate(()=>run('.nxb','.metab'));ok(good(r)&&r.MET==1&&r.on==1,'প্রোফাইলের কার্ড',r);
+// চাপার পরপরই অন্য পাতায় গেলে নতুন পাতা নষ্ট হয় না
+await p.evaluate(()=>{go('pay')});await w(700);await p.evaluate(async()=>{document.querySelector('.nxb').click();await new Promise(r=>setTimeout(r,60));go('mem')});await w(900);r=await p.evaluate(()=>[tab,getComputedStyle(document.querySelector('#m').lastElementChild).opacity,scrollY]);ok(r[0]=='mem'&&r[1]==1,'মাঝপথে পাতা বদলালেও ঠিক',r);
+ok(!errs.length,'কোনো ত্রুটি নেই',errs);await b.close();
+const z=await open('admin',{rm:'reduce'});await z.p.evaluate(()=>{go('pay')});await z.p.waitForTimeout(500);r=await z.p.evaluate(()=>{document.querySelector('.nxb').click();return[PT,document.querySelectorAll('.rgl').length]});ok(r[0]=='f'&&!r[1],'কম অ্যানিমেশনে সঙ্গে সঙ্গে',r);await z.b.close()})();
