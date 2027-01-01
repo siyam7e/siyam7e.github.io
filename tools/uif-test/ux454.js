@@ -1,0 +1,12 @@
+// v454: বছর বন্ধ হওয়ার আগে/পরে জানুয়ারিতে হোমে নাম, অনলাইন ও বাকির ঘর; কোনো পাতায় ভুল নেই
+const open=require('./app.js');const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m);if(!c)process.exitCode=1};
+(async()=>{await Promise.all(['member','admin'].map(async role=>{const {b,p,errs}=await open(role);await p.evaluate(()=>{tourEnd();tourStart=welcomeCheck=npPopCheck=vpopCheck=hmCheck=()=>{}});
+const at=async(t,y,w)=>{await p.clock.setFixedTime(new Date(t));return p.evaluate(([y,w])=>{SET.year=y;const x=D.members.find(q=>q[0]==USER.name),k=x[3];if(w=='paid')window.monLeft0=monLeft,monLeft=()=>({e:0,exp:1000,paid:1000,pn:0});if(w=='off')x[3]=1;if(w=='due'){window.monLeft0=monLeft;window.dueMe0=dueMe;monLeft=()=>({e:1000,exp:1000,paid:0,pn:0});dueMe=()=>null}go('home');const m=document.getElementById('m'),o={n:!!m.querySelector('.hhg')&&m.querySelector('.hhg').textContent.includes(USER.name.trim()),on:!!m.querySelector('#onh'),box:(m.querySelector('.hhx')||{}).textContent||'',pay:!!m.querySelector('.hhb')};if(w=='paid')monLeft=window.monLeft0;if(w=='due'){monLeft=window.monLeft0;dueMe=window.dueMe0}x[3]=k;return o},[y,w])};
+for(const d of ['2027-01-01T08:00:00Z','2027-01-04T08:00:00Z','2027-01-09T08:00:00Z']){const r=await at(d,2026);ok(r.n&&r.on&&r.pay&&/ডিসেম্বর/.test(r.box)&&!/জানুয়ারি/.test(r.box),role+' '+d.slice(0,10)+' বছর খোলা: নাম, অনলাইন, ডিসেম্বরের বাকি '+r.box.slice(0,60))}
+let r=await at('2027-01-01T08:00:00Z',2026,'paid');ok(r.n&&r.on&&!r.box,role+' ডিসেম্বর পুরো দেওয়া: নাম আছে, বাকির ঘর নেই');
+r=await at('2027-01-02T08:00:00Z',2027,'due');ok(r.n&&r.on&&/জানুয়ারি/.test(r.box),role+' বছর বন্ধের পরে: জানুয়ারি '+r.box.slice(0,50));
+r=await at('2026-12-31T08:00:00Z',2027);ok(r.n&&r.on&&!r.box,role+' আগে বন্ধ হলে: নাম আছে');
+r=await at('2027-01-01T08:00:00Z',2026,'off');ok(r.n&&!r.box,role+' নিষ্ক্রিয়: নাম আছে, বাকি নেই');
+await p.clock.setFixedTime(new Date('2027-01-01T08:00:00Z'));const bad=await p.evaluate(()=>{SET.year=2026;const o=[];for(const x of tabs().flatMap(g=>g[1]).map(x=>x[0]).concat('inbox','ntf','help')){try{go(x)}catch(e){o.push(x+':'+e.message)}const q=document.getElementById('m').textContent;if(/undefined|NaN|Invalid/.test(q)||q.trim().length<20)o.push(x)}return o});ok(!bad.length,role+' ১ জানুয়ারিতে সব পাতা খোলে '+bad);
+ok(!errs.length,role+' ত্রুটি নেই '+errs);
+await p.evaluate(()=>{go('home')});await p.waitForTimeout(1200);if(process.argv[2])await p.screenshot({path:process.argv[2]+'-'+role+'.png'});await b.close()}))})()
